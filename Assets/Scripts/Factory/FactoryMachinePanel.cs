@@ -45,7 +45,8 @@ public class FactoryMachinePanel : MonoBehaviour
         if(!line||line.stations==null)return;
         var oldMatrix=GUI.matrix;float scale=Screen.width/1920f;GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));Styles();
         var panel=PanelRect;Fill(panel,new Color(.10f,.13f,.16f,.95f));
-        GUI.Label(new Rect(panel.x+12,panel.y+5,160,26),"机床加工状态",heading);
+        Fill(new Rect(panel.x,panel.y,3,panel.height),new Color(.15f,.72f,.88f));
+        GUI.Label(new Rect(panel.x+12,panel.y+5,160,26),"设备监控 / LIVE",heading);
         if(GUI.Button(new Rect(panel.xMax-44,panel.y+5,34,25),collapsed?"＋":"－")){collapsed=!collapsed;}
         if(!collapsed)
         {

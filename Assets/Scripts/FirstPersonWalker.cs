@@ -55,6 +55,9 @@ public class FirstPersonWalker : MonoBehaviour
     float coyoteTimer, jumpBufferTimer;
     CollisionFlags lastFlags;
     bool firstPerson;
+    public bool IsFirstPerson => firstPerson;
+    public bool InteractionOpen { get; private set; }
+    FactoryPlayerInteraction interaction;
 
     Vector3 spawnPosition;
     float spawnYaw;
@@ -62,6 +65,8 @@ public class FirstPersonWalker : MonoBehaviour
     void Awake()
     {
         controller = GetComponent<CharacterController>();
+        interaction=GetComponent<FactoryPlayerInteraction>();
+        if(!interaction)interaction=gameObject.AddComponent<FactoryPlayerInteraction>();
         if (head == null && firstPersonCamera != null) head = firstPersonCamera.transform;
         if (firstPersonCamera == null && head != null) firstPersonCamera = head.GetComponent<Camera>();
 
@@ -89,7 +94,7 @@ public class FirstPersonWalker : MonoBehaviour
     {
         // 从别的窗口切回来时恢复锁定；切走时先释放，免得鼠标被“吃掉”
         if (!focused) UnlockCursor();
-        else if (firstPerson) LockCursor();
+        else if (firstPerson && !InteractionOpen) LockCursor();
     }
 
     void Update()
@@ -99,11 +104,11 @@ public class FirstPersonWalker : MonoBehaviour
 
         if (kb != null)
         {
-            if (kb.fKey.wasPressedThisFrame) SetFirstPerson(!firstPerson);
+            if (kb.fKey.wasPressedThisFrame && !InteractionOpen) SetFirstPerson(!firstPerson);
             if (kb.escapeKey.wasPressedThisFrame) UnlockCursor();
         }
 
-        if (!firstPerson) return;
+        if (!firstPerson || InteractionOpen) return;
 
         // 鼠标被释放后，点击画面重新锁定（不会误触发场景里的 UI）
         if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
@@ -115,6 +120,13 @@ public class FirstPersonWalker : MonoBehaviour
         if (kb != null && kb.rKey.wasPressedThisFrame) Respawn();
 
         Move(kb);
+    }
+
+    public void SetInteractionOpen(bool open)
+    {
+        InteractionOpen=open;
+        horizontalVelocity=Vector3.zero;
+        if(open)UnlockCursor();else if(firstPerson)LockCursor();
     }
 
     // ---------------- 视角 ----------------
@@ -201,6 +213,7 @@ public class FirstPersonWalker : MonoBehaviour
 
     public void SetFirstPerson(bool on)
     {
+        if(interaction)interaction.Close();
         firstPerson = on;
 
         if (firstPersonCamera != null) firstPersonCamera.enabled = on;
@@ -241,7 +254,7 @@ public class FirstPersonWalker : MonoBehaviour
 
     void OnGUI()
     {
-        if (!firstPerson) return;
+        if (!firstPerson || InteractionOpen) return;
 
         // 准星
         float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
@@ -257,7 +270,7 @@ public class FirstPersonWalker : MonoBehaviour
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
         if (font != null) GUI.skin.font = font;
 
-        float boxWidth = 720f;
+        float boxWidth = 850f;
         float boxHeight = 92f;
         float left = 20f;
         float top = Screen.height / scale - boxHeight - 20f;
@@ -268,7 +281,7 @@ public class FirstPersonWalker : MonoBehaviour
         GUI.Label(new Rect(left + 16f, top + 10f, boxWidth - 32f, 30f),
             "第一人称漫游 · WASD 行走 · Shift 疾跑 · 空格 跳跃", label);
         GUI.Label(new Rect(left + 16f, top + 44f, boxWidth - 32f, 30f),
-            locked ? "鼠标 环视 · Esc 释放鼠标 · R 回出生点 · F 返回全景观察"
+            locked ? "E 与机器/电脑交互 · Esc 释放鼠标 · R 回出生点 · F 全景"
                    : "鼠标已释放 · 点击画面继续环视 · F 返回全景观察", label);
 
         GUI.matrix = previous;
