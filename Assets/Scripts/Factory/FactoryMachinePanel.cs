@@ -38,7 +38,7 @@ public class FactoryMachinePanel : MonoBehaviour
         if(text!=null)return;
         text=new GUIStyle(GUI.skin.label){font=font,fontSize=17,normal={textColor=new Color(.94f,.96f,.98f)}};
         small=new GUIStyle(text){fontSize=16};heading=new GUIStyle(text){fontSize=18,fontStyle=FontStyle.Bold};
-        rowButton=new GUIStyle(GUI.skin.button){font=font,fontSize=17,alignment=TextAnchor.MiddleLeft};
+        rowButton=FactoryGUI.Button(font,17);rowButton.alignment=TextAnchor.MiddleLeft;
     }
     void OnGUI()
     {

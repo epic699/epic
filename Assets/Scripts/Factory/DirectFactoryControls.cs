@@ -29,7 +29,7 @@ public class DirectFactoryControls : MonoBehaviour
         var previous=GUI.matrix;
         float scale=Screen.width/1920f;float bottom=Screen.height/scale-145;
         GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));GUI.skin.font=font;
-        var label=new GUIStyle(GUI.skin.label){fontSize=21};var button=new GUIStyle(GUI.skin.button){fontSize=22};
+        var label=new GUIStyle(GUI.skin.label){fontSize=21};var button=FactoryGUI.Button(font,22);
         var tint=GUI.color;GUI.color=new Color(.06f,.10f,.16f,.96f);GUI.DrawTexture(new Rect(20,bottom,1880,125),Texture2D.whiteTexture);GUI.color=tint;
         GUI.Label(new Rect(36,bottom+10,1500,30),"机械臂直接取料 → 机床加工 → 成品入架    |    已取原料 "+line.CreatedCount+" / 12    成品 "+line.DeliveredCount+" / 12",label);
         GUI.Label(new Rect(36,bottom+44,1500,30),line.mover.robot.IsDamaged?"机械臂已损坏：双击机械臂修复，修复后继续任务":line.Task,label);

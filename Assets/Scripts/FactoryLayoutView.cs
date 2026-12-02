@@ -48,7 +48,7 @@ public class FactoryLayoutView : MonoBehaviour
         var color=GUI.color;GUI.color=new Color(.06f,.10f,.16f,.95f);GUI.DrawTexture(new Rect(20,20,650,85),Texture2D.whiteTexture);GUI.color=color;
         GUI.Label(new Rect(36,28,620,30),viewMode==1?"EPIC  /  产线俯视布局":"EPIC  /  柔性生产线",label);
         GUI.Label(new Rect(36,62,620,30),"右键旋转 / 中键平移 / 滚轮缩放",label);
-        var b=new GUIStyle(GUI.skin.button){fontSize=20};
+        var b=FactoryGUI.Button(font,20);
         if(GUI.Button(new Rect(20,118,145,40),"1 整线全景",b))View(0);
         if(GUI.Button(new Rect(175,118,145,40),"2 俯视布局",b))View(1);
         if(GUI.Button(new Rect(330,118,145,40),"3 原料区域",b))View(2);

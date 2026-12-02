@@ -173,3 +173,5 @@ LightingData.asset     binary
 # Existing demo assets are stored directly in this organization repository.
 Assets/Models/*.fbx -filter -diff -merge -text
 Assets/TutorialInfo/Icons/URP.png -filter -diff -merge -text
+
+Assets/Resources/FactoryAppearance/*.jpg -filter -diff -merge -text

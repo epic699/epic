@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,6 +30,7 @@ public class FactoryProductionLine : MonoBehaviour
     Vector3[] treadStarts;
     void Awake()
     {
+        gameObject.AddComponent<FactorySceneAppearance>();
         Application.targetFrameRate=60;QualitySettings.vSyncCount=0;
         foreach(var station in stations)station.line=this;
         faults.ResetFaults(faultsEnabled);

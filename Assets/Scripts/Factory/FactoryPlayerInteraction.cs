@@ -11,6 +11,7 @@ public class FactoryPlayerInteraction : MonoBehaviour
     FactoryMachineStation target;
     bool terminalTarget, open;
     Font font;
+    TextMesh screenText;
     void Start()
     {
         walker=GetComponent<FirstPersonWalker>();
@@ -28,6 +29,15 @@ public class FactoryPlayerInteraction : MonoBehaviour
         for(int i=-1;i<=1;i+=2)Piece("Desk leg",new Vector3(i*.48f,.38f,0),new Vector3(.06f,.76f,.5f),Color.gray);
         Piece("Monitor stand",new Vector3(0,.94f,.12f),new Vector3(.08f,.30f,.08f),Color.gray);
         Piece("Computer screen",new Vector3(0,1.18f,.12f),new Vector3(.72f,.42f,.06f),new Color(.04f,.55f,.72f));
+        var display=new GameObject("Computer live production display");
+        display.transform.SetParent(terminal,false);
+        display.transform.localPosition=new Vector3(0,1.18f,.086f);
+        display.transform.localRotation=Quaternion.identity;
+        screenText=display.AddComponent<TextMesh>();
+        screenText.font=font;screenText.fontSize=32;screenText.characterSize=.014f;
+        screenText.anchor=TextAnchor.MiddleCenter;screenText.alignment=TextAlignment.Center;
+        screenText.color=new Color(.78f,.98f,1);
+        display.GetComponent<MeshRenderer>().sharedMaterial=font.material;
         Piece("Keyboard",new Vector3(0,.84f,-.15f),new Vector3(.55f,.035f,.17f),Color.gray);
     }
     void Piece(string name,Vector3 position,Vector3 size,Color color)
@@ -39,6 +49,7 @@ public class FactoryPlayerInteraction : MonoBehaviour
     }
     void Update()
     {
+        if(screenText && line)screenText.text="EPIC / LINE CONTROL\n"+(line.Paused?"PAUSED":line.Running?"PRODUCTION LIVE":"READY")+"\nOUTPUT "+line.DeliveredCount+" / "+line.Target;
         if(!line || !walker.IsFirstPerson){if(open)Close();return;}
         var keyboard=Keyboard.current;
         if(open)
@@ -67,7 +78,8 @@ public class FactoryPlayerInteraction : MonoBehaviour
     {
         if(terminal)
         {
-            foreach(var renderer in terminal.GetComponentsInChildren<Renderer>())Destroy(renderer.sharedMaterial);
+            foreach(var renderer in terminal.GetComponentsInChildren<Renderer>())
+                if(renderer.GetComponent<TextMesh>()==null)Destroy(renderer.sharedMaterial);
             Destroy(terminal.gameObject);
         }
         if(font)Destroy(font);
