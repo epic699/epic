@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// 第一人称漫游控制器：鼠标环视、WASD 行走、Shift 疾跑、空格跳跃。
@@ -69,6 +70,8 @@ public class FirstPersonWalker : MonoBehaviour
         if(!interaction)interaction=gameObject.AddComponent<FactoryPlayerInteraction>();
         if (head == null && firstPersonCamera != null) head = firstPersonCamera.transform;
         if (firstPersonCamera == null && head != null) firstPersonCamera = head.GetComponent<Camera>();
+
+        if(firstPersonCamera)firstPersonCamera.GetUniversalAdditionalCameraData();
 
         yaw = transform.eulerAngles.y;
         if (head != null) pitch = NormalizePitch(head.localEulerAngles.x);
@@ -216,8 +219,10 @@ public class FirstPersonWalker : MonoBehaviour
         if(interaction)interaction.Close();
         firstPerson = on;
 
-        if (firstPersonCamera != null) firstPersonCamera.enabled = on;
-        if (overviewCamera != null) overviewCamera.enabled = !on;
+        // Unregister the outgoing camera before registering the selected one.
+        // This also refreshes URP camera state after repeated view switches.
+        if (firstPersonCamera != null) firstPersonCamera.enabled = false;
+        if (overviewCamera != null) overviewCamera.enabled = false;
         if (overviewControl != null) overviewControl.enabled = !on;
 
         // 让 Camera.main 始终指向正在渲染的那台相机：场景里的点击检测（DirectFactoryControls）
@@ -229,6 +234,8 @@ public class FirstPersonWalker : MonoBehaviour
             overviewCamera.gameObject.tag = on ? "Untagged" : "MainCamera";
         }
 
+        if(firstPersonCamera)firstPersonCamera.enabled=on;
+        if(overviewCamera)overviewCamera.enabled=!on;
         if (on) LockCursor(); else UnlockCursor();
     }
 

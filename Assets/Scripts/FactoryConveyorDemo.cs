@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Optional continuous machining and linear rail preview.
@@ -23,14 +23,7 @@ public class FactoryConveyorDemo : MonoBehaviour
     }
     public void View(bool top)
     {
-        var camera=cycle.robot.viewCamera;
-        camera.GetComponent<RobotOrbitCamera>().enabled=!top;
-        camera.orthographic=top;
-        if(top)
-        {
-            camera.orthographicSize=3.5f;
-            camera.transform.SetPositionAndRotation(new Vector3(-.30f,8,-.70f),Quaternion.Euler(90,0,0));
-        }
+        cycle.robot.viewCamera.GetComponent<RobotOrbitCamera>().SetTopView(top);
     }
     void OnGUI()
     {

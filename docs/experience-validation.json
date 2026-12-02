@@ -1,1 +1,14 @@
-{"passed":true,"failure":""}
+{
+    "passed": true,
+    "failure": "",
+    "validatedUtc": "2026-12-02T10:10:28.7698393Z",
+    "checks": [
+        "Factory orthographic zoom, rotation and pan",
+        "Single-cell orbit zoom, rotation, pan and perspective restoration",
+        "Computer E interaction and cursor restoration",
+        "Machine E interaction selects correct station",
+        "Production start, pause and resume",
+        "First-person camera renders after view switch",
+        "Floor texture import"
+    ]
+}

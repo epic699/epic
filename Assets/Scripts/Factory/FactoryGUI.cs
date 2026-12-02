@@ -9,7 +9,14 @@ public static class FactoryGUI
         var texture=new Texture2D(1,1){hideFlags=HideFlags.HideAndDontSave};
         texture.SetPixel(0,0,color);texture.Apply();return texture;
     }
-    public static GUIStyle Button(Font font,int size)
+    public static void Panel(Rect rect)
+    {
+        var color=GUI.color;
+        GUI.color=new Color(.045f,.075f,.12f,.97f);GUI.DrawTexture(rect,Texture2D.whiteTexture);
+        GUI.color=new Color(.10f,.67f,.78f);GUI.DrawTexture(new Rect(rect.x,rect.y,rect.width,2),Texture2D.whiteTexture);
+        GUI.color=color;
+    }
+    public static GUIStyle Button(Font font,int size,bool selected=false)
     {
         if(!idle)
         {
@@ -18,7 +25,7 @@ public static class FactoryGUI
             pressed=Background(new Color(.10f,.48f,.58f));
         }
         var style=new GUIStyle(GUI.skin.button){font=font,fontSize=size,border=new RectOffset(0,0,0,0),alignment=TextAnchor.MiddleCenter};
-        style.normal.background=idle;style.normal.textColor=new Color(.87f,.94f,1);
+        style.normal.background=selected?pressed:idle;style.normal.textColor=new Color(.87f,.94f,1);
         style.hover.background=hover;style.hover.textColor=Color.white;
         style.active.background=pressed;style.active.textColor=Color.white;
         return style;

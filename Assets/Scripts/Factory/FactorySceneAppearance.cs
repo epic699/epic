@@ -5,6 +5,9 @@ using UnityEngine.Rendering;
 // Presentation only: leave equipment transforms, colliders and scheduling intact.
 public class FactorySceneAppearance : MonoBehaviour
 {
+    readonly List<Transform> labels=new List<Transform>();
+    Font labelFont;
+    FirstPersonWalker walker;
     readonly List<Material> materials=new List<Material>();
     Material Surface(Color color,float smoothness)
     {
@@ -39,7 +42,39 @@ public class FactorySceneAppearance : MonoBehaviour
             light.color=new Color(1f,.95f,.87f);light.intensity=1.25f;
             light.shadows=LightShadows.Soft;light.shadowStrength=.65f;
         }
+        walker=FindFirstObjectByType<FirstPersonWalker>();
+        labelFont=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",32);
+        foreach(var station in GetComponent<FactoryProductionLine>().stations)
+        {
+            var renderers=station.machine.GetComponentsInChildren<Renderer>();
+            if(renderers.Length==0)continue;
+            var bounds=renderers[0].bounds;
+            foreach(var renderer in renderers)bounds.Encapsulate(renderer.bounds);
+            var label=new GameObject("Machine identifier "+station.id);
+            label.transform.SetParent(transform,true);
+            label.transform.position=new Vector3(bounds.center.x,bounds.max.y+.22f,bounds.center.z);
+            var text=label.AddComponent<TextMesh>();text.font=labelFont;text.fontSize=32;text.characterSize=.16f;
+            text.anchor=TextAnchor.MiddleCenter;text.alignment=TextAlignment.Center;text.text="CNC "+(station.id+1).ToString("D2");
+            text.color=new Color(.10f,.27f,.36f);
+            var mesh=label.GetComponent<MeshRenderer>();mesh.sharedMaterial=labelFont.material;mesh.shadowCastingMode=ShadowCastingMode.Off;
+            labels.Add(label.transform);
+        }
         Debug.Log("[Factory appearance] Concrete floor, amber walkway markings and soft neutral lighting applied.");
     }
-    void OnDestroy(){foreach(var material in materials)if(material)Destroy(material);}
+    void LateUpdate()
+    {
+        var camera=Camera.main;
+        foreach(var label in labels)
+        {
+            bool visible=camera && !(walker && walker.IsFirstPerson);
+            if(label.gameObject.activeSelf!=visible)label.gameObject.SetActive(visible);
+            if(visible)label.rotation=camera.transform.rotation;
+        }
+    }
+    void OnDestroy()
+    {
+        foreach(var label in labels)if(label)Destroy(label.gameObject);
+        foreach(var material in materials)if(material)Destroy(material);
+        if(labelFont)Destroy(labelFont);
+    }
 }

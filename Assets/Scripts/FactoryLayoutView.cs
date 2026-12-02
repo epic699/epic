@@ -39,20 +39,20 @@ public class FactoryLayoutView : MonoBehaviour
     {
         float scale=Screen.width/1920f;
         Vector2 point=new Vector2(screen.x/scale,(Screen.height-screen.y)/scale);
-        return new Rect(20,20,650,145).Contains(point) || point.y>=Screen.height/scale-145;
+        return new Rect(20,20,820,145).Contains(point) || point.y>=Screen.height/scale-145;
     }
     void OnGUI()
     {
         var previous=GUI.matrix;float s=Screen.width/1920f;GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
         GUI.skin.font=font;var label=new GUIStyle(GUI.skin.label){fontSize=21};
-        var color=GUI.color;GUI.color=new Color(.06f,.10f,.16f,.95f);GUI.DrawTexture(new Rect(20,20,650,85),Texture2D.whiteTexture);GUI.color=color;
+        FactoryGUI.Panel(new Rect(20,20,820,85));
         GUI.Label(new Rect(36,28,620,30),viewMode==1?"EPIC  /  产线俯视布局":"EPIC  /  柔性生产线",label);
         GUI.Label(new Rect(36,62,620,30),"右键旋转 / 中键平移 / 滚轮缩放",label);
-        var b=FactoryGUI.Button(font,20);
-        if(GUI.Button(new Rect(20,118,145,40),"1 整线全景",b))View(0);
-        if(GUI.Button(new Rect(175,118,145,40),"2 俯视布局",b))View(1);
-        if(GUI.Button(new Rect(330,118,145,40),"3 原料区域",b))View(2);
-        if(GUI.Button(new Rect(485,118,145,40),"4 成品货架",b))View(3);
+        string[] names={"1 整线全景","2 俯视布局","3 原料区域","4 成品货架"};
+        for(int i=0;i<names.Length;i++)
+            if(GUI.Button(new Rect(20+i*155,118,145,40),names[i],FactoryGUI.Button(font,20,viewMode==i)))View(i);
+        if(GUI.Button(new Rect(640,118,200,40),"F 第一人称漫游",FactoryGUI.Button(font,20)))
+            FindFirstObjectByType<FirstPersonWalker>().SetFirstPerson(true);
         GUI.matrix=previous;
     }
 }
