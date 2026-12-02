@@ -106,17 +106,17 @@ public class FactoryPlayerInteraction : MonoBehaviour
     {
         if(!line || !walker || !walker.IsFirstPerson)return;
         var matrix=GUI.matrix;float scale=Screen.width/1920f;GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
-        var style=new GUIStyle(GUI.skin.label){font=font,fontSize=24,alignment=TextAnchor.MiddleCenter,normal={textColor=Color.white}};
+        var style=new GUIStyle(GUI.skin.label){font=font,fontSize=18,alignment=TextAnchor.MiddleCenter,normal={textColor=Color.white}};
         if(open)
         {
-            FactoryGUI.Panel(new Rect(600,32,720,100));
-            GUI.Label(new Rect(610,42,700,34),target?"机床 "+(target.id+1).ToString("D2")+" · 设备终端":"产线控制中心 · OPERATOR CONSOLE",style);
-            GUI.Label(new Rect(610,82,700,30),"生产指令在下方 · 右侧查看设备 · E / Esc 退出",style);
+            FactoryGUI.Panel(new Rect(710,24,500,76));
+            GUI.Label(new Rect(720,32,480,30),target?"机床 "+(target.id+1).ToString("D2")+" · 设备终端":"产线控制中心",style);
+            GUI.Label(new Rect(720,65,480,24),"下方管理生产   ·   E / Esc 返回",style);
         }
         else if(terminalTarget || target)
         {
-            FactoryGUI.Panel(new Rect(690,Screen.height/scale*.64f,540,50));
-            GUI.Label(new Rect(550,Screen.height/scale*.64f,820,50),terminalTarget?"[ E ] 使用电脑管理流水产线":"[ E ] 查看机床状态及产线控制",style);
+            FactoryGUI.Panel(new Rect(710,Screen.height/scale*.64f,500,44));
+            GUI.Label(new Rect(710,Screen.height/scale*.64f,500,44),terminalTarget?"[ E ] 使用电脑管理流水产线":"[ E ] 查看机床状态及产线控制",style);
         }
         GUI.matrix=matrix;
     }

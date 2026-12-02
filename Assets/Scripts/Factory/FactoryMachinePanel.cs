@@ -11,10 +11,10 @@ public class FactoryMachinePanel : MonoBehaviour
     Texture2D pixel;
     GUIStyle text,small,heading,rowButton;
     static readonly string[] states={"空闲","上料中","加工中","等待取件","下料中","故障"};
-    readonly Color green=new Color(.20f,.85f,.38f),yellow=new Color(1f,.74f,.22f),red=new Color(1f,.35f,.30f);
-    float Width=>248;
-    float Height=>collapsed?34:42+line.stations.Length*34+(selected>=0?146:0)+12;
-    Rect PanelRect=>new Rect(1920-Width-20,20,Width,line?Height:34);
+    readonly Color green=new Color(.56f,.81f,.76f),yellow=new Color(.87f,.70f,.43f),red=new Color(.94f,.53f,.38f);
+    float Width=>264;
+    float Height=>collapsed?44:52+line.stations.Length*42+(selected>=0?146:0)+12;
+    Rect PanelRect=>new Rect(1920-Width-24,24,Width,line?Height:34);
     void OnEnable(){active=this;}
     void OnDisable(){if(active==this)active=null;}
     void Awake(){font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",18);pixel=new Texture2D(1,1);pixel.SetPixel(0,0,Color.white);pixel.Apply();}
@@ -44,26 +44,25 @@ public class FactoryMachinePanel : MonoBehaviour
     {
         if(!line||line.stations==null)return;
         var oldMatrix=GUI.matrix;float scale=Screen.width/1920f;GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));Styles();
-        var panel=PanelRect;Fill(panel,new Color(.10f,.13f,.16f,.95f));
-        Fill(new Rect(panel.x,panel.y,3,panel.height),new Color(.15f,.72f,.88f));
-        GUI.Label(new Rect(panel.x+12,panel.y+5,160,26),"设备监控 / LIVE",heading);
-        if(GUI.Button(new Rect(panel.xMax-44,panel.y+5,34,25),collapsed?"＋":"－")){collapsed=!collapsed;}
+        var panel=PanelRect;FactoryGUI.Panel(panel);
+        GUI.Label(new Rect(panel.x+16,panel.y+10,180,26),"设备  /  06",heading);
+        if(GUI.Button(new Rect(panel.xMax-44,panel.y+9,30,25),collapsed?"＋":"－")){collapsed=!collapsed;}
         if(!collapsed)
         {
-            float y=panel.y+40;
+            float y=panel.y+50;
             for(int i=0;i<line.stations.Length;i++)
             {
                 var station=line.stations[i];if(!station)continue;
-                var row=new Rect(panel.x+9,y,Width-18,30);
+                var row=new Rect(panel.x+9,y,Width-18,36);
                 if(GUI.Button(row,"",rowButton))selected=selected==i?-1:i;
-                if(selected==i)Fill(new Rect(row.x,row.y,3,row.height),new Color(.3f,.78f,.95f));
-                Fill(new Rect(row.x+9,row.y+9,8,8),Tint(station));
-                GUI.Label(new Rect(row.x+25,row.y+3,63,24),"机床 "+(station.id+1).ToString("D2"),text);
-                GUI.Label(new Rect(row.x+91,row.y+3,90,24),Status(station),small);
-                GUI.Label(new Rect(row.xMax-48,row.y+3,44,24),Mathf.RoundToInt(station.progress*100)+"%",small);
-                Fill(new Rect(row.x+25,row.yMax-4,row.width-32,2),new Color(.25f,.29f,.32f));
+                if(selected==i)Fill(new Rect(row.x,row.y,3,row.height),FactoryGUI.Accent);
+                Fill(new Rect(row.x+10,row.y+13,5,5),Tint(station));
+                GUI.Label(new Rect(row.x+27,row.y+6,63,24),"CNC "+(station.id+1).ToString("D2"),text);
+                GUI.Label(new Rect(row.x+99,row.y+6,90,24),Status(station),small);
+                GUI.Label(new Rect(row.xMax-54,row.y+6,50,24),Mathf.RoundToInt(station.progress*100)+"%",small);
+                Fill(new Rect(row.x+25,row.yMax-4,row.width-32,2),new Color(.19f,.23f,.25f));
                 Fill(new Rect(row.x+25,row.yMax-4,(row.width-32)*Mathf.Clamp01(station.progress),2),Tint(station));
-                y+=34;
+                y+=42;
             }
             if(selected>=0&&selected<line.stations.Length)
             {

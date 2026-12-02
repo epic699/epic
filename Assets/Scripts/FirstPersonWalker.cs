@@ -277,18 +277,18 @@ public class FirstPersonWalker : MonoBehaviour
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
         if (font != null) GUI.skin.font = font;
 
-        float boxWidth = 850f;
-        float boxHeight = 92f;
+        float boxWidth = 740f;
+        float boxHeight = 70f;
         float left = 20f;
         float top = Screen.height / scale - boxHeight - 20f;
 
-        GUI.Box(new Rect(left, top, boxWidth, boxHeight), "");
-        var label = new GUIStyle(GUI.skin.label) { fontSize = 20 };
+        FactoryGUI.Panel(new Rect(left, top, boxWidth, boxHeight));
+        var label = FactoryGUI.Text(font,17,true);
         bool locked = Cursor.lockState == CursorLockMode.Locked;
-        GUI.Label(new Rect(left + 16f, top + 10f, boxWidth - 32f, 30f),
-            "第一人称漫游 · WASD 行走 · Shift 疾跑 · 空格 跳跃", label);
-        GUI.Label(new Rect(left + 16f, top + 44f, boxWidth - 32f, 30f),
-            locked ? "E 与机器/电脑交互 · Esc 释放鼠标 · R 回出生点 · F 全景"
+        GUI.Label(new Rect(left + 16f, top + 8f, boxWidth - 32f, 25f),
+            "WASD 移动   ·   Shift 疾跑   ·   空格跳跃", label);
+        GUI.Label(new Rect(left + 16f, top + 36f, boxWidth - 32f, 25f),
+            locked ? "E 设备交互   ·   F 全景   ·   Esc 释放鼠标   ·   R 返回"
                    : "鼠标已释放 · 点击画面继续环视 · F 返回全景观察", label);
 
         GUI.matrix = previous;

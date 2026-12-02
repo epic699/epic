@@ -1,33 +1,46 @@
 using UnityEngine;
 
-// Flat button states shared by the camera, production and monitoring panels.
+// Shared restrained palette for the production console.
 public static class FactoryGUI
 {
     static Texture2D idle,hover,pressed;
+    static GUIStyle panelStyle;
     static Texture2D Background(Color color)
     {
-        var texture=new Texture2D(1,1){hideFlags=HideFlags.HideAndDontSave};
-        texture.SetPixel(0,0,color);texture.Apply();return texture;
+        var texture=new Texture2D(16,16){hideFlags=HideFlags.HideAndDontSave,wrapMode=TextureWrapMode.Clamp};
+        for(int y=0;y<16;y++)for(int x=0;x<16;x++)
+        {
+            var center=new Vector2(Mathf.Clamp(x,6,9),Mathf.Clamp(y,6,9));
+            var pixel=color;pixel.a*=Mathf.Clamp01(6.5f-Vector2.Distance(new Vector2(x,y),center));texture.SetPixel(x,y,pixel);
+        }
+        texture.Apply();return texture;
+    }
+    public static readonly Color Accent=new Color(.56f,.81f,.76f),Muted=new Color(.58f,.63f,.67f);
+    public static void Fill(Rect rect,Color color)
+    {
+        var previous=GUI.color;GUI.color=color;GUI.DrawTexture(rect,Texture2D.whiteTexture);GUI.color=previous;
+    }
+    public static GUIStyle Text(Font font,int size,bool muted=false)
+    {
+        return new GUIStyle(GUI.skin.label){font=font,fontSize=size,normal={textColor=muted?Muted:new Color(.90f,.92f,.93f)}};
     }
     public static void Panel(Rect rect)
     {
-        var color=GUI.color;
-        GUI.color=new Color(.045f,.075f,.12f,.97f);GUI.DrawTexture(rect,Texture2D.whiteTexture);
-        GUI.color=new Color(.10f,.67f,.78f);GUI.DrawTexture(new Rect(rect.x,rect.y,rect.width,2),Texture2D.whiteTexture);
-        GUI.color=color;
+        if(panelStyle==null)panelStyle=new GUIStyle{normal={background=Background(new Color(.075f,.09f,.105f,.95f))},border=new RectOffset(6,6,6,6)};
+        GUI.Box(rect,GUIContent.none,panelStyle);
     }
     public static GUIStyle Button(Font font,int size,bool selected=false)
     {
         if(!idle)
         {
-            idle=Background(new Color(.13f,.20f,.28f));
-            hover=Background(new Color(.18f,.36f,.45f));
-            pressed=Background(new Color(.10f,.48f,.58f));
+            idle=Background(new Color(.15f,.175f,.19f));
+            hover=Background(new Color(.23f,.29f,.30f));
+            pressed=Background(Accent);
         }
-        var style=new GUIStyle(GUI.skin.button){font=font,fontSize=size,border=new RectOffset(0,0,0,0),alignment=TextAnchor.MiddleCenter};
-        style.normal.background=selected?pressed:idle;style.normal.textColor=new Color(.87f,.94f,1);
+        var style=new GUIStyle(GUI.skin.button){font=font,fontSize=size,border=new RectOffset(6,6,6,6),alignment=TextAnchor.MiddleCenter};
+        style.normal.background=selected?pressed:idle;style.normal.textColor=selected?new Color(.08f,.15f,.15f):new Color(.78f,.83f,.85f);
         style.hover.background=hover;style.hover.textColor=Color.white;
-        style.active.background=pressed;style.active.textColor=Color.white;
+        style.active.background=pressed;style.active.textColor=new Color(.08f,.15f,.15f);
         return style;
     }
 }

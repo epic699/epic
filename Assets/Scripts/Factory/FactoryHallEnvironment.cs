@@ -52,16 +52,16 @@ public class FactoryHallEnvironment : MonoBehaviour
         hallCenter=new Vector3((left+right)*.5f,ground,(front+back)*.5f);halfWidth=width*.5f;halfLength=length*.5f;
         architecture=new GameObject("Factory hall architecture").transform;architecture.SetParent(transform,false);
         walker=FindFirstObjectByType<FirstPersonWalker>();font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",48);
-        var steel=Material(new Color(.12f,.19f,.25f),.5f);
+        var steel=Material(new Color(.13f,.17f,.20f),.5f);
         var wall=Material(new Color(.71f,.77f,.79f));
         wall.shader=Resources.Load<Shader>("FactoryAppearance/SubtleFloor");
         wall.mainTexture=Resources.Load<Texture2D>("FactoryAppearance/FactoryWall");wall.mainTextureScale=new Vector2(width/3,2);
-        var skirt=Material(new Color(.16f,.26f,.31f));
-        var window=Material(new Color(.46f,.70f,.81f),.65f);
+        var skirt=Material(new Color(.19f,.23f,.26f));
+        var window=Material(new Color(.58f,.68f,.72f),.65f);
         window.EnableKeyword("_EMISSION");window.SetColor("_EmissionColor",new Color(.10f,.17f,.20f));
         var light=Material(new Color(.92f,.97f,1));light.EnableKeyword("_EMISSION");light.SetColor("_EmissionColor",Color.white*2);
-        var cyan=Material(new Color(.05f,.48f,.58f));var yellow=Material(new Color(.95f,.66f,.16f));
-        var walkway=Material(new Color(.13f,.30f,.34f));var white=Material(new Color(.80f,.88f,.90f));
+        var cyan=Material(new Color(.05f,.48f,.58f));var yellow=Material(new Color(.80f,.64f,.30f));
+        var walkway=Material(new Color(.18f,.31f,.32f));var white=Material(new Color(.80f,.88f,.90f));
         var roof=Material(new Color(.73f,.78f,.82f));
         Piece("Rear factory wall",new Vector3(0,height*.5f+ground,back),new Vector3(width,height,.20f),wall,true);
         Piece("Rear wall plinth",new Vector3(0,ground+.65f,back-.12f),new Vector3(width,1.3f,.06f),skirt);
@@ -76,6 +76,8 @@ public class FactoryHallEnvironment : MonoBehaviour
                 Piece("Column base",new Vector3(x+(side==0?.22f:-.22f),ground+.12f,z),new Vector3(.6f,.24f,.65f),skirt,false,side==0);
                 Piece("High daylight window",new Vector3(x+(side==0?.13f:-.13f),ground+7,z),new Vector3(.055f,2,4.9f),window,false,side==0);
                 Piece("Window sill",new Vector3(x+(side==0?.15f:-.15f),ground+5.95f,z),new Vector3(.12f,.1f,5.1f),steel,false,side==0);
+                for(int pane=-1;pane<=1;pane++)Piece("Window mullion",new Vector3(x+(side==0?.17f:-.17f),ground+7,z+pane*1.63f),new Vector3(.08f,2.05f,.045f),steel,false,side==0);
+                Piece("Window transom",new Vector3(x+(side==0?.17f:-.17f),ground+7,z),new Vector3(.08f,.045f,4.95f),steel,false,side==0);
             }
         }
         // Entrance opening aligns with the player's approach lane.

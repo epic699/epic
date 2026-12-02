@@ -39,21 +39,19 @@ public class FactoryLayoutView : MonoBehaviour
     {
         float scale=Screen.width/1920f;
         Vector2 point=new Vector2(screen.x/scale,(Screen.height-screen.y)/scale);
-        return new Rect(20,20,820,145).Contains(point) || point.y>=Screen.height/scale-145;
+        return new Rect(24,24,792,104).Contains(point) || point.y>=Screen.height/scale-136;
     }
     void OnGUI()
     {
-        var previous=GUI.matrix;float s=Screen.width/1920f;GUI.matrix=Matrix4x4.Scale(new Vector3(s,s,1));
-        GUI.skin.font=font;var label=new GUIStyle(GUI.skin.label){fontSize=21};
-        FactoryGUI.Panel(new Rect(20,20,820,85));
-        GUI.Label(new Rect(36,28,620,30),viewMode==1?"EPIC  /  产线俯视布局":"EPIC  /  柔性生产线",label);
-        GUI.Label(new Rect(36,62,620,30),"右键旋转 / 中键平移 / 滚轮缩放",label);
-        string[] names={"1 整线全景","2 俯视布局","3 原料区域","4 成品货架"};
+        var previous=GUI.matrix;float scale=Screen.width/1920f;GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
+        FactoryGUI.Panel(new Rect(24,24,792,104));
+        GUI.Label(new Rect(42,34,300,32),"EPIC  /  智造产线",FactoryGUI.Text(font,23));
+        GUI.Label(new Rect(358,40,430,24),"右键旋转   ·   中键平移   ·   滚轮缩放",FactoryGUI.Text(font,16,true));
+        string[] names={"全景  1","俯视  2","原料  3","成品  4"};
         for(int i=0;i<names.Length;i++)
-            if(GUI.Button(new Rect(20+i*155,118,145,40),names[i],FactoryGUI.Button(font,20,viewMode==i)))View(i);
-        if(GUI.Button(new Rect(640,118,200,40),"F 第一人称漫游",FactoryGUI.Button(font,20)))
+            if(GUI.Button(new Rect(42+i*122,80,112,32),names[i],FactoryGUI.Button(font,17,viewMode==i)))View(i);
+        if(GUI.Button(new Rect(568,80,228,32),"第一人称漫游  F",FactoryGUI.Button(font,17)))
             FindFirstObjectByType<FirstPersonWalker>().SetFirstPerson(true);
         GUI.matrix=previous;
     }
 }
-
