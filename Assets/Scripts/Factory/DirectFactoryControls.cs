@@ -33,6 +33,12 @@ public class DirectFactoryControls : MonoBehaviour
         FactoryGUI.Panel(new Rect(20,bottom,1880,125));
         GUI.Label(new Rect(36,bottom+10,1500,30),"产线控制   /   "+(line.Failed?"安全停止":line.Finished?"订单完成":line.Paused?"已暂停":line.Running?"运行中":"待机")+"     已投料 "+line.CreatedCount+" / "+line.Target+"     已入库 "+line.DeliveredCount+" / "+line.Target+"     已运行 "+Mathf.FloorToInt(line.Elapsed/60).ToString("D2")+":"+(Mathf.FloorToInt(line.Elapsed)%60).ToString("D2"),label);
         GUI.Label(new Rect(36,bottom+44,1500,30),line.mover.robot.IsDamaged?"机械臂已损坏：双击机械臂修复，修复后继续任务":line.Task,label);
+        GUI.Label(new Rect(1570,bottom+10,295,30),"订单完成进度  "+Mathf.RoundToInt(100f*line.DeliveredCount/line.Target)+"%",label);
+        var tint=GUI.color;
+        GUI.color=new Color(.13f,.24f,.30f);GUI.DrawTexture(new Rect(1570,bottom+48,295,8),Texture2D.whiteTexture);
+        GUI.color=line.Failed?new Color(1,.48f,.26f):new Color(.14f,.74f,.80f);
+        GUI.DrawTexture(new Rect(1570,bottom+48,295*Mathf.Clamp01(line.DeliveredCount/(float)line.Target),8),Texture2D.whiteTexture);
+        GUI.color=tint;
         GUI.enabled=!line.Running && !line.Finished && !line.Failed;
         if(GUI.Button(new Rect(36,bottom+80,190,32),line.Running?"订单运行中":"启动订单",FactoryGUI.Button(font,22,true)))line.StartOrder();
         GUI.enabled=line.Running;

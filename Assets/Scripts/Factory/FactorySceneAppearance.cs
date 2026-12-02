@@ -17,6 +17,7 @@ public class FactorySceneAppearance : MonoBehaviour
     }
     void Start()
     {
+        gameObject.AddComponent<FactoryHallEnvironment>();
         var floor=GameObject.Find("厂房地面");
         var texture=Resources.Load<Texture2D>("FactoryAppearance/ConcreteFloor02");
         if(floor && texture)
