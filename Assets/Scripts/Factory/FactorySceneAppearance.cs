@@ -29,6 +29,23 @@ public class FactorySceneAppearance : MonoBehaviour
             material.mainTextureScale=new Vector2(renderer.bounds.size.x/3,renderer.bounds.size.z/3);
             renderer.material=material;
         }
+        // The calibrated loading height requires a real foundation below the machine feet.
+        var foundationMaterial=Surface(new Color(.26f,.31f,.35f),.18f);
+        float floorHeight=floor.GetComponent<Renderer>().bounds.max.y;
+        foreach(var station in GetComponent<FactoryProductionLine>().stations)
+        {
+            var meshes=station.machine.GetComponentsInChildren<Renderer>();
+            var bounds=meshes[0].bounds;
+            foreach(var mesh in meshes)bounds.Encapsulate(mesh.bounds);
+            float height=bounds.min.y-floorHeight;
+            if(height<.01f)continue;
+            var foundation=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            foundation.name="Machine foundation CNC "+(station.id+1).ToString("D2");foundation.layer=8;
+            foundation.transform.position=new Vector3(bounds.center.x,floorHeight+height*.5f,bounds.center.z);
+            foundation.transform.localScale=new Vector3(bounds.size.x+.12f,height,bounds.size.z+.12f);
+            foundation.transform.SetParent(station.machine.transform,true);
+            foundation.GetComponent<Renderer>().sharedMaterial=foundationMaterial;
+        }
         var amber=Surface(new Color(.98f,.65f,.12f),.22f);
         foreach(var renderer in GetComponentsInChildren<Renderer>())
             if(renderer.name.StartsWith("通道边界"))renderer.sharedMaterial=amber;

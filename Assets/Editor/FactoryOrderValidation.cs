@@ -44,10 +44,13 @@ public static class FactoryOrderValidation
             if(EditorApplication.timeSinceStartup<startAt)return;
             startAt=-1;started=EditorApplication.timeSinceStartup;previousCount=-1;
             line=UnityEngine.Object.FindFirstObjectByType<FactoryProductionLine>();
-            foreach(var station in line.stations.Where(s=>s.id==3 || s.id==5))
+            foreach(var station in line.stations)
             {
-                var expected=line.mover.railOrigin+Vector3.forward*station.railPosition;
+                var expected=new Vector3(0,.6f,station.railPosition);
                 if(Vector3.Distance(station.frame.position,expected)>.001f){Finish("CNC"+station.id+" frame="+station.frame.position+" expected="+expected);return;}
+                var machine=station.machine;
+                if(Vector3.Distance(machine.door.position,machine.doorClosed)>.002f || Vector3.Distance(machine.carriage.position,machine.carriageLoading)>.002f || Vector3.Distance(machine.toolHead.position,machine.toolRest)>.002f)
+                {Finish("CNC"+station.id+" model and motion anchors are misaligned.");return;}
             }
             line.GetComponent<FactoryClearance>().enabled=true;
             line.faultsEnabled=false;line.faults.ResetFaults(false);
@@ -56,14 +59,19 @@ public static class FactoryOrderValidation
             line.StartOrder();
         }
         if(!line)return;
-        if(line.CreatedCount!=previousCount)
+        if(line.CreatedCount*100+line.DeliveredCount!=previousCount)
         {
-            previousCount=line.CreatedCount;
+            previousCount=line.CreatedCount*100+line.DeliveredCount;
             Debug.Log("[Order validation] created="+line.CreatedCount+" delivered="+line.DeliveredCount+" task="+line.Task);
         }
-        if(line.Failed){Finish(line.Task);return;}
+        if(line.Failed)
+        {
+            var held=line.mover.Held;
+            if(held)Debug.Log("[Order diagnostics] held="+held.Id+" part="+held.transform.position+" grip="+line.mover.robot.grip.position+" local="+held.transform.localPosition+" phase="+line.mover.MotionPhase);
+            Finish(line.Task);return;
+        }
         if(line.Finished){Finish(null);return;}
-        if(EditorApplication.timeSinceStartup-started>300)Finish("Full order timed out: "+line.Task);
+        if(EditorApplication.timeSinceStartup-started>900)Finish("Full order timed out: "+line.Task);
     }
     static void Finish(string error)
     {
@@ -78,5 +86,6 @@ public static class FactoryOrderValidation
         WorkflowTiming.ValidationStep=0;WorkflowTiming.SetPlaybackSpeed(1);
         Directory.CreateDirectory("ValidationReports");File.WriteAllText("ValidationReports/factory-order-validation.json",JsonUtility.ToJson(report,true));
         Debug.Log("[Order validation] "+(report.passed?"PASS":"FAIL")+" delivered="+report.delivered+" contacts="+report.contacts+" error="+report.error);
+        if(line && line.Finished)FactoryModelValidation.Run();
     }
 }

@@ -1,0 +1,61 @@
+{
+    "passed": true,
+    "floorHeight": 0.0,
+    "validatedUtc": "2026-12-02T11:21:05.3068520Z",
+    "stations": [
+        {
+            "station": 1,
+            "modelBottom": 5.960464477539063e-8,
+            "doorClosedError": 1.1920928955078125e-7,
+            "tableLoadingError": 0.0,
+            "maxDoorPenetration": 0.0,
+            "doorSweepPassed": true,
+            "doorContacts": []
+        },
+        {
+            "station": 2,
+            "modelBottom": 5.960464477539063e-8,
+            "doorClosedError": 1.1920928955078125e-7,
+            "tableLoadingError": 0.0,
+            "maxDoorPenetration": 0.0,
+            "doorSweepPassed": true,
+            "doorContacts": []
+        },
+        {
+            "station": 3,
+            "modelBottom": 5.960464477539063e-8,
+            "doorClosedError": 1.1920928955078125e-7,
+            "tableLoadingError": 0.0,
+            "maxDoorPenetration": 0.0,
+            "doorSweepPassed": true,
+            "doorContacts": []
+        },
+        {
+            "station": 4,
+            "modelBottom": 5.960464477539063e-8,
+            "doorClosedError": 1.1920928955078125e-7,
+            "tableLoadingError": 0.0,
+            "maxDoorPenetration": 0.0,
+            "doorSweepPassed": true,
+            "doorContacts": []
+        },
+        {
+            "station": 5,
+            "modelBottom": 5.960464477539063e-8,
+            "doorClosedError": 1.1920928955078125e-7,
+            "tableLoadingError": 0.0,
+            "maxDoorPenetration": 0.0,
+            "doorSweepPassed": true,
+            "doorContacts": []
+        },
+        {
+            "station": 6,
+            "modelBottom": 5.960464477539063e-8,
+            "doorClosedError": 1.1920928955078125e-7,
+            "tableLoadingError": 0.0,
+            "maxDoorPenetration": 0.0,
+            "doorSweepPassed": true,
+            "doorContacts": []
+        }
+    ]
+}
