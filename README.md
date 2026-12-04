@@ -213,4 +213,4 @@ EPIC → 验证完整12件订单：启动前逐台检查工位定位点，以及
 
 验证入口：EPIC → 验证并展示场景交互（位置拖拽、UI 捕获、原电脑及机床交互、实体碰撞体）；EPIC → 验证完整12件订单（机械臂和工件的采样碰撞检查，关闭随机故障以跑完运动路径）；EPIC → 验证机床建模与仓门（六台仓门全行程及动作锚点）。
 
-本轮 Unity 6000.6.0f1 批量验收：12 件全部入库，移动机械臂/工件接触记录为 0，六台仓门各 201 个位置采样通过；相机拖拽、UI 隔离、原电脑/机床视线交互接口和第一人称相机渲染通过。结果保存在 `docs/experience-validation.json`、`docs/factory-order-validation.json`、`docs/factory-model-validation.json`。批量模式无法验收桌面 E 键与光标锁定，真实窗口操作仍需确认，交互报告的 `validationMode` 明确记录这一限制。
+本轮 Unity 6000.6.0f1 批量验收：12 件全部入库，移动机械臂/工件接触记录为 0，六台仓门各 201 个位置采样通过；相机拖拽、UI 隔离、原电脑/机床视线交互接口和第一人称相机渲染通过。结果保存在 `docs/experience-validation.json`、`docs/factory-order-validation.json`、`docs/factory-model-validation.json`。以上报告为批量验收；另已在桌面 Play Mode 使用独立 Input System 测试设备通过 E 键、机床交互与光标锁定恢复检查，结果见 `docs/desktop-experience-validation.json`。当前 Unity 已重新载入仓库代码，并保持全景动态播放。

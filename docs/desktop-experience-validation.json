@@ -1,0 +1,16 @@
+{
+    "passed": true,
+    "failure": "",
+    "validatedUtc": "2026-12-04T02:00:21.0406661Z",
+    "validationMode": "Desktop: E key and cursor lock",
+    "checks": [
+        "Factory position-based drag, stationary drag, panel capture, UI exclusion, zoom and pan",
+        "Single-cell orbit zoom, rotation, pan and perspective restoration",
+        "Only original FBX computer, E interaction and cursor restoration",
+        "Original computer, desk and safety fence physical colliders",
+        "Machine E interaction selects correct station",
+        "Production start, pause and resume",
+        "First-person camera renders after view switch",
+        "Floor texture import"
+    ]
+}
