@@ -27,6 +27,8 @@ public class FactoryProductionLine : MonoBehaviour
     AudioSource audioSource;
     AudioClip tone;
     GameObject[] stock;
+    GameObject[] stockVisuals=Array.Empty<GameObject>();
+    public IReadOnlyList<GameObject> StockVisuals=>stockVisuals;
     Vector3[] treadStarts;
     void Awake()
     {
@@ -37,6 +39,23 @@ public class FactoryProductionLine : MonoBehaviour
         var availableStock=GameObject.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t=>t.name=="库存原料");
         // Clear the column nearest the rail before reaching over it to the next column.
         stock=(directStockPickup?availableStock.OrderByDescending(t=>Mathf.RoundToInt(t.position.x*1000)).ThenBy(t=>t.position.z):availableStock.OrderBy(t=>t.position.y).ThenBy(t=>t.position.x)).Select(t=>t.gameObject).ToArray();
+        if(directStockPickup)
+        {
+            stockVisuals=new GameObject[stock.Length];
+            for(int i=0;i<stock.Length;i++)
+            {
+                var visual=Instantiate(blankTemplate,stock[i].transform);stockVisuals[i]=visual;
+                visual.name="待加工原料 "+(i+1).ToString("D2");visual.transform.localPosition=Vector3.zero;visual.transform.localRotation=Quaternion.identity;
+                visual.SetActive(true);
+                foreach(var body in visual.GetComponentsInChildren<Rigidbody>(true)){body.isKinematic=true;Destroy(body);}
+                foreach(var mesh in visual.GetComponentsInChildren<MeshFilter>())
+                {
+                    mesh.gameObject.layer=8;
+                    if(mesh.GetComponent<Collider>())continue;
+                    var collider=mesh.gameObject.AddComponent<MeshCollider>();collider.sharedMesh=mesh.sharedMesh;collider.convex=true;
+                }
+            }
+        }
         treadStarts=treads.Select(t=>t.position).ToArray();
         audioSource=gameObject.AddComponent<AudioSource>();audioSource.volume=.12f;
         tone=AudioClip.Create("设备提示",4410,1,44100,false);
@@ -71,16 +90,18 @@ public class FactoryProductionLine : MonoBehaviour
     public void Halt(string error){Failed=true;Running=false;Task="安全停止："+error;Time.timeScale=0;GetComponent<FactoryMachiningAudio>()?.Silence();Debug.LogError("[Factory] "+Task);}
     public FactoryWorkpiece CreatePart()
     {
+        if(directStockPickup && CreatedCount>=stockVisuals.Length){Halt("原料库存不足，请补充原料后重新开始订单");return null;}
         var go=new GameObject("工件 "+(++CreatedCount).ToString("D3"));go.transform.SetParent(partsRoot,false);
         var sourceStock=stock!=null && CreatedCount<=stock.Length?stock[CreatedCount-1]:null;
-        if(stock!=null && CreatedCount<=stock.Length)stock[CreatedCount-1].SetActive(false);
         go.transform.SetPositionAndRotation(feedStart,blankRotation);
         if(directStockPickup && sourceStock)go.transform.SetPositionAndRotation(sourceStock.transform.position,sourceStock.transform.rotation);
         var part=go.AddComponent<FactoryWorkpiece>();part.Id="EP-"+CreatedCount.ToString("D3");part.State=FactoryPartState.Supply;
-        part.blank=Instantiate(blankTemplate,go.transform);part.blank.SetActive(true);part.blank.transform.localPosition=Vector3.zero;part.blank.transform.localRotation=Quaternion.identity;
+        part.blank=directStockPickup?stockVisuals[CreatedCount-1]:Instantiate(blankTemplate,go.transform);
+        part.blank.transform.SetParent(go.transform,false);part.blank.SetActive(true);part.blank.transform.localPosition=Vector3.zero;part.blank.transform.localRotation=Quaternion.identity;
+        if(sourceStock)sourceStock.SetActive(false);
         part.shaft=Instantiate(shaftTemplate,go.transform);part.shaft.transform.localPosition=Vector3.zero;part.shaft.transform.rotation=outputRotation;part.shaft.SetActive(false);
         foreach(var body in go.GetComponentsInChildren<Rigidbody>(true)){body.isKinematic=true;Destroy(body);}
-        foreach(var collider in go.GetComponentsInChildren<Collider>(true))Destroy(collider);
+        foreach(var collider in go.GetComponentsInChildren<Collider>(true)){collider.enabled=false;Destroy(collider);}
         parts.Add(part);return part;
     }
     IEnumerator Deliver(FactoryWorkpiece part)
@@ -123,7 +144,7 @@ public class FactoryProductionLine : MonoBehaviour
             if(idle && CreatedCount<Target)
             {
                 idle.State=FactoryStationState.Loading;
-                var part=CreatePart();yield return Deliver(part);
+                var part=CreatePart();if(!part)yield break;yield return Deliver(part);
                 yield return mover.Load(idle,part);
                 if(Failed)yield break;
                 idle.BeginProcessing();

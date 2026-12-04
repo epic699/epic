@@ -12,7 +12,7 @@ public static class FactoryOrderValidation
     const string Key="EPIC.OrderValidation";
     [Serializable] class Report
     {
-        public bool passed,finished,collisionSelfCheck;
+        public bool passed,finished,collisionSelfCheck,staticLayoutPassed;
         public int created,delivered,contacts;
         public string finishedUtc,error,task;
         public string[] contactDetails;
@@ -20,6 +20,7 @@ public static class FactoryOrderValidation
     static FactoryProductionLine line;
     static double startAt=-1,started;
     static int previousCount=-1;
+    static bool initialLayoutPassed;
     static FactoryOrderValidation()
     {
         EditorApplication.playModeStateChanged+=state=>
@@ -44,6 +45,9 @@ public static class FactoryOrderValidation
             if(EditorApplication.timeSinceStartup<startAt)return;
             startAt=-1;started=EditorApplication.timeSinceStartup;previousCount=-1;
             line=UnityEngine.Object.FindFirstObjectByType<FactoryProductionLine>();
+            var layout=FactoryStockLayoutValidation.Check(line,"before-order");initialLayoutPassed=layout.passed;
+            FactoryStockLayoutValidation.Save(layout,"stock-layout-before-order.json");
+            if(!initialLayoutPassed){Finish("Initial stock/rack layout failed: "+string.Join("; ",layout.issues));return;}
             foreach(var station in line.stations)
             {
                 var expected=new Vector3(0,.6f,station.railPosition);
@@ -78,11 +82,13 @@ public static class FactoryOrderValidation
         if(!SessionState.GetBool(Key,false))return;
         SessionState.SetBool(Key,false);startAt=-1;
         var clearance=line?line.GetComponent<FactoryClearance>():null;
+        var layout=line?FactoryStockLayoutValidation.Check(line,"after-order"):null;
+        if(layout!=null)FactoryStockLayoutValidation.Save(layout,"stock-layout-after-order.json");
         var report=new Report{finishedUtc=DateTime.UtcNow.ToString("o"),error=error??"",task=line?line.Task:"No scene workflow",
             finished=line && line.Finished,created=line?line.CreatedCount:0,delivered=line?line.DeliveredCount:0,
-            collisionSelfCheck=clearance && clearance.SelfCheckPassed,contacts=clearance?clearance.Contacts.Count:0,
+            collisionSelfCheck=clearance && clearance.SelfCheckPassed,staticLayoutPassed=initialLayoutPassed && layout!=null && layout.passed,contacts=clearance?clearance.Contacts.Count:0,
             contactDetails=clearance?clearance.Contacts.Take(50).ToArray():new string[0]};
-        report.passed=error==null && report.finished && report.delivered==12 && report.collisionSelfCheck && report.contacts==0;
+        report.passed=error==null && report.finished && report.delivered==12 && report.collisionSelfCheck && report.staticLayoutPassed && report.contacts==0;
         WorkflowTiming.ValidationStep=0;WorkflowTiming.SetPlaybackSpeed(1);
         Directory.CreateDirectory("ValidationReports");File.WriteAllText("ValidationReports/factory-order-validation.json",JsonUtility.ToJson(report,true));
         Debug.Log("[Order validation] "+(report.passed?"PASS":"FAIL")+" delivered="+report.delivered+" contacts="+report.contacts+" error="+report.error);

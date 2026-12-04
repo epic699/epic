@@ -1,7 +1,7 @@
 {
     "passed": true,
     "failure": "",
-    "validatedUtc": "2026-12-04T02:00:21.0406661Z",
+    "validatedUtc": "2026-12-04T02:36:22.8199233Z",
     "validationMode": "Desktop: E key and cursor lock",
     "checks": [
         "Factory position-based drag, stationary drag, panel capture, UI exclusion, zoom and pan",

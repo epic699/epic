@@ -1,7 +1,7 @@
 {
     "passed": true,
     "failure": "",
-    "validatedUtc": "2026-12-04T01:51:06.2279864Z",
+    "validatedUtc": "2026-12-04T02:25:34.7716994Z",
     "validationMode": "Batch: real scene/raycast API and camera rendering; desktop E key/cursor lock require manual check",
     "checks": [
         "Factory position-based drag, stationary drag, panel capture, UI exclusion, zoom and pan",
