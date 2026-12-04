@@ -1,12 +1,14 @@
 {
     "passed": true,
     "failure": "",
-    "validatedUtc": "2026-12-02T11:59:37.5360966Z",
+    "validatedUtc": "2026-12-04T01:51:06.2279864Z",
+    "validationMode": "Batch: real scene/raycast API and camera rendering; desktop E key/cursor lock require manual check",
     "checks": [
-        "Factory orthographic zoom, rotation and pan",
+        "Factory position-based drag, stationary drag, panel capture, UI exclusion, zoom and pan",
         "Single-cell orbit zoom, rotation, pan and perspective restoration",
-        "Computer E interaction and cursor restoration",
-        "Machine E interaction selects correct station",
+        "Only original FBX computer and raycast interaction API",
+        "Original computer, desk and safety fence physical colliders",
+        "Machine raycast interaction API selects correct station",
         "Production start, pause and resume",
         "First-person camera renders after view switch",
         "Floor texture import"

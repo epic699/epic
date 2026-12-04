@@ -34,6 +34,8 @@ public static class MachineDoorSetup
                 if(conveyor)obstacles.AddRange(conveyor.GetComponentsInChildren<Collider>());
                 var output=GameObject.Find("Finished Parts Table");
                 if(output)obstacles.AddRange(output.GetComponentsInChildren<Collider>());
+                var fence=GameObject.Find("围网");
+                if(fence)obstacles.AddRange(fence.GetComponentsInChildren<Collider>());
                 foreach(var obstacle in obstacles)
                 {
                     if(obstacle.transform.IsChildOf(machine.door))continue;

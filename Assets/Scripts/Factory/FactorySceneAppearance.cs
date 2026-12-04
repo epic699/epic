@@ -8,6 +8,7 @@ public class FactorySceneAppearance : MonoBehaviour
 {
     readonly List<Transform> labels=new List<Transform>();
     Font labelFont;
+    Mesh feedFenceMesh;
     FirstPersonWalker walker;
     readonly List<Material> materials=new List<Material>();
     Material Surface(Color color,float smoothness)
@@ -48,6 +49,7 @@ public class FactorySceneAppearance : MonoBehaviour
             }
             if(changed)renderer.sharedMaterials=slots;
         }
+        SafetyFence();
         var floor=GameObject.Find("厂房地面");
         var texture=Resources.Load<Texture2D>("FactoryAppearance/ConcreteFloor02");
         if(floor && texture)
@@ -116,6 +118,56 @@ public class FactorySceneAppearance : MonoBehaviour
         }
         Debug.Log("[Factory appearance] Concrete floor, amber walkway markings and soft neutral lighting applied.");
     }
+    void SafetyFence()
+    {
+        var fence=GameObject.Find("围网");if(!fence)return;
+        // The CNC enclosure replaces fence panels that occupy the machine itself.
+        foreach(var station in GetComponent<FactoryProductionLine>().stations)
+        {
+            var meshes=station.machine.GetComponentsInChildren<Renderer>();var bounds=meshes[0].bounds;
+            foreach(var mesh in meshes)bounds.Encapsulate(mesh.bounds);
+            foreach(var panel in fence.GetComponentsInChildren<MeshRenderer>())
+                if(bounds.Contains(panel.bounds.center))panel.gameObject.SetActive(false);
+        }
+        // Keep the connected rear enclosure together, with room to enter the rack.
+        var rear=new GameObject("Output fence clearance").transform;
+        rear.SetParent(fence.transform,true);rear.position=new Vector3(0,0,20.5f);
+        for(int i=42;i<=46;i++)fence.transform.Find("围网_"+i.ToString("D2")).SetParent(rear,true);
+        rear.localScale=Vector3.Scale(rear.localScale,new Vector3(1,1,1.08f));
+        // The stock rack needs a real transfer aperture, not an invisible collider hole.
+        var feed=fence.transform.Find("围网_03");var filter=feed.GetComponent<MeshFilter>();
+        feedFenceMesh=Instantiate(filter.sharedMesh);feedFenceMesh.name="Stock transfer guard";
+        var vertices=feedFenceMesh.vertices;
+        for(int submesh=0;submesh<feedFenceMesh.subMeshCount;submesh++)
+        {
+            var indices=feedFenceMesh.GetTriangles(submesh);var kept=new List<int>();
+            for(int i=0;i<indices.Length;i+=3)
+            {
+                var a=feed.TransformPoint(vertices[indices[i]]);var b=feed.TransformPoint(vertices[indices[i+1]]);var c=feed.TransformPoint(vertices[indices[i+2]]);
+                if(Mathf.Max(a.y,Mathf.Max(b.y,c.y))>=1.3f && Mathf.Max(a.z,Mathf.Max(b.z,c.z))>=-.38f && Mathf.Min(a.z,Mathf.Min(b.z,c.z))<=1.64f)continue;
+                kept.Add(indices[i]);kept.Add(indices[i+1]);kept.Add(indices[i+2]);
+            }
+            feedFenceMesh.SetTriangles(kept,submesh);
+        }
+        feedFenceMesh.RecalculateBounds();filter.sharedMesh=feedFenceMesh;
+        var material=Surface(new Color(.76f,.61f,.28f),.35f);float x=feed.GetComponent<Renderer>().bounds.center.x;
+        GuardBeam(fence.transform,new Vector3(x,2.05f,-.41f),new Vector3(.06f,1.56f,.06f),material);
+        GuardBeam(fence.transform,new Vector3(x,2.05f,1.67f),new Vector3(.06f,1.56f,.06f),material);
+        GuardBeam(fence.transform,new Vector3(x,2.8f,.63f),new Vector3(.06f,.06f,2.14f),material);
+        GuardBeam(fence.transform,new Vector3(x,1.3f,.63f),new Vector3(.06f,.06f,2.14f),material);
+        foreach(var mesh in fence.GetComponentsInChildren<MeshFilter>())
+        {
+            mesh.gameObject.layer=8;
+            if(mesh.GetComponent<Collider>())continue;
+            var collider=mesh.gameObject.AddComponent<MeshCollider>();collider.sharedMesh=mesh.sharedMesh;
+        }
+    }
+    void GuardBeam(Transform parent,Vector3 position,Vector3 size,Material material)
+    {
+        var beam=GameObject.CreatePrimitive(PrimitiveType.Cube);beam.name="Stock transfer port frame";
+        beam.transform.position=position;beam.transform.localScale=size;beam.transform.SetParent(parent,true);
+        beam.GetComponent<Renderer>().sharedMaterial=material;
+    }
     Transform Detail(string name,Transform parent,Vector3 position,Vector3 size,Material material)
     {
         var item=GameObject.CreatePrimitive(PrimitiveType.Cube);item.name=name;
@@ -137,6 +189,7 @@ public class FactorySceneAppearance : MonoBehaviour
     {
         foreach(var label in labels)if(label)Destroy(label.gameObject);
         foreach(var material in materials)if(material)Destroy(material);
+        if(feedFenceMesh)Destroy(feedFenceMesh);
         if(labelFont)Destroy(labelFont);
     }
 }
