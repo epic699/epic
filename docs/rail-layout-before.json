@@ -1,0 +1,15 @@
+{
+    "passed": false,
+    "requiredStart": -0.3999999761581421,
+    "requiredEnd": 24.850603103637695,
+    "internalFrameGap": 1.5306320190429688,
+    "largestFrameGap": 5.486932754516602,
+    "largestGuideGap": 5.571830749511719,
+    "fixedSections": 5,
+    "guideJoints": 0,
+    "validatedUtc": "2026-12-04T04:16:55.3160572Z",
+    "issues": [
+        "Track frame is discontinuous or shorter than carriage travel.",
+        "A guide has an unsupported interval along carriage travel."
+    ]
+}

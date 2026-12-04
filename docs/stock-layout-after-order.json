@@ -1,7 +1,8 @@
 {
     "passed": true,
+    "railContinuous": true,
     "phase": "after-order",
-    "validatedUtc": "2026-12-04T03:58:32.1691647Z",
+    "validatedUtc": "2026-12-04T04:20:42.9507929Z",
     "totalStock": 12,
     "visibleStock": 0,
     "expectedRemaining": 0,

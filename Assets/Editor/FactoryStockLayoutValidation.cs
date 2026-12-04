@@ -10,7 +10,7 @@ public static class FactoryStockLayoutValidation
 {
     [Serializable] public sealed class Report
     {
-        public bool passed;
+        public bool passed,railContinuous;
         public string phase,validatedUtc;
         public int totalStock,visibleStock,expectedRemaining,supportedStock,reusedBlanks;
         public int checkedMachines,machineFenceContacts;
@@ -27,6 +27,7 @@ public static class FactoryStockLayoutValidation
     {
         var report=new Report{phase=phase,validatedUtc=DateTime.UtcNow.ToString("o"),totalStock=line.StockVisuals.Count,expectedRemaining=line.StockVisuals.Count-line.CreatedCount};
         if(!line.directStockPickup){report.issues.Add("This validator expects the current direct-stock layout.");return report;}
+        var rail=FactoryRailLayout.Check(line.mover);report.railContinuous=rail.passed;report.issues.AddRange(rail.issues);
         Physics.SyncTransforms();
         var stand=GameObject.Find("Raw stock fixture");
         foreach(var visual in line.StockVisuals)
