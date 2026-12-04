@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checkedMachines": 7,
+  "beforeViolations": 9,
+  "afterViolations": 0,
+  "machineFenceMargin": 0.10000000149011612,
+  "beforeUtc": "2026-12-04T03:01:10.8083476Z",
+  "afterUtc": "2026-12-04T03:08:10.1182945Z"
+}

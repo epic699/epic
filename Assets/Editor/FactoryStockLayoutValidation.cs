@@ -13,7 +13,9 @@ public static class FactoryStockLayoutValidation
         public bool passed;
         public string phase,validatedUtc;
         public int totalStock,visibleStock,expectedRemaining,supportedStock,reusedBlanks;
+        public int checkedMachines,machineFenceContacts;
         public float maxSupportGap,rackFenceMargin=.1f;
+        public float machineFenceMargin=.1f;
         public List<string> issues=new List<string>();
     }
     static Bounds BoundsOf(GameObject item)
@@ -56,6 +58,20 @@ public static class FactoryStockLayoutValidation
             foreach(var guard in guards)
                 if(Physics.ComputePenetration(probe,rackBounds.center,Quaternion.identity,guard,guard.transform.position,guard.transform.rotation,out _,out float depth) && depth>.001f)
                     report.issues.Add("Rack clearance envelope / "+guard.name+" overlap="+depth.ToString("F4"));
+            foreach(var machine in UnityEngine.Object.FindObjectsByType<MachineOperationController>(FindObjectsSortMode.None))
+            {
+                var renderers=machine.GetComponentsInChildren<Renderer>().Where(r=>r.enabled && r.gameObject.activeInHierarchy).ToArray();
+                if(renderers.Length==0)continue;
+                report.checkedMachines++;var bounds=renderers[0].bounds;
+                foreach(var renderer in renderers)bounds.Encapsulate(renderer.bounds);
+                probe.size=bounds.size+new Vector3(report.machineFenceMargin*2,0,report.machineFenceMargin*2);
+                foreach(var guard in guards)
+                    if(Physics.ComputePenetration(probe,bounds.center,Quaternion.identity,guard,guard.transform.position,guard.transform.rotation,out _,out float depth) && depth>.001f)
+                    {
+                        report.machineFenceContacts++;
+                        report.issues.Add(machine.name+" / "+guard.name+" machine clearance overlap="+depth.ToString("F4"));
+                    }
+            }
         }
         finally{UnityEngine.Object.DestroyImmediate(probeObject);}
         report.passed=report.issues.Count==0;return report;

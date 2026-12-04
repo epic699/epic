@@ -1,13 +1,16 @@
 {
     "passed": true,
     "phase": "after-order",
-    "validatedUtc": "2026-12-04T02:28:29.2760999Z",
+    "validatedUtc": "2026-12-04T03:08:10.1182945Z",
     "totalStock": 12,
     "visibleStock": 0,
     "expectedRemaining": 0,
     "supportedStock": 0,
     "reusedBlanks": 12,
+    "checkedMachines": 7,
+    "machineFenceContacts": 0,
     "maxSupportGap": 0.0,
     "rackFenceMargin": 0.10000000149011612,
+    "machineFenceMargin": 0.10000000149011612,
     "issues": []
 }
