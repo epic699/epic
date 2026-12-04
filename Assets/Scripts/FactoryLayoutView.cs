@@ -9,13 +9,14 @@ public class FactoryLayoutView : MonoBehaviour
     Font font;
     Camera viewCamera;
     int viewMode;
-    Vector2 previousPointer;
-    int dragButton=-1;
-    int previousButtons;
-    void Awake(){viewCamera=GetComponent<Camera>();font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",20);View(0);}
+    Vector2 previousPointer,pressPointer;
+    int dragButton=-1,mouseControlId;
+    bool dragged;
+    DirectFactoryControls productionControls;
+    void Awake(){viewCamera=GetComponent<Camera>();productionControls=FindFirstObjectByType<DirectFactoryControls>();font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",20);View(0);}
     void View(int mode)
     {
-        dragButton=-1;
+        CancelDrag();
         viewMode=mode;
         viewCamera.orthographic=mode==1;
         viewCamera.orthographicSize=16;
@@ -26,30 +27,52 @@ public class FactoryLayoutView : MonoBehaviour
     void Pose(){transform.position=focus+Quaternion.Euler(-pitch,yaw,0)*Vector3.forward*distance;transform.LookAt(focus);}
     void LateUpdate()
     {
-        var m=Mouse.current;
-        if(m!=null)
-        {
-            var position=m.position.ReadValue();
-            bool overUI=PointerOver(position)||FactoryMachinePanel.PointerOver(position);
-            int buttons=(m.rightButton.isPressed?1:0)|(m.middleButton.isPressed?2:0);
-            int pressed=buttons & ~previousButtons;previousButtons=buttons;
-            // Capture a drag where it begins. Absolute positions survive input delta resets.
-            if((dragButton==1 && !m.rightButton.isPressed) || (dragButton==2 && !m.middleButton.isPressed))dragButton=-1;
-            if(dragButton<0 && !overUI && pressed!=0)
-            {dragButton=(pressed&1)!=0?1:2;previousPointer=position;}
-            var d=position-previousPointer;previousPointer=position;
-            if(dragButton==1){yaw+=d.x*.2f;pitch=Mathf.Clamp(pitch-d.y*.2f,8,89);}
-            if(dragButton==2)focus+=(-transform.right*d.x-transform.up*d.y)*(viewCamera.orthographic?2*viewCamera.orthographicSize/Screen.height:distance*.001f);
-            float wheel=overUI?0:m.scroll.ReadValue().y;if(Mathf.Abs(wheel)>10)wheel/=120;
-            if(viewCamera.orthographic)viewCamera.orthographicSize=Mathf.Clamp(viewCamera.orthographicSize*Mathf.Exp(-wheel*.12f),2,40);
-            else distance=Mathf.Clamp(distance*Mathf.Exp(-wheel*.12f),4,65);
-        }
         var k=Keyboard.current;if(k!=null){if(k.digit1Key.wasPressedThisFrame||k.rKey.wasPressedThisFrame)View(0);if(k.digit2Key.wasPressedThisFrame)View(1);if(k.digit3Key.wasPressedThisFrame)View(2);if(k.digit4Key.wasPressedThisFrame)View(3);}
         if(k!=null)yaw+=((k.eKey.isPressed?1:0)-(k.qKey.isPressed?1:0))*60*Time.unscaledDeltaTime;
         Pose();
     }
-    void OnDisable(){dragButton=-1;previousButtons=0;}
-    void OnApplicationFocus(bool focused){if(!focused){dragButton=-1;previousButtons=0;}}
+    void CancelDrag()
+    {
+        if(mouseControlId!=0 && GUIUtility.hotControl==mouseControlId)GUIUtility.hotControl=0;
+        dragButton=-1;dragged=false;
+    }
+    void OnDisable(){CancelDrag();}
+    void OnApplicationFocus(bool focused){if(!focused)CancelDrag();}
+    void MouseInput(Event e)
+    {
+        mouseControlId=GUIUtility.GetControlID(0x45FA,FocusType.Passive);
+        var screen=new Vector2(e.mousePosition.x,Screen.height-e.mousePosition.y);
+        bool overUI=PointerOver(screen)||FactoryMachinePanel.PointerOver(screen);
+        if(e.type==EventType.MouseDown && e.button<=2 && !overUI && GUIUtility.hotControl==0)
+        {
+            GUIUtility.hotControl=mouseControlId;dragButton=e.button;dragged=false;
+            pressPointer=previousPointer=e.mousePosition;e.Use();
+        }
+        else if(e.type==EventType.MouseDrag && dragButton>=0 && GUIUtility.hotControl==mouseControlId)
+        {
+            var delta=e.mousePosition-previousPointer;previousPointer=e.mousePosition;
+            dragged|=(e.mousePosition-pressPointer).sqrMagnitude>16;
+            if(dragged)
+            {
+                if(dragButton==0){yaw+=delta.x*.25f;pitch=Mathf.Clamp(pitch+delta.y*.25f,8,89);}
+                else focus+=(-transform.right*delta.x+transform.up*delta.y)*(viewCamera.orthographic?2*viewCamera.orthographicSize/Screen.height:distance*.001f);
+                Pose();
+            }
+            e.Use();
+        }
+        else if((e.type==EventType.MouseUp || e.type==EventType.Ignore) && dragButton>=0)
+        {
+            bool click=e.type==EventType.MouseUp && dragButton==0 && !dragged && !overUI;
+            CancelDrag();if(click && productionControls)productionControls.RobotClick(screen);e.Use();
+        }
+        else if(e.type==EventType.ScrollWheel && !overUI && GUIUtility.hotControl==0)
+        {
+            float factor=Mathf.Exp(e.delta.y*.04f);
+            if(viewCamera.orthographic)viewCamera.orthographicSize=Mathf.Clamp(viewCamera.orthographicSize*factor,2,40);
+            else distance=Mathf.Clamp(distance*factor,4,65);
+            Pose();e.Use();
+        }
+    }
     public static bool PointerOver(Vector2 screen)
     {
         float scale=Screen.width/1920f;
@@ -58,10 +81,11 @@ public class FactoryLayoutView : MonoBehaviour
     }
     void OnGUI()
     {
+        MouseInput(Event.current);
         var previous=GUI.matrix;float scale=Screen.width/1920f;GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
         FactoryGUI.Panel(new Rect(24,24,792,104));
         GUI.Label(new Rect(42,34,300,32),"EPIC  /  智造产线",FactoryGUI.Text(font,23));
-        GUI.Label(new Rect(358,40,430,24),"右键 / Q E 旋转 · 中键平移 · 滚轮缩放",FactoryGUI.Text(font,16,true));
+        GUI.Label(new Rect(358,40,430,24),"左键旋转 · 右/中键平移 · 滚轮缩放",FactoryGUI.Text(font,16,true));
         string[] names={"全景  1","俯视  2","原料  3","成品  4"};
         for(int i=0;i<names.Length;i++)
             if(GUI.Button(new Rect(42+i*122,80,112,32),names[i],FactoryGUI.Button(font,17,viewMode==i)))View(i);

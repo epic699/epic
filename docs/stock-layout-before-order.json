@@ -1,7 +1,7 @@
 {
     "passed": true,
     "phase": "before-order",
-    "validatedUtc": "2026-12-04T03:05:18.9890326Z",
+    "validatedUtc": "2026-12-04T03:55:40.8680751Z",
     "totalStock": 12,
     "visibleStock": 12,
     "expectedRemaining": 12,

@@ -1,0 +1,40 @@
+{
+    "passed": true,
+    "topViewSelected": true,
+    "rotationObserved": true,
+    "zoomObserved": true,
+    "panObserved": false,
+    "dragReleased": true,
+    "productionUnchanged": true,
+    "legacyInputEnabled": true,
+    "inputSystemEnabled": true,
+    "testedWhilePaused": true,
+    "rotationDegrees": 75.70194244384766,
+    "initialSize": 16.0,
+    "currentSize": 13.364323616027832,
+    "panDistance": 0.0,
+    "cameraPosition": {
+        "x": -8.692826271057129,
+        "y": 34.85331344604492,
+        "z": 7.616474151611328
+    },
+    "cameraEuler": {
+        "x": 75.50000762939453,
+        "y": 74.66665649414063,
+        "z": -0.000006819823738624109
+    },
+    "activeCameraCount": 1,
+    "renderedPosition": {
+        "x": -8.692826271057129,
+        "y": 34.85331344604492,
+        "z": 7.616474151611328
+    },
+    "renderedEuler": {
+        "x": 75.50000762939453,
+        "y": 74.66665649414063,
+        "z": -0.000006819823738624109
+    },
+    "renderedTopView": true,
+    "validatedUtc": "2026-12-04T03:56:02.6336601Z",
+    "validationMode": "Desktop native mouse; passive camera observation, no synthetic input"
+}

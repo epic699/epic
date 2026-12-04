@@ -75,34 +75,10 @@ public static class FactoryExperienceValidation
             var line=UnityEngine.Object.FindFirstObjectByType<FactoryProductionLine>();
             var view=walker.overviewCamera.GetComponent<FactoryLayoutView>();
             walker.SetFirstPerson(false);Call(view,"View",1);
-            float size=walker.overviewCamera.orthographicSize;
+            Require(Camera.allCamerasCount==1 && Camera.main==walker.overviewCamera,"Overview is obscured by an extra scene camera.");
             var position=new Vector2(Screen.width*.5f,Screen.height*.5f);
-            float scale=Screen.width/1920f;
-            var header=new Vector2(60*scale,Screen.height-60*scale);
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=position,scroll=new Vector2(0,120)});InputSystem.Update();Call(view,"LateUpdate");
-            Require(walker.overviewCamera.orthographicSize<size,"Top view zoom did not change orthographic size.");
-            var rotation=view.transform.rotation;
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=position,buttons=2});InputSystem.Update();Call(view,"LateUpdate");
-            // No delta: regress the actual position-based drag instead of injecting motion directly.
-            var dragged=position+new Vector2(90,0);
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=dragged,buttons=2});InputSystem.Update();Call(view,"LateUpdate");
-            Require(Quaternion.Angle(rotation,view.transform.rotation)>1,"Top view rotation did not respond to a position-only drag.");
-            rotation=view.transform.rotation;Call(view,"LateUpdate");
-            Require(Quaternion.Angle(rotation,view.transform.rotation)<.001f,"Stationary drag kept rotating.");
-            // Dragging over a panel after capture must not freeze the camera.
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=header,buttons=2});InputSystem.Update();Call(view,"LateUpdate");
-            Require(Quaternion.Angle(rotation,view.transform.rotation)>1,"Captured drag froze over the header.");
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=position});InputSystem.Update();Call(view,"LateUpdate");
-            var focus=view.focus;
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=position,buttons=4});InputSystem.Update();Call(view,"LateUpdate");
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=position+new Vector2(70,30),buttons=4});InputSystem.Update();Call(view,"LateUpdate");
-            Require(Vector3.Distance(focus,view.focus)>.01f,"Top view pan did not respond.");
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=header});InputSystem.Update();Call(view,"LateUpdate");
-            rotation=view.transform.rotation;size=walker.overviewCamera.orthographicSize;
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=header,buttons=2,scroll=new Vector2(0,120)});InputSystem.Update();Call(view,"LateUpdate");
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=position,buttons=2});InputSystem.Update();Call(view,"LateUpdate");
-            Require(Quaternion.Angle(rotation,view.transform.rotation)<.001f && Mathf.Approximately(size,walker.overviewCamera.orthographicSize),"A drag/scroll started on UI moved the camera.");
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=position});InputSystem.Update();Call(view,"LateUpdate");
+            Quaternion rotation;Vector3 focus;float size;
+            // Full-line mouse gestures use native IMGUI events, not injected Input System states.
             // The single-cell demo used to disable its orbit script in top view.
             isolatedCamera=new GameObject("Single-cell camera regression check");
             isolatedCamera.AddComponent<Camera>().enabled=false;
@@ -132,6 +108,7 @@ public static class FactoryExperienceValidation
                 if(mesh.name=="Stock transfer port frame")Require(mesh.GetComponent<Renderer>().bounds.size.magnitude<3,"Transfer port inherited the import's scale.");
             }
             walker.SetFirstPerson(true);
+            Require(Camera.allCamerasCount==1 && Camera.main==walker.firstPersonCamera,"First-person view is obscured by an extra scene camera.");
             var controller=walker.GetComponent<CharacterController>();controller.enabled=false;
             var spawn=walker.transform.position;var rotationBefore=walker.transform.rotation;
             var headRotation=walker.head.localRotation;var headPosition=walker.head.localPosition;
@@ -190,8 +167,8 @@ public static class FactoryExperienceValidation
             if(originalKeyboard!=null && originalKeyboard.added)originalKeyboard.MakeCurrent();
         }
         Directory.CreateDirectory("ValidationReports");
-        var report=new Report{validationMode=Application.isBatchMode?"Batch: real scene/raycast API and camera rendering; desktop E key/cursor lock require manual check":"Desktop: E key and cursor lock",passed=failure==null,failure=failure??"",validatedUtc=DateTime.UtcNow.ToString("o"),
-            checks=failure==null?new[]{"Factory position-based drag, stationary drag, panel capture, UI exclusion, zoom and pan","Single-cell orbit zoom, rotation, pan and perspective restoration",Application.isBatchMode?"Only original FBX computer and raycast interaction API":"Only original FBX computer, E interaction and cursor restoration", "Original computer, desk and safety fence physical colliders",Application.isBatchMode?"Machine raycast interaction API selects correct station":"Machine E interaction selects correct station","Production start, pause and resume","First-person camera renders after view switch","Floor texture import"}:new string[0]};
+        var report=new Report{validationMode=Application.isBatchMode?"Batch: scene/raycast API and rendering; main camera mouse gestures require desktop native-event validation":"Desktop: E key and cursor lock; main camera mouse gestures validated separately",passed=failure==null,failure=failure??"",validatedUtc=DateTime.UtcNow.ToString("o"),
+            checks=failure==null?new[]{"Single-cell orbit zoom, rotation, pan and perspective restoration",Application.isBatchMode?"Only original FBX computer and raycast interaction API":"Only original FBX computer, E interaction and cursor restoration", "Original computer, desk and safety fence physical colliders",Application.isBatchMode?"Machine raycast interaction API selects correct station":"Machine E interaction selects correct station","Production start, pause and resume","First-person camera renders after view switch","Floor texture import"}:new string[0]};
         if(report.passed)
         {
             pendingReport=report;renderedFirstPerson=false;

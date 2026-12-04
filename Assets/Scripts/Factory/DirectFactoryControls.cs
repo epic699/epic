@@ -13,15 +13,14 @@ public class DirectFactoryControls : MonoBehaviour
     void Update()
     {
         if(walker && walker.IsFirstPerson){clickPending=false;return;}
-        var m=Mouse.current;
-        if(m!=null && !FactoryMachinePanel.PointerOver(m.position.ReadValue()) && m.leftButton.wasPressedThisFrame && m.position.ReadValue().y>150f*Screen.width/1920f && m.position.ReadValue().y<Screen.height-170f*Screen.width/1920f)
-            if(Camera.main && Physics.Raycast(Camera.main.ScreenPointToRay(m.position.ReadValue()),out var hit) && hit.transform.IsChildOf(line.mover.robot.transform))
-            {
-                if(Time.unscaledTime-lastRobotClick<.32f){clickPending=false;lastRobotClick=-10;line.mover.robot.ToggleDamage();}
-                else {lastRobotClick=Time.unscaledTime;clickPending=true;}
-            }
         if(clickPending && Time.unscaledTime-lastRobotClick>.32f){clickPending=false;line.StartOrder();}
         var k=Keyboard.current;if(k!=null && k.pKey.wasPressedThisFrame)line.SetPaused(!line.Paused);
+    }
+    public void RobotClick(Vector2 position)
+    {
+        if(!Camera.main || !Physics.Raycast(Camera.main.ScreenPointToRay(position),out var hit) || !hit.transform.IsChildOf(line.mover.robot.transform))return;
+        if(Time.unscaledTime-lastRobotClick<.32f){clickPending=false;lastRobotClick=-10;line.mover.robot.ToggleDamage();}
+        else{lastRobotClick=Time.unscaledTime;clickPending=true;}
     }
     void OnGUI()
     {
