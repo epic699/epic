@@ -1,0 +1,12 @@
+{
+    "passed": true,
+    "requiredStart": -0.3999999761581421,
+    "requiredEnd": 24.850603103637695,
+    "internalFrameGap": 0.0,
+    "largestFrameGap": 0.0,
+    "largestGuideGap": 0.0000019073486328125,
+    "fixedSections": 8,
+    "guideJoints": 14,
+    "validatedUtc": "2026-12-07T13:54:51.5677616Z",
+    "issues": []
+}

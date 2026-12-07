@@ -1,0 +1,36 @@
+{
+    "passed": false,
+    "primaryBound": true,
+    "activeRobots": 3,
+    "activeAssemblies": 3,
+    "inactiveSpareAssemblies": 0,
+    "validatedUtc": "2026-12-07T13:51:27.0707408Z",
+    "assemblies": [
+        {
+            "name": "机械臂1",
+            "controlled": true,
+            "active": true,
+            "visibleMeshes": 39,
+            "activeColliders": 39
+        },
+        {
+            "name": "机械臂2",
+            "controlled": false,
+            "active": true,
+            "visibleMeshes": 39,
+            "activeColliders": 39
+        },
+        {
+            "name": "机械臂3",
+            "controlled": false,
+            "active": true,
+            "visibleMeshes": 39,
+            "activeColliders": 39
+        }
+    ],
+    "issues": [
+        "The single-robot workflow requires exactly one active robot assembly.",
+        "Spare robot still occupies the rail: 机械臂2",
+        "Spare robot still occupies the rail: 机械臂3"
+    ]
+}

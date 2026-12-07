@@ -47,6 +47,12 @@ public static class FactoryControlValidation
                 line=UnityEngine.Object.FindFirstObjectByType<FactoryProductionLine>();
                 UnityEngine.Object.FindFirstObjectByType<FirstPersonWalker>().SetFirstPerson(false);
                 Require(!line.SetPaused(true,"Validation"),"Idle pause accepted.");
+                var spare=line.mover.carriage.parent.GetComponentsInChildren<RobotGrabController>(true).First(r=>r!=line.mover.robot).transform;
+                while(spare.parent!=line.mover.carriage.parent)spare=spare.parent;
+                Require(!spare.gameObject.activeSelf,"Spare assembly was not disabled in the scene.");
+                spare.gameObject.SetActive(true);
+                try{Require(!line.StartOrder("Validation") && !line.Running && line.CreatedCount==0,"Duplicate robot allowed production to start.");}
+                finally{spare.gameObject.SetActive(false);}
                 Require(!line.SetSpeed(0,"Validation") && WorkflowTiming.PlaybackSpeed==1,"Invalid speed changed playback.");
                 Require(line.ToggleRobotFault("Validation") && !line.StartOrder("Validation") && line.CreatedCount==0,"Faulty robot allowed a start.");
                 Require(line.ToggleRobotFault("Validation"),"Robot fault could not reset.");
@@ -97,7 +103,7 @@ public static class FactoryControlValidation
     {
         SessionState.SetBool(Key,false);after=-1;Time.timeScale=1;
         var report=new Report{passed=error==null,error=error??"",validatedUtc=DateTime.UtcNow.ToString("o"),events=line!=null && line.Log!=null?line.Log.Events.Count:0,
-            checks=error==null?new[]{"Idle, duplicate, over-capacity and damaged-robot commands rejected","Three alarm types: foreign/stale/invalid/wrong/correct responses and interlocks","Alarm card excludes camera gestures","Pause freezes carriage, gripper and both clocks across frames","Resume works; safety stop cannot resume or start","Original computer / machine terminal source attribution","JSONL sequence and snapshot match real scene"}:Array.Empty<string>()};
+            checks=error==null?new[]{"Idle, duplicate, over-capacity and damaged-robot commands rejected","Reactivated spare assembly prevents production start without creating a part","Three alarm types: foreign/stale/invalid/wrong/correct responses and interlocks","Alarm card excludes camera gestures","Pause freezes carriage, gripper and both clocks across frames","Resume works; safety stop cannot resume or start","Original computer / machine terminal source attribution","JSONL sequence and snapshot match real scene"}:Array.Empty<string>()};
         Directory.CreateDirectory("ValidationReports");File.WriteAllText("ValidationReports/factory-control-validation.json",JsonUtility.ToJson(report,true));
         Debug.Log("[Control validation] "+(report.passed?"PASS":"FAIL")+" "+report.error);
     }

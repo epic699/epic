@@ -89,6 +89,8 @@ public class FactoryProductionLine : MonoBehaviour
         if(Failed)return Reply("StartOrder",source,false,"已安全停止，请检查原因后重新开始");
         if(Running)return Reply("StartOrder",source,false,"订单已在运行，不能重复启动");
         if(Finished)return Reply("StartOrder",source,false,"订单已完成，请重新开始");
+        var railRobots=mover.carriage.parent.GetComponentsInChildren<RobotGrabController>();
+        if(railRobots.Length!=1 || railRobots[0]!=mover.robot || !mover.robot.isActiveAndEnabled || !mover.robot.transform.IsChildOf(mover.carriage))return Reply("StartOrder",source,false,"轨道机械臂配置异常：仅允许一套活动机械臂，请重新打开主场景");
         if(mover.robot.IsDamaged)return Reply("StartOrder",source,false,"机械臂故障未解除，禁止启动");
         if(Target<=0 || Target>outputSlots.Length || Target>stations.Length*2 || (directStockPickup && Target>stockVisuals.Length))return Reply("StartOrder",source,false,"订单数量超过现有库存、工位或入库容量");
         Running=true;faults.ResetFaults(faultsEnabled);

@@ -1,0 +1,32 @@
+{
+    "passed": true,
+    "primaryBound": true,
+    "activeRobots": 1,
+    "activeAssemblies": 1,
+    "inactiveSpareAssemblies": 2,
+    "validatedUtc": "2026-12-07T14:00:42.9983872Z",
+    "assemblies": [
+        {
+            "name": "机械臂1",
+            "controlled": true,
+            "active": true,
+            "visibleMeshes": 39,
+            "activeColliders": 39
+        },
+        {
+            "name": "机械臂2",
+            "controlled": false,
+            "active": false,
+            "visibleMeshes": 0,
+            "activeColliders": 0
+        },
+        {
+            "name": "机械臂3",
+            "controlled": false,
+            "active": false,
+            "visibleMeshes": 0,
+            "activeColliders": 0
+        }
+    ],
+    "issues": []
+}
