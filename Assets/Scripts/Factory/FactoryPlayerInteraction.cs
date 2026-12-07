@@ -14,6 +14,7 @@ public class FactoryPlayerInteraction : MonoBehaviour
     Collider terminalCollider;
     readonly System.Collections.Generic.List<Collider> addedColliders=new System.Collections.Generic.List<Collider>();
     public Transform Terminal=>terminal;
+    public string CommandSource=>target?"MachineTerminal:CNC"+(target.id+1).ToString("D2"):"OriginalComputer";
     void Start()
     {
         walker=GetComponent<FirstPersonWalker>();

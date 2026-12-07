@@ -77,7 +77,7 @@ public class FactoryLayoutView : MonoBehaviour
     {
         float scale=Screen.width/1920f;
         Vector2 point=new Vector2(screen.x/scale,(Screen.height-screen.y)/scale);
-        return new Rect(24,24,792,104).Contains(point) || point.y>=Screen.height/scale-136;
+        return DirectFactoryControls.PointerOverAlarm(screen) || new Rect(24,24,792,104).Contains(point) || point.y>=Screen.height/scale-136;
     }
     void OnGUI()
     {

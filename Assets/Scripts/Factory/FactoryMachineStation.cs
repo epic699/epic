@@ -40,6 +40,7 @@ public class FactoryMachineStation : MonoBehaviour
         yield return machine.Process(Part.transform);
         if(machine.DoorIsOpen || machine.DoorIsMoving || !ArmClear){line.Halt("门未关好，禁止加工");yield break;}
         State=FactoryStationState.Processing;Part.State=FactoryPartState.Machining;
+        line.Record("MachiningStarted","Device",Part.Id,"CNC "+(id+1));
         Quaternion rest=spindle?spindle.localRotation:Quaternion.identity;
         for(float t=0;t<processSeconds;)
         {
@@ -53,6 +54,7 @@ public class FactoryMachineStation : MonoBehaviour
         Part.transform.SetParent(line.partsRoot,true);
         Part.State=FactoryPartState.Ready;
         State=FactoryStationState.Ready;waitSince=line.Elapsed;progress=1;
+        line.Record("MachiningCompleted","Device",Part.Id,"CNC "+(id+1));
     }
     public void RefreshLamp()
     {

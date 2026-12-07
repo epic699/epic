@@ -126,6 +126,7 @@ public static class FactoryExperienceValidation
                 computerOpened=walker.InteractionOpen; if(computerOpened)break;
             }
             Require(computerOpened && Cursor.lockState==CursorLockMode.None,"Original computer E interaction failed: "+computerDetail);
+            Require(interaction.CommandSource=="OriginalComputer","Computer command source is incorrect.");
             interaction.Close();Require(!walker.InteractionOpen && (Application.isBatchMode || Cursor.lockState==CursorLockMode.Locked),"Closing computer did not restore first-person control.");
             // Verify a real machine collider opens that machine's monitor.
             bool machineOpened=false;
@@ -138,7 +139,7 @@ public static class FactoryExperienceValidation
                     walker.head.position=point+direction*.6f;walker.head.LookAt(point);Physics.SyncTransforms();
                     InputSystem.QueueStateEvent(keyboard,new KeyboardState());InputSystem.Update();
                     InputSystem.QueueStateEvent(keyboard,new KeyboardState(UnityEngine.InputSystem.Key.E));InputSystem.Update();if(Application.isBatchMode)interaction.TryInteract(walker.firstPersonCamera.ViewportPointToRay(new Vector3(.5f,.5f,0)));else Call(interaction,"Update");
-                    machineOpened=walker.InteractionOpen && line.GetComponent<FactoryMachinePanel>().selected==0;
+                    machineOpened=walker.InteractionOpen && line.GetComponent<FactoryMachinePanel>().selected==0 && interaction.CommandSource=="MachineTerminal:CNC01";
                     interaction.Close();
                     if(machineOpened)break;
                 }

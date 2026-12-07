@@ -20,7 +20,12 @@ public class FactoryProductionLine : MonoBehaviour
     public bool faultsEnabled=true;
     public int Target=12,CreatedCount,DeliveredCount;
     public string Task="准备就绪：开始订单，生产 12 件阶梯轴";
-    public float Elapsed,Downtime;
+    public float Elapsed,Downtime,WorkflowElapsed;
+    public string Status=>Failed?"SafetyStopped":Finished?"Finished":Paused?"Paused":Running?"Running":"Idle";
+    public string LastCommandMessage {get;private set;}
+    public bool LastCommandAccepted {get;private set;}
+    public float LastCommandAt {get;private set;}
+    public FactoryRunLog Log {get;private set;}
     public int MaxParallelMachines;
     public List<FactoryWorkpiece> parts=new List<FactoryWorkpiece>();
     public float Score=>Finished?60+30*(faults.enabledForOrder?faults.firstCorrect/3f:1)+10*Mathf.Clamp01(1-Downtime/Mathf.Max(1,Elapsed*8)):0;
@@ -60,34 +65,80 @@ public class FactoryProductionLine : MonoBehaviour
         audioSource=gameObject.AddComponent<AudioSource>();audioSource.volume=.12f;
         tone=AudioClip.Create("设备提示",4410,1,44100,false);
         var data=new float[4410];for(int i=0;i<data.Length;i++)data[i]=Mathf.Sin(i*880*2*Mathf.PI/44100)*(1-i/(float)data.Length)*.3f;tone.SetData(data,0);
+        Log=new FactoryRunLog(this);Record("SceneReady","System","Line","场景就绪");
     }
     void Update()
     {
         if(Running && !Paused)
         {
-            Elapsed+=Time.deltaTime;
+            Elapsed+=Time.deltaTime;WorkflowElapsed+=WorkflowTiming.DeltaTime;
             int unavailable=stations.Count(s=>s.HasFault)+(mover.robot.IsDamaged || faults.Blocked(FactoryFaultKind.GripConfirmation)?1:0)+(faults.Blocked(FactoryFaultKind.FeedJam)?1:0);
             Downtime+=Time.deltaTime*unavailable;
             MaxParallelMachines=Mathf.Max(MaxParallelMachines,stations.Count(s=>s.State==FactoryStationState.Processing));
         }
         foreach(var station in stations)station.RefreshLamp();
     }
-    public void StartOrder()
+    bool Reply(string command,string source,bool accepted,string message)
     {
-        if(Running || Finished || Failed)return;
-        Running=true;faults.ResetFaults(faultsEnabled);StartCoroutine(Schedule());
+        LastCommandMessage=message;LastCommandAccepted=accepted;LastCommandAt=Time.unscaledTime;
+        Record(command,source,"Line",message,accepted);return accepted;
     }
-    public void SetPaused(bool pause){if(!Running)return;Paused=pause;Time.timeScale=pause?0:1;if(pause)GetComponent<FactoryMachiningAudio>()?.Silence();}
-    public void Restart()
+    public void Record(string type,string source,string objectId,string message,bool accepted=true){Log?.Append(type,source,objectId,message,accepted);}
+    public bool StartOrder(string source="API")
     {
-        Time.timeScale=1;
+        if(Failed)return Reply("StartOrder",source,false,"已安全停止，请检查原因后重新开始");
+        if(Running)return Reply("StartOrder",source,false,"订单已在运行，不能重复启动");
+        if(Finished)return Reply("StartOrder",source,false,"订单已完成，请重新开始");
+        if(mover.robot.IsDamaged)return Reply("StartOrder",source,false,"机械臂故障未解除，禁止启动");
+        if(Target<=0 || Target>outputSlots.Length || Target>stations.Length*2 || (directStockPickup && Target>stockVisuals.Length))return Reply("StartOrder",source,false,"订单数量超过现有库存、工位或入库容量");
+        Running=true;faults.ResetFaults(faultsEnabled);
+        Reply("StartOrder",source,true,"订单已启动");StartCoroutine(Schedule());return true;
+    }
+    public bool SetPaused(bool pause,string source="API")
+    {
+        if(Failed || !Running)return Reply(pause?"Pause":"Resume",source,false,Failed?"安全停止不能直接继续，请检查原因后重新开始":"当前没有运行中的订单");
+        if(Paused==pause)return Reply(pause?"Pause":"Resume",source,false,pause?"订单已经暂停":"订单已经在运行");
+        Paused=pause;Time.timeScale=pause?0:1;if(pause)GetComponent<FactoryMachiningAudio>()?.Silence();
+        return Reply(pause?"Pause":"Resume",source,true,pause?"订单已暂停":"订单已继续；未解除的故障仍保持联锁");
+    }
+    public bool SetFaultExercise(bool enabled,string source="API")
+    {
+        if(Running || Finished || Failed)return Reply("SetFaultExercise",source,false,"请在订单启动前选择报警演练模式");
+        faultsEnabled=enabled;return Reply("SetFaultExercise",source,true,enabled?"已启用报警演练":"已选择正常生产演示");
+    }
+    public bool SetSpeed(float speed,string source="API")
+    {
+        if(speed!=.5f && speed!=1 && speed!=1.5f && speed!=2 && speed!=3)return Reply("SetSpeed",source,false,"不支持该倍速");
+        WorkflowTiming.SetPlaybackSpeed(speed);return Reply("SetSpeed",source,true,"演示倍速已设为 "+speed+"×");
+    }
+    public bool ToggleRobotFault(string source="API")
+    {
+        if(Failed)return Reply("RobotFault",source,false,"安全停止后不能直接复位，请检查原因后重新开始");
+        mover.robot.ToggleDamage();return Reply("RobotFault",source,true,mover.robot.IsDamaged?"机械臂故障已置入，运动联锁保持":"机械臂故障已复位");
+    }
+    public bool ResolveAlarm(FactoryAlarm alarm,int choice,string source="API")
+    {
+        if(Failed || alarm==null || !faults.alarms.Contains(alarm) || !alarm.active)return Reply("ResolveAlarm",source,false,"该报警已失效或产线已安全停止");
+        if(choice<0 || choice>=alarm.Options.Length)return Reply("ResolveAlarm",source,false,"无效的处置选项");
+        bool accepted=faults.Answer(alarm,choice);
+        return Reply("ResolveAlarm",source,accepted,alarm.Title+"："+(accepted?"已确认处置，后续动作仍须通过到位检查":alarm.feedback));
+    }
+    public bool ExportRun(string source="API")
+    {
+        Reply("ExportRun",source,true,"正在导出运行日志与状态快照");
+        if(!Log.Export())return Reply("ExportRun",source,false,"日志导出失败："+Log.LastError);
+        LastCommandMessage="已导出运行日志与状态快照";Debug.Log("[Factory export] "+Log.DirectoryPath);return true;
+    }
+    public void Restart(string source="API")
+    {
+        Reply("Restart",source,true,"重新载入场景");Log.Export();Time.timeScale=1;
 #if UNITY_EDITOR
         UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(gameObject.scene.path,new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
 #else
         UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.name);
 #endif
     }
-    public void Halt(string error){Failed=true;Running=false;Task="安全停止："+error;Time.timeScale=0;GetComponent<FactoryMachiningAudio>()?.Silence();Debug.LogError("[Factory] "+Task);}
+    public void Halt(string error){Failed=true;Running=false;Task="安全停止："+error;Time.timeScale=0;GetComponent<FactoryMachiningAudio>()?.Silence();Record("SafetyStop","System","Line",error,false);Log?.Export();Debug.LogError("[Factory] "+Task);}
     public FactoryWorkpiece CreatePart()
     {
         if(directStockPickup && CreatedCount>=stockVisuals.Length){Halt("原料库存不足，请补充原料后重新开始订单");return null;}
@@ -102,7 +153,7 @@ public class FactoryProductionLine : MonoBehaviour
         part.shaft=Instantiate(shaftTemplate,go.transform);part.shaft.transform.localPosition=Vector3.zero;part.shaft.transform.rotation=outputRotation;part.shaft.SetActive(false);
         foreach(var body in go.GetComponentsInChildren<Rigidbody>(true)){body.isKinematic=true;Destroy(body);}
         foreach(var collider in go.GetComponentsInChildren<Collider>(true)){collider.enabled=false;Destroy(collider);}
-        parts.Add(part);return part;
+        parts.Add(part);Record("PartCreated","Scheduler",part.Id,"原料投入");return part;
     }
     IEnumerator Deliver(FactoryWorkpiece part)
     {
@@ -134,9 +185,11 @@ public class FactoryProductionLine : MonoBehaviour
             if(ready)
             {
                 Task="取出机床 "+(ready.id+1)+" 的成品";
+                string partId=ready.Part.Id;
                 yield return mover.Unload(ready,outputSlots[DeliveredCount]);
                 if(Failed)yield break;
                 ready.CompletedCount++;DeliveredCount++;audioSource.PlayOneShot(tone);
+                Record("PartOutput","Scheduler",partId,"成品入库 "+DeliveredCount);
                 Debug.Log("[Factory] OUTPUT "+DeliveredCount+" station="+ready.id);
                 continue;
             }
@@ -153,6 +206,7 @@ public class FactoryProductionLine : MonoBehaviour
         }
         if(Failed)yield break;
         Running=false;Finished=true;Task="订单完成：12 件合格阶梯轴已入库";audioSource.PlayOneShot(tone);
+        Record("OrderCompleted","Scheduler","Line",Task);Log.Export();
         Debug.Log("[Factory] ORDER COMPLETE count="+DeliveredCount+" parallel="+MaxParallelMachines+" score="+Score);
     }
     void OnDestroy(){Time.timeScale=1;if(tone)Destroy(tone);}

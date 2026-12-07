@@ -9,6 +9,8 @@ public class FactoryFaultManager : MonoBehaviour
     public bool enabledForOrder=true;
     public List<FactoryAlarm> alarms=new List<FactoryAlarm>();
     public int wrongAnswers,firstCorrect;
+    FactoryProductionLine line;
+    void Awake(){line=GetComponent<FactoryProductionLine>();}
     int[] triggers;
     bool[] emitted=new bool[3];
     public void ResetFaults(bool enabled)
@@ -21,15 +23,15 @@ public class FactoryFaultManager : MonoBehaviour
     {
         int i=(int)kind;
         if(!enabledForOrder || emitted[i] || serial!=triggers[i])return null;
-        emitted[i]=true;var alarm=new FactoryAlarm{kind=kind,station=station};alarms.Add(alarm);return alarm;
+        emitted[i]=true;var alarm=new FactoryAlarm{kind=kind,station=station};alarms.Add(alarm);line.Record("AlarmRaised","Device",station.ToString(),alarm.Title);return alarm;
     }
     public bool Blocked(FactoryFaultKind kind,int station=-1) => alarms.Any(a=>a.active && a.kind==kind && (station<0 || a.station==station));
     public bool AnyActive => alarms.Any(a=>a.active);
-    public bool Answer(FactoryAlarm alarm,int choice)
+    internal bool Answer(FactoryAlarm alarm,int choice)
     {
         if(!alarm.active)return false;
-        if(choice!=0){wrongAnswers++;alarm.firstTry=false;alarm.feedback="该措施不能解除联锁。请依据报警现象检查，设备保持安全停止。";return false;}
+        if(choice!=0){wrongAnswers++;alarm.firstTry=false;alarm.feedback="该措施不能解除联锁。请依据报警现象检查，相关动作保持联锁。";return false;}
         alarm.active=false;if(alarm.firstTry)firstCorrect++;
-        alarm.feedback="故障已解除，完成定位/到位确认，允许恢复。";return true;
+        alarm.feedback="已确认处置，后续动作仍须通过到位检查。";return true;
     }
 }

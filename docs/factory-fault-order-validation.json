@@ -1,0 +1,17 @@
+{
+    "passed": true,
+    "finished": true,
+    "collisionSelfCheck": true,
+    "staticLayoutPassed": true,
+    "faultsEnabled": true,
+    "journalPassed": true,
+    "created": 12,
+    "delivered": 12,
+    "contacts": 0,
+    "resolvedAlarms": 2,
+    "wrongSelections": 2,
+    "finishedUtc": "2026-12-07T13:38:53.7894784Z",
+    "error": "",
+    "task": "订单完成：12 件合格阶梯轴已入库",
+    "contactDetails": []
+}
