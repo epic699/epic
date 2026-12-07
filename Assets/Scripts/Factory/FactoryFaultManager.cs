@@ -6,6 +6,7 @@ using UnityEngine;
 
 public class FactoryFaultManager : MonoBehaviour
 {
+    public const int RandomSeed=42;
     public bool enabledForOrder=true;
     public List<FactoryAlarm> alarms=new List<FactoryAlarm>();
     public int wrongAnswers,firstCorrect;
@@ -16,7 +17,7 @@ public class FactoryFaultManager : MonoBehaviour
     public void ResetFaults(bool enabled)
     {
         enabledForOrder=enabled;alarms.Clear();wrongAnswers=firstCorrect=0;
-        emitted=new bool[3];var random=new System.Random(42);
+        emitted=new bool[3];var random=new System.Random(RandomSeed);
         triggers=new[]{1+random.Next(2),4+random.Next(2),8+random.Next(2)};
     }
     public FactoryAlarm Trigger(FactoryFaultKind kind,int serial,int station=-1)

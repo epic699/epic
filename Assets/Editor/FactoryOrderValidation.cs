@@ -13,8 +13,8 @@ public static class FactoryOrderValidation
     const string FaultKey="EPIC.OrderValidation.WithFaults";
     [Serializable] class Report
     {
-        public bool passed,finished,collisionSelfCheck,staticLayoutPassed,faultsEnabled,journalPassed,robotLayoutPassed;
-        public int created,delivered,contacts,resolvedAlarms,wrongSelections,activeRobots;
+        public bool passed,finished,collisionSelfCheck,staticLayoutPassed,faultsEnabled,journalPassed,robotLayoutPassed,statisticsPassed,statisticsConserved,pendingOutputObserved;
+        public int created,delivered,contacts,resolvedAlarms,wrongSelections,activeRobots,statisticsSamples;
         public string finishedUtc,error,task;
         public string[] contactDetails;
     }
@@ -25,6 +25,8 @@ public static class FactoryOrderValidation
     static int resolvedAlarms,wrongSelections;
     static FactoryAlarm awaitingRecovery;
     static Vector3 blockedGrip;
+    static bool statisticsConserved,pendingOutputObserved;
+    static int statisticsSamples;
     static FactoryOrderValidation()
     {
         EditorApplication.playModeStateChanged+=state=>
@@ -51,6 +53,7 @@ public static class FactoryOrderValidation
         {
             if(EditorApplication.timeSinceStartup<startAt)return;
             startAt=-1;started=EditorApplication.timeSinceStartup;previousCount=-1;
+            statisticsConserved=true;pendingOutputObserved=false;statisticsSamples=0;
             withFaults=SessionState.GetBool(FaultKey,false);resolvedAlarms=wrongSelections=0;awaitingRecovery=null;
             line=UnityEngine.Object.FindFirstObjectByType<FactoryProductionLine>();
             var robotLayout=FactoryRobotLayoutValidation.Check(line);initialRobotLayoutPassed=robotLayout.passed;
@@ -74,6 +77,10 @@ public static class FactoryOrderValidation
             if(!line.StartOrder("Validation")){Finish("Order start rejected: "+line.LastCommandMessage);return;}
         }
         if(!line)return;
+        statisticsSamples++;
+        pendingOutputObserved|=line.PlacedOutput>line.DeliveredCount;
+        statisticsConserved&=line.WorkInProgress+line.PlacedOutput==line.CreatedCount && line.DeliveredCount<=line.PlacedOutput && (!line.directStockPickup || line.StockRemaining+line.WorkInProgress+line.PlacedOutput==line.StockTotal);
+        if(!statisticsConserved){Finish("Inventory / work-in-progress / placed / confirmed counts do not conserve material.");return;}
         if(withFaults)
         {
             if(awaitingRecovery!=null)
@@ -113,14 +120,16 @@ public static class FactoryOrderValidation
         if(robotLayout!=null)FactoryRobotLayoutValidation.Save(robotLayout,"robot-layout-after-order.json");
         var layout=line?FactoryStockLayoutValidation.Check(line,"after-order"):null;
         if(layout!=null)FactoryStockLayoutValidation.Save(layout,"stock-layout-after-order.json");
-        var report=new Report{finishedUtc=DateTime.UtcNow.ToString("o"),error=error??"",task=line?line.Task:"No scene workflow",
+        var statistics=line && line.Finished && error==null?FactoryOrderStatisticsValidation.Check(line):null;
+        if(statistics!=null && !statistics.passed)error="Order statistics failed: "+statistics.error;
+        var report=new Report{statisticsConserved=statisticsConserved,pendingOutputObserved=pendingOutputObserved,statisticsSamples=statisticsSamples,statisticsPassed=statistics!=null && statistics.passed,finishedUtc=DateTime.UtcNow.ToString("o"),error=error??"",task=line?line.Task:"No scene workflow",
             robotLayoutPassed=initialRobotLayoutPassed && robotLayout!=null && robotLayout.passed,activeRobots=robotLayout!=null?robotLayout.activeRobots:0,
             faultsEnabled=withFaults,resolvedAlarms=resolvedAlarms,wrongSelections=wrongSelections,
             journalPassed=line && line.Log!=null && File.Exists(Path.Combine(line.Log.DirectoryPath,"snapshot.json")) && line.Log.Events.Count(e=>e.eventType=="PartCreated")==12 && line.Log.Events.Count(e=>e.eventType=="PartOutput")==12 && line.Log.Events.Count(e=>e.eventType=="MachiningCompleted")==12 && line.Log.Events.Any(e=>e.eventType=="OrderCompleted"),
             finished=line && line.Finished,created=line?line.CreatedCount:0,delivered=line?line.DeliveredCount:0,
             collisionSelfCheck=clearance && clearance.SelfCheckPassed,staticLayoutPassed=initialLayoutPassed && layout!=null && layout.passed,contacts=clearance?clearance.Contacts.Count:0,
             contactDetails=clearance?clearance.Contacts.Take(50).ToArray():new string[0]};
-        report.passed=error==null && report.finished && report.delivered==12 && report.collisionSelfCheck && report.staticLayoutPassed && report.contacts==0 && report.journalPassed && report.robotLayoutPassed && (!withFaults || (resolvedAlarms>=2 && wrongSelections==resolvedAlarms && !line.faults.AnyActive));
+        report.passed=error==null && report.finished && report.delivered==12 && report.collisionSelfCheck && report.staticLayoutPassed && report.contacts==0 && report.journalPassed && report.robotLayoutPassed && report.statisticsPassed && report.statisticsConserved && report.pendingOutputObserved && (!withFaults || (resolvedAlarms>=2 && wrongSelections==resolvedAlarms && !line.faults.AnyActive));
         WorkflowTiming.ValidationStep=0;WorkflowTiming.SetPlaybackSpeed(1);
         Directory.CreateDirectory("ValidationReports");File.WriteAllText("ValidationReports/"+(withFaults?"factory-fault-order-validation.json":"factory-order-validation.json"),JsonUtility.ToJson(report,true));
         Debug.Log("[Order validation] "+(report.passed?"PASS":"FAIL")+" delivered="+report.delivered+" contacts="+report.contacts+" error="+report.error);

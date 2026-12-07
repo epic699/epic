@@ -1,7 +1,7 @@
 {
     "passed": true,
     "failure": "",
-    "validatedUtc": "2026-12-07T13:54:58.2937012Z",
+    "validatedUtc": "2026-12-07T14:39:20.3223120Z",
     "validationMode": "Batch: scene/raycast API and rendering; main camera mouse gestures require desktop native-event validation",
     "checks": [
         "Single-cell orbit zoom, rotation, pan and perspective restoration",

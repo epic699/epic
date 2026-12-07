@@ -1,0 +1,26 @@
+{
+    "passed": true,
+    "exportMatches": true,
+    "created": 12,
+    "delivered": 12,
+    "stockRemaining": 0,
+    "workInProgress": 0,
+    "placedOutput": 12,
+    "stationCompleted": 12,
+    "validatedUtc": "2026-12-07T14:42:14.7972467Z",
+    "error": "",
+    "checks": [
+        "Real order: 12 consumed / 12 visible finished parts / 12 confirmed outputs / no work in progress",
+        "Snapshot configuration, per-part states, machine counts and completion events match the scene",
+        "Incorrect created count rejected",
+        "Incorrect delivered count rejected",
+        "Duplicate workpiece ID rejected",
+        "Missing registered workpiece rejected",
+        "Unfinished output transfer rejected",
+        "Inactive finished part rejected",
+        "Hidden finished meshes rejected",
+        "Machine still holding a part rejected",
+        "Machine count mismatch rejected",
+        "Robot still holding a part rejected"
+    ]
+}

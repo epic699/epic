@@ -13,7 +13,7 @@ public class FactoryMachinePanel : MonoBehaviour
     static readonly string[] states={"空闲","上料中","加工中","等待取件","下料中","故障"};
     readonly Color green=new Color(.56f,.81f,.76f),yellow=new Color(.87f,.70f,.43f),red=new Color(.94f,.53f,.38f);
     float Width=>264;
-    float Height=>collapsed?44:52+line.stations.Length*42+(selected>=0?146:0)+12;
+    float Height=>collapsed?44:52+line.stations.Length*42+(selected>=0?146:0)+76;
     Rect PanelRect=>new Rect(1920-Width-24,24,Width,line?Height:34);
     void OnEnable(){active=this;}
     void OnDisable(){if(active==this)active=null;}
@@ -69,11 +69,15 @@ public class FactoryMachinePanel : MonoBehaviour
                 var s=line.stations[selected];Fill(new Rect(panel.x+10,y+4,Width-20,1),new Color(.35f,.4f,.44f));
                 GUI.Label(new Rect(panel.x+13,y+11,Width-26,24),"机床 "+(s.id+1).ToString("D2")+" · "+Status(s),heading);
                 GUI.Label(new Rect(panel.x+13,y+37,Width-26,24),"工件："+(s.Part?s.Part.Id:s.State==FactoryStationState.Loading?"等待到位":"无"),small);
-                GUI.Label(new Rect(panel.x+13,y+62,Width-26,24),"本批完成："+s.CompletedCount+" / 2 件",small);
+                GUI.Label(new Rect(panel.x+13,y+62,Width-26,24),"本批入库："+s.CompletedCount+" / 2 件",small);
                 string remaining=s.State==FactoryStationState.Processing?"剩余约 "+Mathf.CeilToInt((1-s.progress)*s.processSeconds/WorkflowTiming.EffectiveSpeed)+" 秒":s.State==FactoryStationState.Ready?"加工完成，等待机械臂取件":"加工进度："+Mathf.RoundToInt(s.progress*100)+"%";
                 GUI.Label(new Rect(panel.x+13,y+87,Width-26,24),remaining,small);
                 GUI.Label(new Rect(panel.x+13,y+112,Width-26,24),s.HasFault?"报警：门到位异常":"报警：无",small);
+                y+=146;
             }
+            Fill(new Rect(panel.x+10,y+4,Width-20,1),new Color(.35f,.4f,.44f));
+            GUI.Label(new Rect(panel.x+13,y+13,Width-26,24),"待投 "+line.StockRemaining+"  ·  在制 "+line.WorkInProgress,small);
+            GUI.Label(new Rect(panel.x+13,y+38,Width-26,24),"已放置 "+line.PlacedOutput+"  ·  入库确认 "+line.DeliveredCount,small);
         }
         GUI.matrix=oldMatrix;
     }

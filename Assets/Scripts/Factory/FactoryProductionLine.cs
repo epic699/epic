@@ -34,6 +34,10 @@ public class FactoryProductionLine : MonoBehaviour
     GameObject[] stock;
     GameObject[] stockVisuals=Array.Empty<GameObject>();
     public IReadOnlyList<GameObject> StockVisuals=>stockVisuals;
+    public int StockTotal=>stock.Length;
+    public int StockRemaining=>stock.Count(s=>s && s.activeInHierarchy);
+    public int WorkInProgress=>parts.Count(p=>p && p.State!=FactoryPartState.Output);
+    public int PlacedOutput=>parts.Count(p=>p && p.State==FactoryPartState.Output);
     Vector3[] treadStarts;
     void Awake()
     {
@@ -207,7 +211,24 @@ public class FactoryProductionLine : MonoBehaviour
             else yield return null;
         }
         if(Failed)yield break;
-        Running=false;Finished=true;Task="订单完成：12 件合格阶梯轴已入库";audioSource.PlayOneShot(tone);
+        CompleteOrder();
+    }
+    public string CompletionError()
+    {
+        if(CreatedCount!=Target || DeliveredCount!=Target)return "投料或入库计数未达到订单数量";
+        if(parts.Count!=Target || parts.Any(p=>!p) || parts.Select(p=>p.Id).Any(string.IsNullOrEmpty) || parts.Select(p=>p.Id).Distinct().Count()!=Target)return "工件对象缺失或编号重复";
+        if(parts.Any(p=>p.State!=FactoryPartState.Output || !p.gameObject.activeInHierarchy || !p.HasFinishedVisual || (p.blank && p.blank.activeInHierarchy)))return "存在未入库、隐藏或未完成加工的工件";
+        if(mover.Held || stations.Any(s=>s.Part || s.State!=FactoryStationState.Idle))return "机械臂或机床仍占用工件";
+        if(stations.Sum(s=>s.StartedCount)!=CreatedCount || stations.Sum(s=>s.CompletedCount)!=DeliveredCount)return "机床处理数量与订单计数不一致";
+        if(directStockPickup && StockRemaining!=StockTotal-CreatedCount)return "剩余库存与实际投料数量不一致";
+        return null;
+    }
+    void CompleteOrder()
+    {
+        string error=CompletionError();
+        if(error!=null){Halt("结单核验失败："+error);return;}
+        Running=false;Finished=true;Task="订单完成："+DeliveredCount+" 件阶梯轴已入库";audioSource.PlayOneShot(tone);
+        Record("OrderReconciled","Scheduler","Line","工件、入库、设备释放与库存核对通过");
         Record("OrderCompleted","Scheduler","Line",Task);Log.Export();
         Debug.Log("[Factory] ORDER COMPLETE count="+DeliveredCount+" parallel="+MaxParallelMachines+" score="+Score);
     }

@@ -1,6 +1,6 @@
 {
     "passed": true,
-    "validatedUtc": "2026-12-07T13:54:55.5178102Z",
+    "validatedUtc": "2026-12-07T14:39:17.6743098Z",
     "error": "",
     "checks": [
         "Idle, duplicate, over-capacity and damaged-robot commands rejected",
@@ -10,6 +10,8 @@
         "Pause freezes carriage, gripper and both clocks across frames",
         "Resume works; safety stop cannot resume or start",
         "Original computer / machine terminal source attribution",
+        "Incomplete completion is rejected and safely stopped",
+        "Inventory / work-in-progress and snapshot configuration match real scene",
         "JSONL sequence and snapshot match real scene"
     ],
     "events": 45
