@@ -1,0 +1,123 @@
+{
+    "passed": true,
+    "validatedUtc": "2026-12-08T02:09:12.8915567Z",
+    "missingScripts": 0,
+    "missingMeshes": 0,
+    "missingMaterials": 0,
+    "computers": 1,
+    "modelBottom": [
+        0.0019508488476276398,
+        0.0019508488476276398,
+        0.0019508488476276398,
+        0.0019508488476276398,
+        0.0019508488476276398,
+        0.0019508488476276398,
+        0.0019508488476276398
+    ],
+    "doorClosedError": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4.76837158203125e-7,
+        9.5367431640625e-7,
+        0.0
+    ],
+    "tableLoadingError": [
+        0.0,
+        0.0,
+        0.0,
+        2.384185791015625e-7,
+        4.76837158203125e-7,
+        0.0,
+        0.0
+    ],
+    "railGaps": [
+        4.76837158203125e-7,
+        0.0,
+        0.000003814697265625
+    ],
+    "doors": [
+        {
+            "samples": 201,
+            "travelMetres": 0.9828426837921143,
+            "maxPenetration": 0.0,
+            "passed": true,
+            "contacts": []
+        },
+        {
+            "samples": 201,
+            "travelMetres": 0.9828429222106934,
+            "maxPenetration": 0.0,
+            "passed": true,
+            "contacts": []
+        },
+        {
+            "samples": 201,
+            "travelMetres": 0.9828433990478516,
+            "maxPenetration": 0.0,
+            "passed": true,
+            "contacts": []
+        },
+        {
+            "samples": 201,
+            "travelMetres": 0.9828425645828247,
+            "maxPenetration": 0.0,
+            "passed": true,
+            "contacts": []
+        },
+        {
+            "samples": 201,
+            "travelMetres": 0.9828429222106934,
+            "maxPenetration": 0.0,
+            "passed": true,
+            "contacts": []
+        },
+        {
+            "samples": 201,
+            "travelMetres": 0.9828424453735352,
+            "maxPenetration": 0.0,
+            "passed": true,
+            "contacts": []
+        },
+        {
+            "samples": 201,
+            "travelMetres": 0.9828414916992188,
+            "maxPenetration": 0.0,
+            "passed": true,
+            "contacts": []
+        }
+    ],
+    "robots": {
+        "passed": true,
+        "primaryBound": true,
+        "activeRobots": 3,
+        "activeAssemblies": 3,
+        "inactiveSpareAssemblies": 0,
+        "validatedUtc": "2026-12-08T02:09:13.0666509Z",
+        "assemblies": [
+            {
+                "name": "单元滑台 1",
+                "controlled": true,
+                "active": true,
+                "visibleMeshes": 39,
+                "activeColliders": 39
+            },
+            {
+                "name": "单元滑台 2",
+                "controlled": true,
+                "active": true,
+                "visibleMeshes": 39,
+                "activeColliders": 39
+            },
+            {
+                "name": "单元滑台 3",
+                "controlled": true,
+                "active": true,
+                "visibleMeshes": 39,
+                "activeColliders": 39
+            }
+        ],
+        "issues": []
+    }
+}

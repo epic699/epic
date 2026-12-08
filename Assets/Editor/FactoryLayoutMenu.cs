@@ -10,7 +10,7 @@ public static class FactoryLayoutMenu
     public static void Open()
     {
         if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
-        EditorSceneManager.OpenScene("Assets/Scenes/FactoryLayout.unity");
+        EditorSceneManager.OpenScene(FactoryLayout12_7Builder.ScenePath);
         if(SceneView.lastActiveSceneView)SceneView.lastActiveSceneView.LookAt(new Vector3(0,0,10),Quaternion.Euler(38,52,0),20);
     }
     public static void CheckBatch()

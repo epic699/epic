@@ -1,9 +1,11 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 public class MachineOperationController : MonoBehaviour
 {
     public bool independentWorkflow;
+    public bool relativeMotion;
+    public Vector3 Anchor(Vector3 point)=>relativeMotion?transform.TransformPoint(point):point;
     public RobotGrabController robot;
     public Transform door, carriage;
     public Transform toolHead;
@@ -55,10 +57,10 @@ public class MachineOperationController : MonoBehaviour
     {
         if(!TableIsLoading){Debug.LogError("[Machine] Door interlock: table has not returned.");yield break;}
         if(DoorIsOpen)yield break;
-        if(toolHead)yield return Slide(toolHead,toolLoading,toolSeconds);
+        if(toolHead)yield return Slide(toolHead,Anchor(toolLoading),toolSeconds);
         DoorIsMoving=true;
-        if(doorHasClearanceStage)yield return Slide(door,doorClearance,doorSeconds*.21875f);
-        yield return Slide(door,doorOpen,doorSeconds*(doorHasClearanceStage ? .78125f : 1));
+        if(doorHasClearanceStage)yield return Slide(door,Anchor(doorClearance),doorSeconds*.21875f);
+        yield return Slide(door,Anchor(doorOpen),doorSeconds*(doorHasClearanceStage ? .78125f : 1));
         DoorIsMoving=false;DoorIsOpen=true;
         Debug.Log("[Machine] Door open; loading enabled.");
     }
@@ -68,16 +70,16 @@ public class MachineOperationController : MonoBehaviour
         yield return CloseDoor();
         part.SetParent(carriage,true);
         TableIsLoading=false;
-        yield return Slide(carriage,carriageProcessing,tableSeconds);
-        if(toolHead)yield return Slide(toolHead,toolRest,toolSeconds);
+        yield return Slide(carriage,Anchor(carriageProcessing),tableSeconds);
+        if(toolHead)yield return Slide(toolHead,Anchor(toolRest),toolSeconds);
         IsProcessing=true;
         Debug.Log("[Machine] Door closed; carriage in processing position.");
     }
     public IEnumerator ReturnTable()
     {
         IsProcessing=false;
-        if(toolHead)yield return Slide(toolHead,toolLoading,toolSeconds);
-        yield return Slide(carriage,carriageLoading,tableSeconds);TableIsLoading=true;
+        if(toolHead)yield return Slide(toolHead,Anchor(toolLoading),toolSeconds);
+        yield return Slide(carriage,Anchor(carriageLoading),tableSeconds);TableIsLoading=true;
         Debug.Log("[Machine] Carriage returned; spindle stopped.");
         yield return OpenDoor();
     }
@@ -89,15 +91,15 @@ public class MachineOperationController : MonoBehaviour
     {
         DoorIsMoving=true;
         DoorIsOpen=false;
-        if(doorHasClearanceStage)yield return Slide(door,doorClearance,doorSeconds*.78125f);
-        yield return Slide(door,doorClosed,doorSeconds*(doorHasClearanceStage ? .21875f : 1));
+        if(doorHasClearanceStage)yield return Slide(door,Anchor(doorClearance),doorSeconds*.78125f);
+        yield return Slide(door,Anchor(doorClosed),doorSeconds*(doorHasClearanceStage ? .21875f : 1));
         DoorIsMoving=false;
     }
     public Vector3 DoorSweepPosition(float fraction)
     {
-        if(!doorHasClearanceStage)return Vector3.Lerp(doorClosed,doorOpen,fraction);
+        if(!doorHasClearanceStage)return Anchor(Vector3.Lerp(doorClosed,doorOpen,fraction));
         float first=Vector3.Distance(doorClosed,doorClearance);
         float split=first/(first+Vector3.Distance(doorClearance,doorOpen));
-        return fraction<split?Vector3.Lerp(doorClosed,doorClearance,fraction/split):Vector3.Lerp(doorClearance,doorOpen,(fraction-split)/(1-split));
+        return Anchor(fraction<split?Vector3.Lerp(doorClosed,doorClearance,fraction/split):Vector3.Lerp(doorClearance,doorOpen,(fraction-split)/(1-split)));
     }
 }

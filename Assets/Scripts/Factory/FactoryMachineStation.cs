@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,6 +7,7 @@ using UnityEngine;
 public class FactoryMachineStation : MonoBehaviour
 {
     public int id;
+    public FactoryRobotExecutor executor;
     public float railPosition;
     public bool leftSide;
     public MachineOperationController machine;
@@ -35,7 +36,7 @@ public class FactoryMachineStation : MonoBehaviour
     {
         State=FactoryStationState.Loading;
         if(!ArmClear || !Part){line.Halt("机床 "+(id+1)+" 上料联锁未满足");yield break;}
-        var alarm=line.faults.Trigger(FactoryFaultKind.DoorSensor,line.CreatedCount,id);
+        var alarm=line.faults.Trigger(FactoryFaultKind.DoorSensor,Part.Serial,id);
         if(alarm!=null){State=FactoryStationState.Fault;while(alarm.active)yield return null;}
         yield return machine.Process(Part.transform);
         if(machine.DoorIsOpen || machine.DoorIsMoving || !ArmClear){line.Halt("门未关好，禁止加工");yield break;}

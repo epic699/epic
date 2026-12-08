@@ -1,12 +1,12 @@
-# EPIC · 六机床柔性生产线
+# EPIC · 三单元柔性生产线
 
-一个基于 Unity 的工业产线交互原型：机械臂沿长地轨依次为六台数控机床上下料，加工完成的阶梯轴逐层码放到末端货架，全程可观察、可干预。
+一个基于 Unity 的工业产线交互原型：采用团队确认的 `12.7patch.fbx` 整体布局，三套机械臂分别沿各自地轨服务七台机床。保留原有鼠标视角、第一人称、原电脑与机床终端、订单控制、报警处置和运行记录。
 
-![产线总览](Documentation/FactoryLayout/layout-overview.png)
+旧版截图及历史修复记录保留在文档中；当前主场景为 `Assets/Scenes/FactoryLayout12_7.unity`。
 
 ## 功能特性
 
-- **产线循环**：一套机械臂及移动滑台从原料区直接取料，沿地轨服务六台机床，最后把十二件阶梯轴按每层四件码放到末端货架。
+- **产线循环**：三单元分别服务 3 / 2 / 2 台机床；12 件订单分配为 6 / 3 / 3 件，原料预置在各单元上下料台，成品回到本单元存放位。三套机械臂都有实际生产任务，不跨越单元之间的轨道断区。
 - **两种视角**：整线全景观察（左键旋转 / 右键或中键平移 / 滚轮缩放）与第一人称漫游（WASD 行走、Shift 疾跑、空格跳跃）。
 - **直接操作**：单击机械臂开始搬运，双击切换损坏/修复，`P` 暂停继续，界面提供 0.5×～3× 倍速与重新开始。
 - **状态反馈**：机床状态面板、机械臂指示灯（绿=正常/加工、黄=转移、红=故障），加工声从各机床主轴位置发出并随距离衰减。
@@ -19,12 +19,12 @@
 | Unity | **6000.6.0f1**（Unity 6.6） |
 | 渲染管线 | Universal RP 17.6.0 |
 | 输入系统 | Input System 1.20.0（工程已设为 New Input System，旧 Input Manager 不可用） |
-| Git LFS | **必需**，音频与文档图片以 LFS 存储；FBX 模型直接存入仓库（见 `.gitattributes` 末尾的覆盖规则） |
+| Git LFS | **必需**，新布局 `Assets/Layout12_7/12.7patch.fbx`、音频与文档图片使用 LFS；`Assets/Models/*.fbx` 的旧模型沿用直接存储 |
 
 ## 快速开始
 
 ```sh
-# 1. 先安装并初始化 Git LFS（音频与文档图片依赖它）
+# 1. 先安装并初始化 Git LFS（新布局模型、音频与文档图片依赖它）
 git lfs install
 
 # 2. 克隆仓库
@@ -35,14 +35,12 @@ cd epic
 git lfs pull
 ```
 
-用 Unity Hub 以 **6000.6.0f1** 打开工程。首次导入需重建 `Library`，模型合计约 200 MB，通常需要几分钟。
+用 Unity Hub 以 **6000.6.0f1** 打开工程。首次导入需重建 `Library`；新布局 FBX 约 238 MB，首次导入可能需要几分钟。
 
-打开 `Assets/Scenes/FactoryLayout.unity`，点击 Play。
+打开 `Assets/Scenes/FactoryLayout12_7.unity`，点击 Play；也可以使用 `EPIC > 打开生产线模型布局`。构建默认入口已指向此场景。
 
 > **注意：不要用 GitHub 网页的 “Download ZIP”。**
-> 源码压缩包不含 LFS 实体。FBX 模型因为直接存在仓库里，ZIP 中是完整的；
-> 但 `Assets/Audio/*.wav` 与 `Documentation/**/*.png` 会变成 100 多字节的指针文本，
-> 结果是加工音效丢失、文档图片损坏。请始终使用 `git clone` + `git lfs pull`。
+> 源码压缩包可能只含 LFS 指针，导致新布局模型、加工音效或文档图片缺失。请使用 `git clone` + `git lfs pull`。
 
 ## 操作说明
 
@@ -83,7 +81,7 @@ git lfs pull
 
 ### 产线控制
 
-主场景采用单臂调度；历史遗留的“机械臂2”“机械臂3”总成已整体停用，其机械臂、底座和滑台均不参与显示或碰撞。可通过 `EPIC > 验证轨道唯一机械臂` 检查布局。启动前也会检查活动机械臂是否唯一并与生产滑台绑定；检测到重复实例会拒绝启动。修复前后的检查见[机械臂布局报告](docs/robot-layout-after-order.json)。
+主场景采用三个分区的独立机械臂调度，共用订单和人机交互入口。原 FBX 的静态机械臂及滑台被同尺寸的受控总成替代，避免重叠显示；启动前检查每个控制单元只有一套受控机械臂。双击只切换所点机械臂的损坏状态；全局暂停、继续和倍速对所有单元生效。旧六机床单臂场景保留用于回归。
 
 | 操作 | 功能 |
 | --- | --- |
@@ -102,13 +100,21 @@ git lfs pull
 
 当前仍使用原有逐帧演示流程：`runningSeconds` 是不含暂停的 Unity 运行时间；`workflowSeconds` 随演示倍速及既有 1.3 系数变化。日志和快照用于过程核查，不代表离散事件调度或可恢复的完整状态账本。
 
-可在 Unity 菜单 `EPIC` 分别运行“验证操作回执与报警处置”“验证完整12件订单”和“验证带报警完整12件订单”；报告输出到 `ValidationReports/`。自动验证器会在独立测试中作答，正常使用需要用户在卡片中处置。最近的[操作及报警报告](docs/factory-control-validation.json)和[带报警整批订单报告](docs/factory-fault-order-validation.json)已保存；这些是 Unity 批量运行结果，桌面鼠标手动验收单独进行。
+新主场景使用 `EPIC > 验证12.7三单元整批订单`；批量入口为 `FactoryLayout12_7Validation.RunBatch`、`RunFaultBatch` 和 `InspectBatch`。报告输出到 `ValidationReports/`，提交的结果见 [正常订单](docs/layout-12-7-order.json)、[报警订单](docs/layout-12-7-fault-order.json)、[建模与仓门](docs/layout-12-7-model.json)。自动验证器会在独立测试中作答，正常使用仍由用户处理报警。原“验证完整12件订单”等菜单继续验证旧版六机床场景。
+
+### 后续调整布局
+
+机床的仓门、工作台和刀头动作锚点改为相对机床根节点保存，上下料挂点也跟随机床变换，避免整体移动后仓门飞离。调节 `CNC xx` 根节点可带动模型和交互挂点；调整后需要重新验证机械臂行程、可达性和障碍物间隙。`FactoryRobotExecutor` 上的 `railFrame`、行程、`inputRoot`、`cellOutputs` 和工位 `executor` 定义各单元职责。`EPIC > 生成12.7三单元产线` 从原始参考布局和旧受控模型重新生成当前布局，会覆盖新主场景的手动调整。
+
+当前是校赛阶段可交互的上下料演示：单元原料分别预先备好，没有跨单元物流、多工序工艺路线、大模型训练或在线调度学习。自动碰撞检查基于当前网格碰撞体和采样，不能替代人工查看所有角度。
 
 ## 场景
 
 | 场景 | 说明 |
 | --- | --- |
-| `Assets/Scenes/FactoryLayout.unity` | **主场景**，六机床柔性生产线 |
+| `Assets/Scenes/FactoryLayout12_7.unity` | **主场景**，确认的七机床、三机械臂布局与生产交互 |
+| `Assets/Scenes/12.7整体布局预览.unity` | 原始新 FBX 参考布局，供对照和重新生成使用 |
+| `Assets/Scenes/FactoryLayout.unity` | 旧版六机床单臂场景，保留回归 |
 | `Assets/Scenes/RobotMachineGrab.unity` | 单机床演示：输送带送料 → 抓取 → 开门上料 → 加工 → 取件，详见 [RobotGrab_README.md](RobotGrab_README.md) |
 | `Assets/Scenes/RobotGrab.unity` | 早期机械臂抓取演示 |
 | `Assets/Scenes/SampleScene.unity` | URP 模板空场景 |
@@ -117,8 +123,9 @@ git lfs pull
 
 ```
 Assets/
-  Models/          FBX 模型（LFS），含 StorageRack/、合并/、围网_合并/
-  Scenes/          四个场景
+  Models/          旧版 FBX 模型，含 StorageRack/、合并/、围网_合并/
+  Layout12_7/      新布局 FBX（LFS）、材质与参考相机
+  Scenes/          主场景、参考布局与历史演示场景
   Scripts/         运行时脚本，Factory/ 下为产线逻辑
   Editor/          Tools > EPIC 编辑器工具
   Materials/       材质
@@ -146,11 +153,7 @@ ProjectSettings/   Unity 工程设置
 
 ## 仓库体积说明
 
-模型以普通 git blob 存储，仓库完整克隆约 250 MB。其中
-`Assets/Models/mobile robot+tray.fbx` 单个文件 **96.5 MB**，已接近 GitHub 100 MiB 的单文件硬上限。
-
-后续若要继续扩充模型，建议改为 Git LFS 存储（需要 `git lfs migrate` 重写历史），
-或让美术导出减面版本，否则该文件任何一次修改都可能导致推送被拒。
+旧 `Assets/Models/*.fbx` 以普通 git blob 存储，其中 `mobile robot+tray.fbx` 约 **96.5 MB**。新布局 `Assets/Layout12_7/12.7patch.fbx` 约 **238 MB**，使用已有 `.gitattributes` 的 FBX LFS 规则，未重写旧提交历史。以后更新该 FBX 也应保留在 LFS 路径中。
 
 ## 已知限制
 
@@ -165,6 +168,10 @@ ProjectSettings/   Unity 工程设置
 
 本仓库未附带开源许可协议。如需在其它项目中使用其中的模型或代码，请先联系仓库作者取得授权。
 
+
+## 历史开发记录
+
+以下记录描述旧版六机床场景；当前七机床主场景的入口、分区与验证方式以上文为准。
 
 ### 视角与第一人称终端操作
 

@@ -15,7 +15,7 @@ public static class MachineDoorSetup
     }
     public static SweepReport CheckSweep(MachineOperationController machine)
     {
-        var report=new SweepReport {samples=201,travelMetres=machine.doorHasClearanceStage?Vector3.Distance(machine.doorClosed,machine.doorClearance)+Vector3.Distance(machine.doorClearance,machine.doorOpen):Vector3.Distance(machine.doorClosed,machine.doorOpen)};
+        var report=new SweepReport {samples=201,travelMetres=machine.doorHasClearanceStage?Vector3.Distance(machine.Anchor(machine.doorClosed),machine.Anchor(machine.doorClearance))+Vector3.Distance(machine.Anchor(machine.doorClearance),machine.Anchor(machine.doorOpen)):Vector3.Distance(machine.Anchor(machine.doorClosed),machine.Anchor(machine.doorOpen))};
         var temporary=new GameObject("Temporary door sweep probe");
         temporary.hideFlags=HideFlags.HideAndDontSave;
         temporary.transform.position=Vector3.one*1000;
@@ -36,6 +36,11 @@ public static class MachineDoorSetup
                 if(output)obstacles.AddRange(output.GetComponentsInChildren<Collider>());
                 var fence=GameObject.Find("围网");
                 if(fence)obstacles.AddRange(fence.GetComponentsInChildren<Collider>());
+                if(machine.relativeMotion)
+                {
+                    var bounds=machine.door.GetComponent<Renderer>().bounds;
+                    obstacles.AddRange(Physics.OverlapBox(bounds.center,bounds.extents+Vector3.one*.002f,Quaternion.identity,(1<<8)|(1<<9),QueryTriggerInteraction.Ignore));
+                }
                 foreach(var obstacle in obstacles)
                 {
                     if(obstacle.transform.IsChildOf(machine.door))continue;

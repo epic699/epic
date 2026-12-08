@@ -5,6 +5,8 @@ using UnityEngine;
 public class FactoryClearance : MonoBehaviour
 {
     public FactoryProductionLine line;
+    public FactoryRobotExecutor executor;
+    FactoryRobotExecutor Worker=>executor?executor:line.mover;
     public bool checking=true,SelfCheckPassed;
     public readonly HashSet<string> Contacts=new HashSet<string>();
     readonly Dictionary<MeshFilter,MeshCollider> probes=new Dictionary<MeshFilter,MeshCollider>();
@@ -17,7 +19,7 @@ public class FactoryClearance : MonoBehaviour
         checking=false;enabled=false;return;
 #else
         root=new GameObject("Collision query probes").transform;
-        foreach(var mesh in line.mover.robot.GetComponentsInChildren<MeshFilter>())Probe(mesh);
+        foreach(var mesh in Worker.robot.GetComponentsInChildren<MeshFilter>())Probe(mesh);
         var boxObject=new GameObject("Query self check");boxObject.transform.position=Vector3.one*10000;
         var box=boxObject.AddComponent<BoxCollider>();box.size=Vector3.one*5;
         foreach(var pair in probes)
@@ -26,7 +28,7 @@ public class FactoryClearance : MonoBehaviour
             if(Physics.ComputePenetration(probe,boxObject.transform.position,Quaternion.identity,box,boxObject.transform.position,Quaternion.identity,out _,out _)){SelfCheckPassed=true;break;}
         }
         Destroy(boxObject);Debug.Log("[Factory] Collision query self check="+SelfCheckPassed);
-        line.mover.robot.WorkflowPoseSample+=SampleNow;
+        Worker.robot.WorkflowPoseSample+=SampleNow;
 #endif
     }
     MeshCollider Probe(MeshFilter mesh)
@@ -44,8 +46,8 @@ public class FactoryClearance : MonoBehaviour
     {
         if(!checking || !line.Running || line.Paused)return;
         Physics.SyncTransforms();
-        foreach(var mesh in line.mover.robot.GetComponentsInChildren<MeshFilter>())Check(mesh);
-        if(line.mover.Held)foreach(var mesh in line.mover.Held.Visual.GetComponentsInChildren<MeshFilter>())Check(mesh);
+        foreach(var mesh in Worker.robot.GetComponentsInChildren<MeshFilter>())Check(mesh);
+        if(Worker.Held)foreach(var mesh in Worker.Held.Visual.GetComponentsInChildren<MeshFilter>())Check(mesh);
     }
     void Check(MeshFilter mesh)
     {
@@ -66,18 +68,19 @@ public class FactoryClearance : MonoBehaviour
     {
         var b=mesh.sharedMesh.bounds;Vector3 scale=mesh.transform.lossyScale;Vector3 e=Vector3.Scale(b.extents,scale);e=new Vector3(Mathf.Abs(e.x),Mathf.Abs(e.y),Mathf.Abs(e.z));
         Vector3 center=position+rotation*Vector3.Scale(b.center,scale);
-        int count=Physics.OverlapBoxNonAlloc(center,e,overlaps,rotation,1<<8,QueryTriggerInteraction.Ignore);
+        int count=Physics.OverlapBoxNonAlloc(center,e,overlaps,rotation,Worker.cellWorkflow?(1<<8)|(1<<9):1<<8,QueryTriggerInteraction.Ignore);
         if(count==overlaps.Length)Record("Collision query capacity exceeded");
         for(int i=0;i<count;i++)
         {
             var obstacle=overlaps[i];
+            if(Worker.cellWorkflow && obstacle.transform.IsChildOf(Worker.carriage))continue;
             if(!Physics.ComputePenetration(probe,position,rotation,obstacle,obstacle.transform.position,obstacle.transform.rotation,out _,out float depth) || depth<.001f)continue;
             // The mounting face is a designed touching surface, never a deep overlap.
-            if(mesh.gameObject==line.mover.robot.gameObject && depth<.002f)continue;
+            if(mesh.gameObject==Worker.robot.gameObject && depth<.002f)continue;
             var station=obstacle.GetComponentInParent<FactoryMachineStation>();
             Record(mesh.name+" / "+(station?"CNC"+station.id+"/":"")+obstacle.name+" depth="+depth.ToString("F4")+" task="+line.Task);
         }
     }
     void Record(string key){if(Contacts.Add(key))Debug.LogWarning("[Factory CONTACT] "+key);}
-    void OnDestroy(){if(line && line.mover && line.mover.robot)line.mover.robot.WorkflowPoseSample-=SampleNow;if(root)Destroy(root.gameObject);}
+    void OnDestroy(){if(line && line.mover && Worker.robot)Worker.robot.WorkflowPoseSample-=SampleNow;if(root)Destroy(root.gameObject);}
 }

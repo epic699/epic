@@ -1,0 +1,29 @@
+{
+    "passed": true,
+    "finished": true,
+    "pausedAll": true,
+    "robotFaultHeld": true,
+    "originalComputer": true,
+    "machineInteraction": true,
+    "stockSupported": true,
+    "statisticsConserved": true,
+    "snapshotMatched": true,
+    "collisionSelfCheck": true,
+    "withFaults": false,
+    "created": 12,
+    "delivered": 12,
+    "contacts": 0,
+    "activeRobots": 3,
+    "usedMachines": 7,
+    "resolvedAlarms": 0,
+    "wrongSelections": 0,
+    "error": "",
+    "validatedUtc": "2026-12-08T02:09:31.5957509Z",
+    "cellParts": [
+        6,
+        3,
+        3
+    ],
+    "contactDetails": [],
+    "reaches": []
+}

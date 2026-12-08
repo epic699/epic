@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 // Camera controls for the production-line scene.
 public class FactoryLayoutView : MonoBehaviour
 {
+    public Transform rawTarget,outputTarget;
     public Vector3 focus=new Vector3(0,0,10);
     float yaw=-128,pitch=38,distance=36;
     Font font;
@@ -21,6 +22,8 @@ public class FactoryLayoutView : MonoBehaviour
         viewCamera.orthographic=mode==1;
         viewCamera.orthographicSize=16;
         focus=mode==3?new Vector3(0,1.05f,25.6f):mode==2?new Vector3(1,1,-1):new Vector3(0,0,10);
+        if(mode==2 && rawTarget)focus=rawTarget.position;
+        if(mode==3 && outputTarget)focus=outputTarget.position;
         yaw=mode==3?-155:mode==1?180:-128;pitch=mode==3?20:mode==1?89:38;distance=mode==3?6:mode==2?11:36;
         Pose();
     }

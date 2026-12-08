@@ -1,9 +1,15 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 public class FactoryRobotExecutor : MonoBehaviour
 {
     public FactoryProductionLine line;
+    public bool cellWorkflow;
+    public int cellId;
+    public Transform railFrame,inputRoot;
+    public Transform[] cellOutputs;
+    public float Coordinate(Vector3 point)=>cellWorkflow?railFrame.InverseTransformPoint(point).z:point.z;
+    Vector3 RailPoint(float value)=>cellWorkflow?railFrame.TransformPoint(new Vector3(0,0,value)):railOrigin+Vector3.forward*value;
     public RobotGrabController robot;
     public Transform carriage;
     public Vector3 railOrigin;
@@ -19,10 +25,10 @@ public class FactoryRobotExecutor : MonoBehaviour
     public string MotionPhase;
     public FactoryWorkpiece Held;
     const float PickupSpeed=1.33f;
-    public Vector3 BasePoint=>railOrigin+Vector3.forward*RailPosition;
+    public Vector3 BasePoint=>RailPoint(RailPosition);
     Quaternion Yaw=>Quaternion.Euler(0,FacingYaw,0);
-    public Vector3 World(Vector3 local)=>BasePoint+Yaw*local;
-    public Quaternion ToolRotation=>Yaw*entryRotation;
+    public Vector3 World(Vector3 local)=>BasePoint+(cellWorkflow?railFrame.rotation:Yaw)*local;
+    public Quaternion ToolRotation=>(cellWorkflow?railFrame.rotation:Yaw)*entryRotation;
     public IEnumerator WaitReady(){while(line.Paused || robot.IsDamaged || line.faults.Blocked(FactoryFaultKind.GripConfirmation))yield return null;}
     IEnumerator Move(Vector3 target,float seconds=.65f,float actionSpeed=1f)
     {
@@ -49,7 +55,7 @@ public class FactoryRobotExecutor : MonoBehaviour
             while(stepped+.02f<=elapsed || (elapsed>=duration && stepped<duration))
             {
                 stepped=Mathf.Min(duration,stepped+.02f);RailPosition=Mathf.Lerp(start,target,Mathf.SmoothStep(0,1,stepped/duration));
-                carriage.position=railOrigin+Vector3.forward*RailPosition;robot.WorkflowPoseSample?.Invoke();
+                carriage.position=RailPoint(RailPosition);robot.WorkflowPoseSample?.Invoke();
             }
             yield return null;
         }
@@ -80,6 +86,7 @@ public class FactoryRobotExecutor : MonoBehaviour
     IEnumerator Dock(float station,bool left)
     {
         yield return Fold();
+        if(cellWorkflow){yield return Travel(Mathf.Clamp(station,MinRail,MaxRail));yield break;}
         if(Mathf.Abs(Mathf.DeltaAngle(FacingYaw,left?180:0))>.01f){yield return Travel(RailPosition>11?MaxRail:MinRail);yield return Turn(left);}
         yield return Travel(station);
     }
@@ -95,17 +102,17 @@ public class FactoryRobotExecutor : MonoBehaviour
     {
         robot.SetWorkflowState(true,false);
         line.Task="机械臂前往入口取料 "+part.Id;
-        yield return Dock(line.directStockPickup?Mathf.Clamp(part.transform.position.z,MinRail,MaxRail):0,line.directStockPickup);
+        yield return Dock(line.directStockPickup?Mathf.Clamp(Coordinate(part.transform.position),MinRail,MaxRail):0,line.directStockPickup);
         robot.SetGripOrientation(ToolRotation);
         Vector3 pickup=(line.directStockPickup?part.transform.position:line.pickup)+Vector3.up*.025f;
         yield return Move(pickup+Vector3.up*.24f,.65f,PickupSpeed);yield return Move(pickup,.65f,PickupSpeed);
         if(line.Failed)yield break;
-        var alarm=line.faults.Trigger(FactoryFaultKind.GripConfirmation,line.CreatedCount);
+        var alarm=line.faults.Trigger(FactoryFaultKind.GripConfirmation,part.Serial);
         if(alarm!=null){line.Task="夹紧未确认：请检查工件并重新夹紧";while(alarm.active)yield return null;}
         yield return robot.WorkflowFingers(false,PickupSpeed);Attach(part);
         yield return Move(pickup+Vector3.up*.24f,.65f,PickupSpeed);yield return Fold(PickupSpeed);
         line.Task="携带 "+part.Id+" 沿轨道前往机床 "+(station.id+1);
-        yield return Dock(station.railPosition,station.leftSide);
+        yield return Dock(cellWorkflow?Coordinate(station.Point(station.loadPoint)):station.railPosition,station.leftSide);
         yield return station.machine.OpenDoor();
         if(!station.machine.DoorIsOpen || !station.machine.TableIsLoading){line.Halt("机床未满足开门/工作台到位条件");yield break;}
         station.ArmClear=false;ArmClear=false;
@@ -122,10 +129,28 @@ public class FactoryRobotExecutor : MonoBehaviour
         yield return Move(station.Point(station.approachPoint));yield return Fold();station.ArmClear=ArmClear;
         robot.SetWorkflowState(false,false);
     }
+    IEnumerator PlaceInCell(FactoryWorkpiece part,Transform slot)
+    {
+        yield return Travel(Mathf.Clamp(Coordinate(slot.position),MinRail,MaxRail));
+        Quaternion visualToGrip=Quaternion.Inverse(robot.grip.rotation)*part.Visual.rotation;
+        Quaternion placement=railFrame.rotation*outputRotation*Quaternion.Inverse(visualToGrip);
+        Vector3 palmDirection=robot.grip.InverseTransformDirection(robot.grip.parent.position-robot.grip.position).normalized;
+        Vector3 rollAxis=railFrame.forward;
+        Vector3 palm=Vector3.ProjectOnPlane(placement*palmDirection,rollAxis).normalized;
+        robot.SetGripOrientation(Quaternion.AngleAxis(Vector3.SignedAngle(palm,Vector3.up,rollAxis),rollAxis)*placement);
+        yield return Move(World(transportPoint),.8f);
+        RobotGrabController.ProjectionRange(part.Visual,robot.grip.position,Vector3.up,out float bottom,out _);
+        Vector3 target=slot.position+Vector3.up*(.003f-bottom);
+        MotionPhase="cell output approach";yield return Move(target+Vector3.up*.25f,.8f);yield return Move(target,.6f);
+        if(line.Failed)yield break;
+        Detach(part,line.partsRoot);part.State=FactoryPartState.Output;yield return robot.WorkflowRelease(part.Visual);
+        foreach(var mesh in part.Visual.GetComponentsInChildren<MeshFilter>()){mesh.gameObject.layer=8;var collider=mesh.gameObject.AddComponent<MeshCollider>();collider.sharedMesh=mesh.sharedMesh;collider.convex=true;}
+        MotionPhase="cell output withdraw";yield return Move(target+Vector3.up*.24f,.5f);yield return Fold();robot.SetWorkflowState(false,false);MotionPhase="";
+    }
     public IEnumerator Unload(FactoryMachineStation station,Transform slot)
     {
         station.State=FactoryStationState.Unloading;robot.SetWorkflowState(true,false);
-        yield return Dock(station.railPosition,station.leftSide);
+        yield return Dock(cellWorkflow?Coordinate(station.Point(station.loadPoint)):station.railPosition,station.leftSide);
         if(!station.machine.DoorIsOpen || station.machine.IsProcessing){line.Halt("加工未停止或门未打开，禁止取件");yield break;}
         ArmClear=false;station.ArmClear=false;robot.SetGripOrientation(station.Rotation(station.entryRotation));
         yield return Move(station.Point(station.approachPoint),.65f,PickupSpeed);
@@ -137,6 +162,7 @@ public class FactoryRobotExecutor : MonoBehaviour
         yield return station.machine.Finish();station.machine.IsBusy=false;
         station.Part=null;station.State=FactoryStationState.Idle;station.progress=0;station.waitSince=line.Elapsed;
         line.Task="携带阶梯轴 "+part.Id+" 前往成品货架存放位";
+        if(cellWorkflow){yield return PlaceInCell(part,slot);yield break;}
         // The end bay is clear of all machine doors and reserved for turning.
         yield return Travel(outputAtRailEnd?MaxRail:22);
         if(outputAtRailEnd)yield return TurnTo(-90);else{yield return Turn(false);yield return Travel(slot.position.z);}

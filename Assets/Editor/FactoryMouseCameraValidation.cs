@@ -18,7 +18,7 @@ using UnityEngine.Rendering;
         public int activeCameraCount;
         public Vector3 renderedPosition,renderedEuler;
         public bool renderedTopView;
-        public string validatedUtc,validationMode="Desktop native mouse; passive camera observation, no synthetic input";
+        public string validatedUtc,validationMode="Desktop native mouse orbit and wheel zoom; passive observation, pan recorded only if exercised";
     }
     const string Key="EPIC.NativeMouseValidation";
     static double startAfter=-1;
@@ -47,7 +47,7 @@ using UnityEngine.Rendering;
     public static void Run()
     {
         if(Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)return;
-        SessionState.SetBool(Key,true);EditorSceneManager.OpenScene("Assets/Scenes/FactoryLayout.unity");EditorApplication.isPlaying=true;
+        SessionState.SetBool(Key,true);EditorSceneManager.OpenScene(FactoryLayout12_7Builder.ScenePath);EditorApplication.isPlaying=true;
     }
     static void Tick()
     {
