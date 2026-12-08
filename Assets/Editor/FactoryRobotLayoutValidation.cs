@@ -24,22 +24,21 @@ public static class FactoryRobotLayoutValidation
     }
     public static Report Check(FactoryProductionLine line)
     {
-        var mover=line.mover;var workers=line.Movers;
+        var mover=line.mover;
         var robots=line.gameObject.scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<RobotGrabController>(true)).ToArray();
-        var report=new Report{validatedUtc=DateTime.UtcNow.ToString("o"),primaryBound=workers.All(m=>m.robot && m.robot.isActiveAndEnabled && m.robot.transform.IsChildOf(m.carriage)) && workers.Select(m=>m.robot).Distinct().Count()==workers.Length,activeRobots=robots.Count(r=>r.gameObject.activeInHierarchy)};
+        var report=new Report{validatedUtc=DateTime.UtcNow.ToString("o"),primaryBound=mover.robot && mover.robot.isActiveAndEnabled && mover.robot.transform.IsChildOf(mover.carriage),activeRobots=robots.Count(r=>r.gameObject.activeInHierarchy)};
         report.assemblies=robots.Select(robot=>
         {
             var root=robot.transform;
-            var owner=workers.FirstOrDefault(m=>robot==m.robot);
-            if(owner)root=owner.carriage;else if(root.IsChildOf(mover.carriage.parent))while(root.parent!=mover.carriage.parent)root=root.parent;
-            return new AssemblyReport{name=root.name,controlled=owner,active=root.gameObject.activeInHierarchy,
+            if(root.IsChildOf(mover.carriage.parent))while(root.parent!=mover.carriage.parent)root=root.parent;
+            return new AssemblyReport{name=root.name,controlled=robot==mover.robot,active=root.gameObject.activeInHierarchy,
                 visibleMeshes=root.GetComponentsInChildren<Renderer>(true).Count(r=>r.enabled && r.gameObject.activeInHierarchy),
                 activeColliders=root.GetComponentsInChildren<Collider>(true).Count(c=>c.enabled && c.gameObject.activeInHierarchy)};
         }).ToArray();
         report.activeAssemblies=report.assemblies.Count(a=>a.active);
         report.inactiveSpareAssemblies=report.assemblies.Count(a=>!a.controlled && !a.active);
         if(!report.primaryBound)report.issues.Add("Production robot is not active and bound to its moving carriage.");
-        if(report.activeRobots!=workers.Length || report.activeAssemblies!=workers.Length)report.issues.Add("Active robot assemblies do not match the configured production cells.");
+        if(report.activeRobots!=1 || report.activeAssemblies!=1)report.issues.Add("The single-robot workflow requires exactly one active robot assembly.");
         foreach(var spare in report.assemblies.Where(a=>!a.controlled))
             if(spare.active || spare.visibleMeshes>0 || spare.activeColliders>0)report.issues.Add("Spare robot still occupies the rail: "+spare.name);
         report.passed=report.issues.Count==0;return report;

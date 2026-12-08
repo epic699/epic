@@ -16,13 +16,11 @@ public sealed class FactoryRunLog
     }
     [Serializable] public sealed class Station
     {
-        public int id,cell,started,completed;public string state,part;public float progress;public bool fault;
+        public int id,started,completed;public string state,part;public float progress;public bool fault;
     }
-    [Serializable] public sealed class Robot
-    {public int cell;public bool damaged,holding,moving;public Vector3 position;}
     [Serializable] public sealed class Workpiece
     {
-        public string id,state;public int station,cell;public bool active,finishedVisible;public Vector3 position;
+        public string id,state;public int station;public bool active,finishedVisible;public Vector3 position;
     }
     [Serializable] public sealed class Snapshot
     {
@@ -33,7 +31,6 @@ public sealed class FactoryRunLog
         public bool directStockPickup,faultExercise,completionVerified;
         public int faultSeed,stockTotal,stockRemaining,workInProgress,placedOutput;
         public Workpiece[] workpieces;
-        public Robot[] robots;
         public Station[] stations;public string[] activeAlarms;public Entry[] events;
     }
     readonly FactoryProductionLine line;
@@ -51,12 +48,11 @@ public sealed class FactoryRunLog
     }
     public bool Export()
     {
-        var snapshot=new Snapshot{runId=runId,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,target=line.Target,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed,playbackSpeed=WorkflowTiming.PlaybackSpeed,robotFault=line.RobotFault,carriagePosition=line.mover.carriage.position,
-            robots=line.Movers.Select(m=>new Robot{cell=m.cellId,damaged=m.robot.IsDamaged,holding=m.Held,moving=m.Moving,position=m.carriage.position}).ToArray(),
+        var snapshot=new Snapshot{runId=runId,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,target=line.Target,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed,playbackSpeed=WorkflowTiming.PlaybackSpeed,robotFault=line.mover.robot.IsDamaged,carriagePosition=line.mover.carriage.position,
             scene=line.gameObject.scene.path,unityVersion=Application.unityVersion,task=line.Task,directStockPickup=line.directStockPickup,faultExercise=line.faultsEnabled,faultSeed=FactoryFaultManager.RandomSeed,
             stockTotal=line.StockTotal,stockRemaining=line.StockRemaining,workInProgress=line.WorkInProgress,placedOutput=line.PlacedOutput,completionVerified=line.Finished && line.CompletionError()==null,
-            workpieces=line.parts.Where(p=>p).Select(p=>new Workpiece{id=p.Id,state=p.State.ToString(),station=p.StationId,cell=p.CellId,active=p.gameObject.activeInHierarchy,finishedVisible=p.HasFinishedVisual,position=p.transform.position}).ToArray(),
-            stations=line.stations.Select(s=>new Station{id=s.id,cell=s.executor?s.executor.cellId:0,started=s.StartedCount,completed=s.CompletedCount,state=s.State.ToString(),part=s.Part?s.Part.Id:"",progress=s.progress,fault=s.HasFault}).ToArray(),
+            workpieces=line.parts.Where(p=>p).Select(p=>new Workpiece{id=p.Id,state=p.State.ToString(),station=p.StationId,active=p.gameObject.activeInHierarchy,finishedVisible=p.HasFinishedVisual,position=p.transform.position}).ToArray(),
+            stations=line.stations.Select(s=>new Station{id=s.id,started=s.StartedCount,completed=s.CompletedCount,state=s.State.ToString(),part=s.Part?s.Part.Id:"",progress=s.progress,fault=s.HasFault}).ToArray(),
             activeAlarms=line.faults.alarms.Where(a=>a.active).Select(a=>a.Title).ToArray(),events=events.ToArray()};
         return Write("snapshot.json",JsonUtility.ToJson(snapshot,true),false);
     }

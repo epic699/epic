@@ -10,7 +10,6 @@ public class DirectFactoryControls : MonoBehaviour
     FirstPersonWalker walker;
     float lastRobotClick=-10;
     bool clickPending;
-    FactoryRobotExecutor clickedRobot;
     static readonly float[] speeds={.5f,1f,1.5f,2f,3f};
     static readonly string[] speedNames={"0.5×","1×","1.5×","2×","3×"};
     void Awake(){active=this;walker=FindFirstObjectByType<FirstPersonWalker>();font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",21);var panel=GetComponent<FactoryMachinePanel>();if(!panel)panel=gameObject.AddComponent<FactoryMachinePanel>();panel.line=line;}
@@ -22,10 +21,9 @@ public class DirectFactoryControls : MonoBehaviour
     }
     public void RobotClick(Vector2 position)
     {
-        if(!Camera.main || !Physics.Raycast(Camera.main.ScreenPointToRay(position),out var hit))return;
-        var selected=System.Array.Find(line.Movers,m=>hit.transform.IsChildOf(m.robot.transform));if(!selected)return;
-        if(selected==clickedRobot && Time.unscaledTime-lastRobotClick<.32f){clickPending=false;lastRobotClick=-10;line.ToggleRobotFault(selected,"RobotDoubleClick");}
-        else{clickedRobot=selected;lastRobotClick=Time.unscaledTime;clickPending=true;}
+        if(!Camera.main || !Physics.Raycast(Camera.main.ScreenPointToRay(position),out var hit) || !hit.transform.IsChildOf(line.mover.robot.transform))return;
+        if(Time.unscaledTime-lastRobotClick<.32f){clickPending=false;lastRobotClick=-10;line.ToggleRobotFault("RobotDoubleClick");}
+        else{lastRobotClick=Time.unscaledTime;clickPending=true;}
     }
     void OnGUI()
     {
@@ -53,7 +51,7 @@ public class DirectFactoryControls : MonoBehaviour
         bool hasReply=!string.IsNullOrEmpty(line.LastCommandMessage) && Time.unscaledTime-line.LastCommandAt<6;
         var feedback=FactoryGUI.Text(font,17,true);feedback.wordWrap=true;
         if(hasReply && !line.LastCommandAccepted)feedback.normal.textColor=new Color(.94f,.53f,.38f);
-        GUI.Label(new Rect(44,bottom+60,900,44),hasReply?line.LastCommandMessage:line.RobotFault?"机械臂故障 · 双击机械臂修复":line.Task,feedback);
+        GUI.Label(new Rect(44,bottom+60,900,44),hasReply?line.LastCommandMessage:line.mover.robot.IsDamaged?"机械臂故障 · 双击机械臂修复":line.Task,feedback);
         GUI.enabled=!line.Running && !line.Finished && !line.Failed;
         if(GUI.Button(new Rect(980,bottom+65,130,32),line.Running?"运行中":"启动订单",FactoryGUI.Button(font,18,true)))line.StartOrder(Source);
         GUI.enabled=line.Running;

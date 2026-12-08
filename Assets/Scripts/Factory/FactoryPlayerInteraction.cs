@@ -13,7 +13,6 @@ public class FactoryPlayerInteraction : MonoBehaviour
     Font font;
     Collider terminalCollider;
     readonly System.Collections.Generic.List<Collider> addedColliders=new System.Collections.Generic.List<Collider>();
-    public Transform terminalAnchor,deskAnchor;
     public Transform Terminal=>terminal;
     public string CommandSource=>target?"MachineTerminal:CNC"+(target.id+1).ToString("D2"):"OriginalComputer";
     void Start()
@@ -25,12 +24,7 @@ public class FactoryPlayerInteraction : MonoBehaviour
         font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",22);
         // Screen.001 and Keyboard.001 belong to this mesh in the original FBX.
         var original=GameObject.Find("临时11.7");
-        if(terminalAnchor)
-        {
-            terminal=terminalAnchor;terminalCollider=Solid(terminal);
-            if(deskAnchor)Solid(deskAnchor);
-        }
-        else if(original)
+        if(original)
         {
             terminal=original.transform.Find("Cube.007");
             if(terminal)terminalCollider=Solid(terminal);
