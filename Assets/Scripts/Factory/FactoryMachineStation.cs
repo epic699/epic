@@ -36,13 +36,15 @@ public class FactoryMachineStation : MonoBehaviour
         State=FactoryStationState.Loading;
         if(!ArmClear || !Part){line.Halt("机床 "+(id+1)+" 上料联锁未满足");yield break;}
         var alarm=line.faults.Trigger(FactoryFaultKind.DoorSensor,line.CreatedCount,id);
-        if(alarm!=null){State=FactoryStationState.Fault;while(alarm.active)yield return null;}
+        if(alarm!=null){State=FactoryStationState.Fault;while(alarm.active)yield return null;State=FactoryStationState.Loading;}
+        while(line.Paused)yield return null;
         yield return machine.Process(Part.transform);
+        while(line.Paused)yield return null;
         if(machine.DoorIsOpen || machine.DoorIsMoving || !ArmClear){line.Halt("门未关好，禁止加工");yield break;}
         State=FactoryStationState.Processing;Part.State=FactoryPartState.Machining;
         line.Record("MachiningStarted","Device",Part.Id,"CNC "+(id+1));
         Quaternion rest=spindle?spindle.localRotation:Quaternion.identity;
-        for(float t=0;t<processSeconds;)
+        for(float t=0;t<processSeconds || line.Paused;)
         {
             t+=WorkflowTiming.DeltaTime;progress=Mathf.Clamp01(t/processSeconds);
             if(spindle)spindle.Rotate(Vector3.up,480*WorkflowTiming.DeltaTime,Space.World);
@@ -51,6 +53,7 @@ public class FactoryMachineStation : MonoBehaviour
         if(spindle)spindle.localRotation=rest;
         Part.Finished();Part.shaft.transform.rotation=Rotation(shaftRotation);
         yield return machine.ReturnTable();
+        while(line.Paused)yield return null;
         Part.transform.SetParent(line.partsRoot,true);
         Part.State=FactoryPartState.Ready;
         State=FactoryStationState.Ready;waitSince=line.Elapsed;progress=1;

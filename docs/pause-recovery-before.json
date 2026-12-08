@@ -1,0 +1,15 @@
+{
+    "passed": false,
+    "doorRecoveryPaused": false,
+    "machiningBoundaryPaused": false,
+    "safetyStopFrozen": false,
+    "tracePassed": true,
+    "orderRegressionPassed": false,
+    "validatedUtc": "2026-12-08T07:57:10.7712181Z",
+    "error": "System.Exception: A pause / stop boundary advanced or retained stale fault state.\r\n  at FactoryPauseRecoveryValidation.Tick () [0x006b6] in C:\\Users\\cjx19\\Documents\\Codex\\EPIC-validation\\Assets\\Editor\\FactoryPauseRecoveryValidation.cs:104 ",
+    "checks": [
+        "Door alarm acknowledged during pause: no next machine action, no stale Fault state",
+        "Pause at final machining tick keeps raw visual, machine state and material journal frozen",
+        "Safety stop cancels production coroutines; no visual, pose, count or trace change; repeated stop preserves first cause"
+    ]
+}

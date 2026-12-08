@@ -153,7 +153,14 @@ public class FactoryProductionLine : MonoBehaviour
         UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.name);
 #endif
     }
-    public void Halt(string error){Failed=true;Running=false;Task="安全停止："+error;Time.timeScale=0;GetComponent<FactoryMachiningAudio>()?.Silence();Record("SafetyStop","System","Line",error,false);Log?.Export();Debug.LogError("[Factory] "+Task);}
+    public void Halt(string error)
+    {
+        if(Failed)return;
+        Failed=true;Running=false;Task="安全停止："+error;Time.timeScale=0;
+        StopAllCoroutines();mover.StopAllCoroutines();mover.robot.StopAllCoroutines();
+        foreach(var station in stations){station.StopAllCoroutines();station.machine.StopAllCoroutines();}
+        GetComponent<FactoryMachiningAudio>()?.Silence();Record("SafetyStop","System","Line",error,false);Log?.Export();Debug.LogError("[Factory] "+Task);
+    }
     public FactoryWorkpiece CreatePart()
     {
         if(directStockPickup && CreatedCount>=stockVisuals.Length){Halt("原料库存不足，请补充原料后重新开始订单");return null;}

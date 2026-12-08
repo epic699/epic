@@ -27,11 +27,14 @@ public class FactoryMachinePanel : MonoBehaviour
     }
     public string Status(FactoryMachineStation station)
     {
+        if(line.Failed && station.State!=FactoryStationState.Idle)return "已停止";
         if(station.HasFault||station.State==FactoryStationState.Fault)return "故障";
+        if(line.Paused && station.State==FactoryStationState.Loading)return "暂停上料";
+        if(line.Paused && station.State==FactoryStationState.Unloading)return "暂停下料";
         var value=states[(int)station.State];
         return line.Paused&&station.State==FactoryStationState.Processing?"暂停加工":value;
     }
-    Color Tint(FactoryMachineStation s)=>s.HasFault||s.State==FactoryStationState.Fault?red:s.State==FactoryStationState.Idle||s.State==FactoryStationState.Processing?green:yellow;
+    Color Tint(FactoryMachineStation s)=>line.Failed && s.State!=FactoryStationState.Idle || s.HasFault || s.State==FactoryStationState.Fault?red:s.State==FactoryStationState.Idle||s.State==FactoryStationState.Processing?green:yellow;
     void Fill(Rect rect,Color color){var old=GUI.color;GUI.color=color;GUI.DrawTexture(rect,pixel);GUI.color=old;}
     void Styles()
     {

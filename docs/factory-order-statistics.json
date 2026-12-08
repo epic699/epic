@@ -7,7 +7,7 @@
     "workInProgress": 0,
     "placedOutput": 12,
     "stationCompleted": 12,
-    "validatedUtc": "2026-12-08T07:40:02.5585656Z",
+    "validatedUtc": "2026-12-08T08:02:29.3419042Z",
     "error": "",
     "checks": [
         "Real order: 12 consumed / 12 visible finished parts / 12 confirmed outputs / no work in progress",

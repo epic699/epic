@@ -1,0 +1,15 @@
+{
+    "passed": true,
+    "doorRecoveryPaused": true,
+    "machiningBoundaryPaused": true,
+    "safetyStopFrozen": true,
+    "tracePassed": true,
+    "orderRegressionPassed": true,
+    "validatedUtc": "2026-12-08T07:59:03.8432068Z",
+    "error": "",
+    "checks": [
+        "Door alarm acknowledged during pause: no next machine action, no stale Fault state",
+        "Pause at final machining tick keeps raw visual, machine state and material journal frozen",
+        "Safety stop cancels production coroutines; no visual, pose, count or trace change; repeated stop preserves first cause"
+    ]
+}
