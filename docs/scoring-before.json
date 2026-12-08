@@ -1,0 +1,7 @@
+{
+    "passed": false,
+    "exportMatches": false,
+    "validatedUtc": "2026-12-08T08:42:27.5355605Z",
+    "error": "System.Exception: No alarms: full accuracy credit: expected 100, got 70\r\n  at FactoryScoringValidation.<Check>g__Expect|4_0 (System.Int32 count, System.Int32 correct, System.Single expected, System.String label, FactoryScoringValidation+<>c__DisplayClass4_0& ) [0x000ac] in C:\\Users\\cjx19\\Documents\\Codex\\EPIC-validation\\Assets\\Editor\\FactoryScoringValidation.cs:30 \r\n  at FactoryScoringValidation.Check (FactoryProductionLine line) [0x000db] in C:\\Users\\cjx19\\Documents\\Codex\\EPIC-validation\\Assets\\Editor\\FactoryScoringValidation.cs:33 ",
+    "checks": []
+}

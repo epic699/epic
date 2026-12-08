@@ -130,6 +130,7 @@ public class RobotGrabController : MonoBehaviour
             for(int i=0;i<fingers.Length;i++)fingers[i].localPosition=Vector3.Lerp(start[i],target[i],Mathf.SmoothStep(0,1,t/releaseDuration));
             yield return null;
         }
+        yield return WaitForRepair();
         for(int i=0;i<fingers.Length;i++)fingers[i].localPosition=target[i];
     }
 
@@ -240,7 +241,7 @@ public class RobotGrabController : MonoBehaviour
 
     IEnumerator MoveGrip(Vector3 target, float duration,float actionSpeed=1f)
     {
-        if(externalControl){yield return StableMove(target,duration,actionSpeed);yield break;}
+        if(externalControl || (machiningCycle && machiningCycle.rail)){yield return StableMove(target,duration,actionSpeed);yield break;}
         yield return WaitForRepair();
         Vector3 start = grip.position;
         Quaternion startOrientation=grip.rotation;
@@ -281,11 +282,13 @@ public class RobotGrabController : MonoBehaviour
             {
                 solved=Mathf.Min(duration,solved+.02f);float phase=Mathf.SmoothStep(0,1,solved/duration);
                 gripOrientation=Quaternion.Slerp(from,to,phase);Solve(Vector3.Lerp(start,target,phase));WorkflowPoseSample?.Invoke();
+                if(Time.timeScale==0 || IsDamaged)break;
             }
             yield return null;
         }
-        gripOrientation=to;
+        yield return WaitForRepair();gripOrientation=to;
         for(int i=0;i<60 && !Reached(target);i++){yield return WaitForRepair();Solve(target);WorkflowPoseSample?.Invoke();yield return null;}
+        yield return WaitForRepair();
     }
 
     public void ConfigurePose(Vector3 target)

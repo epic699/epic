@@ -1,0 +1,27 @@
+{
+    "unityVersion": "6000.6.0f1",
+    "startedUtc": "2026-12-08T08:52:37.4408513Z",
+    "finishedUtc": "2026-12-08T08:52:44.6567200Z",
+    "editorStartupLog": "",
+    "passed": false,
+    "completedCycles": 0,
+    "pickupClearanceMetres": [],
+    "completedCollisionChecks": 0,
+    "collisionSelfCheckPassed": true,
+    "checks": [
+        "Both solid guide rails exist once and preserve 300 mm pickup clearance.",
+        "Blank sits on the belt; the delivery route is level.",
+        "2.95 m central line follows machine frontage; bed, rails and legs clear machine and output table.",
+        "Both attachments match their original FBX transforms on the machine; supplemental rack is inactive.",
+        "All ten conveyor legs join the floor and five crossbeams; crossbeams meet the bed.",
+        "Top-hung door guide and clearance ramp are mounted on the cabinet; obsolete lower guide is inactive.",
+        "Chamber column, spindle, tool and fixture match original FBX positions; external factory layout is preserved.",
+        "201 door sweep samples clear casing, shelves and upper/lower guides."
+    ],
+    "failures": [
+        "Robot pedestal moved during the cycle.",
+        "Expected four measured pickup clearance checks.",
+        "Expected four completed full-cycle collision checks."
+    ],
+    "contacts": []
+}

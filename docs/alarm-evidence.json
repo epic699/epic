@@ -1,0 +1,11 @@
+{
+    "passed": true,
+    "alarms": 0,
+    "confirmed": 0,
+    "resumed": 0,
+    "validatedUtc": "2026-12-08T08:37:07.7957476Z",
+    "error": "",
+    "checks": [
+        "Normal order has no fabricated alarms"
+    ]
+}

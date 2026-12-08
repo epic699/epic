@@ -104,6 +104,7 @@ public static class FactoryControlValidation
     }
     static void Save(string error)
     {
+        if(error==null && !FactoryAlarmEvidenceValidation.Check(line).passed)error="Alarm evidence validation failed.";
         SessionState.SetBool(Key,false);after=-1;Time.timeScale=1;
         var report=new Report{passed=error==null,error=error??"",validatedUtc=DateTime.UtcNow.ToString("o"),events=line!=null && line.Log!=null?line.Log.Events.Count:0,
             checks=error==null?new[]{"Idle, duplicate, over-capacity and damaged-robot commands rejected","Reactivated spare assembly prevents production start without creating a part","Three alarm types: foreign/stale/invalid/wrong/correct responses and interlocks","Alarm card excludes camera gestures","Pause freezes carriage, gripper and both clocks across frames","Resume works; safety stop cannot resume or start","Original computer / machine terminal source attribution","Incomplete completion is rejected and safely stopped","Inventory / work-in-progress and snapshot configuration match real scene","JSONL sequence and snapshot match real scene"}:Array.Empty<string>()};

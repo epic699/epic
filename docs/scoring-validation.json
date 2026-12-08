@@ -1,0 +1,15 @@
+{
+    "passed": true,
+    "exportMatches": true,
+    "validatedUtc": "2026-12-08T08:44:25.8229278Z",
+    "error": "",
+    "checks": [
+        "No alarms: full accuracy credit",
+        "Two actual alarms, both correct first time: 100",
+        "Two alarms, one first-time success: 85",
+        "Three actual alarms, all correct first time: 100",
+        "Three alarms, two first-time successes: 90",
+        "Export fixture",
+        "Unfinished run scores zero; snapshot contains score and actual alarm inputs"
+    ]
+}

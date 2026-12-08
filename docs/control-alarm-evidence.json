@@ -1,0 +1,14 @@
+{
+    "passed": true,
+    "alarms": 3,
+    "confirmed": 3,
+    "resumed": 0,
+    "validatedUtc": "2026-12-08T08:32:44.4841931Z",
+    "error": "",
+    "checks": [
+        "Alarm identities, choices, active flags and full resolved history agree across scene, JSONL and snapshot",
+        "Unknown alarm identity rejected",
+        "False confirmed active state rejected",
+        "Unsafe confirmed choice rejected"
+    ]
+}

@@ -13,6 +13,9 @@ public sealed class FactoryRunLog
         public int station=-1;
         public string runId,utc,eventType,source,objectId,message,state,partState;
         public Vector3 partPosition;
+        public string alarmId,alarmKind;
+        public int alarmChoice=-1;
+        public bool alarmActive;
         public bool accepted;
         public float runningSeconds,workflowSeconds;
     }
@@ -23,6 +26,10 @@ public sealed class FactoryRunLog
     [Serializable] public sealed class Workpiece
     {
         public string id,state;public int station;public bool active,finishedVisible;public Vector3 position;
+    }
+    [Serializable] public sealed class Alarm
+    {
+        public string id,kind,title,feedback;public int station;public bool active,firstTry;
     }
     [Serializable] public sealed class SourceVersion
     {
@@ -54,8 +61,11 @@ public sealed class FactoryRunLog
         public RunContext context;
         public bool directStockPickup,faultExercise,completionVerified;
         public int faultSeed,stockTotal,stockRemaining,workInProgress,placedOutput;
+        public float score;
+        public int alarmCount,firstCorrect,wrongAnswers;
         public Workpiece[] workpieces;
         public Station[] stations;public string[] activeAlarms;public Entry[] events;
+        public Alarm[] alarms;
     }
     readonly FactoryProductionLine line;
     readonly List<Entry> events=new List<Entry>();
@@ -127,11 +137,12 @@ public sealed class FactoryRunLog
         }
     }
 #endif
-    public void Append(string type,string source,string objectId,string message,bool accepted=true)
+    public void Append(string type,string source,string objectId,string message,bool accepted=true,FactoryAlarm alarm=null,int choice=-1)
     {
         var part=line.parts.FirstOrDefault(p=>p && p.Id==objectId);
         var entry=new Entry{runId=runId,sequence=events.Count+1,utc=DateTime.UtcNow.ToString("o"),eventType=type,source=source,objectId=objectId,message=message,accepted=accepted,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed,
-            partState=part?part.State.ToString():"",station=part?part.StationId:-1,partPosition=part?part.transform.position:Vector3.zero};
+            partState=part?part.State.ToString():"",station=part?part.StationId:alarm!=null?alarm.station:-1,partPosition=part?part.transform.position:Vector3.zero,
+            alarmId=alarm!=null?alarm.Id:"",alarmKind=alarm!=null?alarm.kind.ToString():"",alarmChoice=choice,alarmActive=alarm!=null && alarm.active};
         events.Add(entry);
         Write("events.jsonl",JsonUtility.ToJson(entry)+Environment.NewLine,true);
     }
@@ -140,9 +151,11 @@ public sealed class FactoryRunLog
         var snapshot=new Snapshot{context=context,runId=runId,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,target=line.Target,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed,playbackSpeed=WorkflowTiming.PlaybackSpeed,robotFault=line.mover.robot.IsDamaged,carriagePosition=line.mover.carriage.position,
             scene=line.gameObject.scene.path,unityVersion=Application.unityVersion,task=line.Task,consistencyError=line.StateConsistencyError()??"",heldPart=line.mover.Held?line.mover.Held.Id:"",directStockPickup=line.directStockPickup,faultExercise=line.faultsEnabled,faultSeed=FactoryFaultManager.RandomSeed,
             stockTotal=line.StockTotal,stockRemaining=line.StockRemaining,workInProgress=line.WorkInProgress,placedOutput=line.PlacedOutput,completionVerified=line.Finished && line.CompletionError()==null,
+            score=line.Score,alarmCount=line.faults.alarms.Count,firstCorrect=line.faults.firstCorrect,wrongAnswers=line.faults.wrongAnswers,
             workpieces=line.parts.Where(p=>p).Select(p=>new Workpiece{id=p.Id,state=p.State.ToString(),station=p.StationId,active=p.gameObject.activeInHierarchy,finishedVisible=p.HasFinishedVisual,position=p.transform.position}).ToArray(),
             stations=line.stations.Select(s=>new Station{id=s.id,started=s.StartedCount,completed=s.CompletedCount,state=s.State.ToString(),part=s.Part?s.Part.Id:"",progress=s.progress,fault=s.HasFault,doorOpen=s.machine.DoorIsOpen,doorMoving=s.machine.DoorIsMoving,processing=s.machine.IsProcessing,armClear=s.ArmClear}).ToArray(),
-            activeAlarms=line.faults.alarms.Where(a=>a.active).Select(a=>a.Title).ToArray(),events=events.ToArray()};
+            activeAlarms=line.faults.alarms.Where(a=>a.active).Select(a=>a.Title).ToArray(),events=events.ToArray(),
+            alarms=line.faults.alarms.Select(a=>new Alarm{id=a.Id,kind=a.kind.ToString(),title=a.Title,feedback=a.feedback,station=a.station,active=a.active,firstTry=a.firstTry}).ToArray()};
         return Write("snapshot.json",JsonUtility.ToJson(snapshot,true),false);
     }
     bool Write(string name,string content,bool append)

@@ -24,7 +24,7 @@ public class FactoryFaultManager : MonoBehaviour
     {
         int i=(int)kind;
         if(!enabledForOrder || emitted[i] || serial!=triggers[i])return null;
-        emitted[i]=true;var alarm=new FactoryAlarm{kind=kind,station=station};alarms.Add(alarm);line.Record("AlarmRaised","Device",station.ToString(),alarm.Title);return alarm;
+        emitted[i]=true;var alarm=new FactoryAlarm{Id="AL-"+(alarms.Count+1).ToString("D3"),kind=kind,station=station};alarms.Add(alarm);line.Record("AlarmRaised","Device",alarm.Id,alarm.Title,true,alarm);return alarm;
     }
     public bool Blocked(FactoryFaultKind kind,int station=-1) => alarms.Any(a=>a.active && a.kind==kind && (station<0 || a.station==station));
     public bool AnyActive => alarms.Any(a=>a.active);

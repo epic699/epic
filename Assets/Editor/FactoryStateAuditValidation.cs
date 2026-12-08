@@ -48,6 +48,7 @@ using UnityEngine;
     public static void RunBatch(){SessionState.SetBool(Key+".Batch",true);Run();}
     static void CheckStartup()
     {
+        Require(FactoryStartupValidation.Check(line).passed,"Startup configuration validation failed.");
         Good();int created=line.CreatedCount;
         try{line.CreatedCount=1;Require(!line.StartOrder("Validation"),"Inconsistent startup was accepted.");}
         finally{line.CreatedCount=created;}
@@ -120,6 +121,7 @@ using UnityEngine;
         line.Log.Export();var snapshot=JsonUtility.FromJson<FactoryRunLog.Snapshot>(File.ReadAllText(Path.Combine(line.Log.DirectoryPath,"snapshot.json")));
         Require(snapshot.completionVerified && snapshot.consistencyError=="" && snapshot.heldPart=="","Healthy completion snapshot reported an inconsistency.");
         Require(FactoryPartTraceValidation.Check(line).passed,"Completed workpiece trace validation failed.");
+        Require(FactoryAlarmEvidenceValidation.Check(line).passed,"Completed alarm evidence validation failed.");
     }
     static void Tick()
     {

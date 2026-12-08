@@ -1,15 +1,15 @@
 {
     "unityVersion": "6000.6.0f1",
-    "startedUtc": "2026-10-17T11:37:14.5030425Z",
-    "finishedUtc": "2026-10-17T11:40:04.3874751Z",
+    "startedUtc": "2026-12-08T08:59:54.9199181Z",
+    "finishedUtc": "2026-12-08T09:02:31.5627181Z",
     "editorStartupLog": "",
     "passed": true,
     "completedCycles": 4,
     "pickupClearanceMetres": [
-        0.08034152537584305,
-        0.07854650169610977,
-        0.07731292396783829,
-        0.0760498121380806
+        0.08073658496141434,
+        0.08076342195272446,
+        0.08078325539827347,
+        0.08079773932695389
     ],
     "completedCollisionChecks": 4,
     "collisionSelfCheckPassed": true,

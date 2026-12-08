@@ -1,0 +1,21 @@
+{
+    "unityVersion": "6000.6.0f1",
+    "startedUtc": "2026-12-08T08:51:31.9823310Z",
+    "finishedUtc": "2026-12-08T08:51:33.8556765Z",
+    "editorStartupLog": "",
+    "passed": false,
+    "completedCycles": 0,
+    "pickupClearanceMetres": [],
+    "completedCollisionChecks": 0,
+    "collisionSelfCheckPassed": true,
+    "checks": [
+        "Both solid guide rails exist once and preserve 300 mm pickup clearance.",
+        "Blank sits on the belt; the delivery route is level."
+    ],
+    "failures": [
+        "Pickup station is not at the reference aisle location.",
+        "Expected four measured pickup clearance checks.",
+        "Expected four completed full-cycle collision checks."
+    ],
+    "contacts": []
+}

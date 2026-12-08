@@ -1,0 +1,10 @@
+{
+    "passed": true,
+    "actionBoundaries": true,
+    "commandsAndAlarms": true,
+    "pauseAndOrders": true,
+    "startupGuards": true,
+    "alarmEvidence": true,
+    "validatedUtc": "2026-12-08T08:29:26.6051596Z",
+    "error": ""
+}

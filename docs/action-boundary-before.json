@@ -1,0 +1,48 @@
+{
+    "passed": false,
+    "orderPassed": true,
+    "validatedUtc": "2026-12-08T08:24:26.9948671Z",
+    "error": "System.Exception: Production changed during pause at an action boundary.\r\n  at FactoryActionBoundaryValidation.Tick () [0x00269] in C:\\Users\\cjx19\\Documents\\Codex\\EPIC-validation\\Assets\\Editor\\FactoryActionBoundaryValidation.cs:101 ",
+    "checks": [
+        {
+            "point": "TurnArrival",
+            "frozen": false
+        },
+        {
+            "point": "RawPicked",
+            "frozen": true
+        },
+        {
+            "point": "RailArrival",
+            "frozen": false
+        },
+        {
+            "point": "DoorOpen",
+            "frozen": true
+        },
+        {
+            "point": "PartLoaded",
+            "frozen": true
+        },
+        {
+            "point": "DoorClosed",
+            "frozen": false
+        },
+        {
+            "point": "TableProcessing",
+            "frozen": false
+        },
+        {
+            "point": "TableLoading",
+            "frozen": false
+        },
+        {
+            "point": "FinishedPicked",
+            "frozen": true
+        },
+        {
+            "point": "FinishedPlaced",
+            "frozen": true
+        }
+    ]
+}

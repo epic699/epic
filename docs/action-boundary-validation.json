@@ -1,0 +1,60 @@
+{
+    "passed": true,
+    "orderPassed": true,
+    "validatedUtc": "2026-12-08T08:29:26.6087827Z",
+    "error": "",
+    "checks": [
+        {
+            "point": "GripMotion",
+            "frozen": true
+        },
+        {
+            "point": "TurnMotion",
+            "frozen": true
+        },
+        {
+            "point": "TurnArrival",
+            "frozen": true
+        },
+        {
+            "point": "RawPicked",
+            "frozen": true
+        },
+        {
+            "point": "RailMotion",
+            "frozen": true
+        },
+        {
+            "point": "RailArrival",
+            "frozen": true
+        },
+        {
+            "point": "DoorOpen",
+            "frozen": true
+        },
+        {
+            "point": "PartLoaded",
+            "frozen": true
+        },
+        {
+            "point": "DoorClosed",
+            "frozen": true
+        },
+        {
+            "point": "TableProcessing",
+            "frozen": true
+        },
+        {
+            "point": "TableLoading",
+            "frozen": true
+        },
+        {
+            "point": "FinishedPicked",
+            "frozen": true
+        },
+        {
+            "point": "FinishedPlaced",
+            "frozen": true
+        }
+    ]
+}

@@ -103,7 +103,7 @@ Git 追溯目前用于 Unity Editor：需要本机可执行 `git`，且工程目
 
 按 `events.jsonl` 的 `objectId` 筛选工件编号，即可查看完整流转：`PartCreated`（预置原料转为在制）→ `RawPicked`（已抓原料）→ `PartLoaded`（已放入机床）→ `MachiningStarted` → `MachiningCompleted` → `FinishedPicked`（已抓成品）→ `FinishedPlaced`（已放至货架）→ `PartOutput`（松爪、撤离完毕，入库确认）。记录在实际状态变更后写入；发生暂停或故障等待时不会补写尚未发生的动作。
 
-每条工件事件新增 `partState`、`station` 和 `partPosition`，分别表示当时的工件状态、已分配的机床编号和工件根对象世界坐标（米）。机床编号从 0 开始；首次上料前为 -1，出库后仍保留加工来源编号，不表示工件仍占用机床。非工件命令的 `partState` 为空、`station` 为 -1，坐标不适用。“已放置”发生在松爪、撤离之前，不能据此提前宣称入库确认。
+每条工件事件新增 `partState`、`station` 和 `partPosition`，分别表示当时的工件状态、已分配的机床编号和工件根对象世界坐标（米）。机床编号从 0 开始；首次上料前为 -1，出库后仍保留加工来源编号，不表示工件仍占用机床。非工件记录的 `partState` 为空，坐标不适用；其中报警记录的 `station` 表示报警所属机床，其他命令为 -1。“已放置”发生在松爪、撤离之前，不能据此提前宣称入库确认。
 
 运行状态一致性验证同时核对保存的 JSONL、快照与内存日志，检查每件工件的八个阶段、状态/来源/工位、时钟顺序、取料和上料位置，以及停止后不再产生物料转移事件；还会修改日志副本验证缺失、重复、错序、错误状态和工位可被检出。停止时允许保留未完成的流转前缀；快照中的异常计数不会被转换为虚构的入库事件。结果见[正常订单流转](docs/factory-part-trace.json)、[报警订单流转](docs/factory-fault-part-trace.json)和[异常停止流转](docs/factory-part-trace-stopped.json)。新增字段与阶段用于新运行记录，不回填旧日志，也不提供日志回放恢复。
 
@@ -122,13 +122,25 @@ Git 追溯目前用于 Unity Editor：需要本机可执行 `git`，且工程目
 
 启动、暂停、继续、倍速、报警处置和重新开始共用产线入口，显示操作回执；日志区分全景面板、机械臂点击、原有电脑和机床终端。重复启动、容量不足、机械臂故障下启动和安全停止后的直接继续会被拒绝。第一人称通过原有电脑或机床的 E 交互使用同一套控制。
 
+启动前另检查机床编号、加工/仓门/工作台/刀具动作时长、轨道速度及行程、滑台与工位停靠位置、本单成品存放位。无效、非有限或非正的时长/速度、重复编号、越界位置、缺失或重复存放位会返回具体拒绝原因，保留库存及场景状态，也不将该次命令记录为已启动订单。这些检查针对启动时参数，不是运行中热改参数接口。16 种无效配置的实际命令回归见[启动校验报告](docs/startup-validation.json)。
+
 报警处置属于**仿真教学确认**。主场景为原料架直接取料，整批演练会触发仓门和夹紧确认报警；送料卡料用于输送带工作模式。选对措施不会绕过后续门、机械臂等动作检查。
+
+报警在本次运行内分配 `AL-001` 等唯一编号，联合 `runId` 定位。`AlarmRaised` 与 `ResolveAlarm` 记录携带 `alarmId`、`alarmKind`、`alarmChoice`、`alarmActive` 及报警工位；触发事件的 `objectId` 使用报警编号。未关联报警的记录中编号/类型为空，选项为 -1。错误或无效处置、正确确认、失效后的重复请求均保留回执。`snapshot.json` 的 `alarms` 保存全部报警及其当前激活状态、首次处置标志和反馈，原 `activeAlarms` 标题列表继续保留。仅确认报警不代表生产已恢复；完整订单验收还检查确认之后实际发生的取料或加工事件。详见[正常记录](docs/alarm-evidence.json)、[报警订单记录](docs/fault-alarm-evidence.json)、[三类报警命令记录](docs/control-alarm-evidence.json)。
+
+教学评分中的报警正确率改为“首次正确处置数 / 实际触发数”，没有触发报警时按满正确率计算。当前主模式只有两类报警，全部首次答对时不再按缺少第三类报警额外扣分；原有停机耗时扣分继续适用，未结单评分仍为 0。快照另附 `score`、`alarmCount`、`firstCorrect`、`wrongAnswers` 便于核对。`EPIC > 验证订单计分口径` / `FactoryScoringValidation.RunBatch` 使用独立计分夹具检查 0、2、3 类报警及导出值，不将夹具当作完成订单；[旧计分复现](docs/scoring-before.json)和[计分专项结果](docs/scoring-validation.json)单独记录。
 
 暂停中可以确认仓门报警；确认后清除故障状态，并等待“继续”才执行下一段机床动作。加工计时最后一帧暂停也会保留当前阶段及毛坯显示，恢复后再执行成品转换、工作台返回和取件就绪。设备面板对应显示“暂停上料”“暂停下料”或“暂停加工”。
 
 安全停止会取消当前订单、机械臂及机床的生产协程，冻结现场并保留首次停止原因；重复停止请求不会覆盖原因或重复记录 `SafetyStop`。被中断的设备保留原工件及加工阶段用于诊断，面板显示“已停止”，需要检查原因后重新开始。暂停与安全停止的处理不同，安全停止后不能直接继续。
 
 验证入口：`EPIC > 验证暂停与故障恢复边界`，批量入口 `FactoryPauseRecoveryValidation.RunBatch`。在真实协程完成边界暂停、确认报警及停止，跨帧核对姿态、成品显示、设备状态、面板、计数和日志，并运行原有状态/流转、正常和报警各 12 件订单及碰撞回归。修复前的复现见[边界问题报告](docs/pause-recovery-before.json)，修复后的结果见[暂停与恢复报告](docs/pause-recovery-validation.json)。
+
+整线的仓门开闭、工作台移入/返回、地轨到达、机器人转向及取放料交接均补充完成阶段的等待检查；运动采样回调中收到暂停、损坏或停止信号时，中止该帧剩余子步。`EPIC > 验证整线动作暂停边界` 在 13 个实际运动/交接位置暂停，跨帧核对姿态、占用、完成标志、计数、时钟和物料日志，并完成 12 件订单及碰撞检查。旧版复现覆盖 10 个位置，其中 5 处在暂停后继续改变状态；新版还加入 3 个运动中采样点。见[修复前](docs/action-boundary-before.json)和[修复后](docs/action-boundary-validation.json)。
+
+A 方向统一验收入口为 `EPIC > 验证A方向集成回归`，批量入口 `FactoryAIntegrationValidation.RunBatch`，串联动作边界、原命令及三类报警、加工暂停/停止、启动校验、正常/报警完整订单、几何及运行证据检查。总结果见[A 集成报告](docs/a-integration-validation.json)。这些是自动场景回归，校赛发布前仍需团队按 S0 清单进行人工走查。
+
+共用动作代码另在 `RobotMachineGrab` 单机场景执行四轮输送、加工、取放及损坏/修复回归。该场景在 `1771f12` 已变更取料位置并加入移动滑台，旧验证器仍使用此前坐标并要求底座始终不动；现按已提交的参考位置及实际滑台行程检查，保留原位置/角度容差和全部碰撞检查。带地轨的单机运动采用整线同样的 0.02 秒动作采样子步，保持原端点与到位要求，避免重复循环时取料求解不足。检查入口仍为 `Tools > EPIC > Validate Conveyor And Full Cycle` / `ConveyorValidation.RunBatch`。保留[旧参考失败](docs/conveyor-reference-before.json)、[旧底座检查失败](docs/conveyor-pedestal-before.json)、[重复循环失败](docs/conveyor-cycle-before.json)及[最新结果](docs/conveyor-validation.json)，由报告中的 `passed`、完整循环数和接触记录判断是否通过。
 
 每次场景运行在 `Application.persistentDataPath/FactoryRuns/<独立运行编号>/` 下保存 `events.jsonl`，导出、订单完成、安全停止及重新开始时保存 `snapshot.json`。完整目录打印在 Unity Console 的 `[Factory export]` 消息中。事件含顺序号、UTC 时间、操作来源、接受/拒绝原因、工件编号及计数；快照含实际工位、机器人故障和活动报警。运行编号互不覆盖。
 

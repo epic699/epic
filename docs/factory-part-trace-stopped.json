@@ -5,10 +5,10 @@
     "recordedParts": 1,
     "completedTraces": 0,
     "partEvents": 2,
-    "rejectedEntries": 5,
+    "rejectedEntries": 21,
     "journalDelivered": 0,
     "snapshotDelivered": 1,
-    "validatedUtc": "2026-12-08T07:59:36.0585507Z",
+    "validatedUtc": "2026-12-08T08:33:56.5646506Z",
     "error": "",
     "checks": [
         "Saved JSONL, snapshot and memory agree on run, order, clocks, part states, positions and assigned machines",

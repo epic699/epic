@@ -32,6 +32,7 @@ public class MachineOperationController : MonoBehaviour
         lamp.SetColor("_EmissionColor",color*2f);
         indicator.SetPropertyBlock(lamp,0);
     }
+    IEnumerator WaitReady(){while(Time.timeScale==0 || (!independentWorkflow && robot.IsDamaged))yield return null;}
     IEnumerator Slide(Transform target,Vector3 position,float duration)
     {
         Vector3 start=target.position;
@@ -49,35 +50,39 @@ public class MachineOperationController : MonoBehaviour
             }
             yield return null;
         }
-        target.position=position;
+        yield return WaitReady();target.position=position;
     }
     public IEnumerator OpenDoor()
     {
+        yield return WaitReady();
         if(!TableIsLoading){Debug.LogError("[Machine] Door interlock: table has not returned.");yield break;}
         if(DoorIsOpen)yield break;
         if(toolHead)yield return Slide(toolHead,toolLoading,toolSeconds);
+        yield return WaitReady();
         DoorIsMoving=true;
         if(doorHasClearanceStage)yield return Slide(door,doorClearance,doorSeconds*.21875f);
         yield return Slide(door,doorOpen,doorSeconds*(doorHasClearanceStage ? .78125f : 1));
-        DoorIsMoving=false;DoorIsOpen=true;
+        yield return WaitReady();DoorIsMoving=false;DoorIsOpen=true;
         Debug.Log("[Machine] Door open; loading enabled.");
     }
     public IEnumerator Process(Transform part)
     {
         // Robot has reached the outside hold point before this coroutine starts.
         yield return CloseDoor();
+        yield return WaitReady();
         part.SetParent(carriage,true);
         TableIsLoading=false;
         yield return Slide(carriage,carriageProcessing,tableSeconds);
         if(toolHead)yield return Slide(toolHead,toolRest,toolSeconds);
-        IsProcessing=true;
+        yield return WaitReady();IsProcessing=true;
         Debug.Log("[Machine] Door closed; carriage in processing position.");
     }
     public IEnumerator ReturnTable()
     {
+        yield return WaitReady();
         IsProcessing=false;
         if(toolHead)yield return Slide(toolHead,toolLoading,toolSeconds);
-        yield return Slide(carriage,carriageLoading,tableSeconds);TableIsLoading=true;
+        yield return Slide(carriage,carriageLoading,tableSeconds);yield return WaitReady();TableIsLoading=true;
         Debug.Log("[Machine] Carriage returned; spindle stopped.");
         yield return OpenDoor();
     }
@@ -87,11 +92,12 @@ public class MachineOperationController : MonoBehaviour
     }
     IEnumerator CloseDoor()
     {
+        yield return WaitReady();
         DoorIsMoving=true;
         DoorIsOpen=false;
         if(doorHasClearanceStage)yield return Slide(door,doorClearance,doorSeconds*.78125f);
         yield return Slide(door,doorClosed,doorSeconds*(doorHasClearanceStage ? .21875f : 1));
-        DoorIsMoving=false;
+        yield return WaitReady();DoorIsMoving=false;
     }
     public Vector3 DoorSweepPosition(float fraction)
     {

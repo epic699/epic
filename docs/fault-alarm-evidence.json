@@ -1,0 +1,15 @@
+{
+    "passed": true,
+    "alarms": 2,
+    "confirmed": 2,
+    "resumed": 2,
+    "validatedUtc": "2026-12-08T08:40:19.1816010Z",
+    "error": "",
+    "checks": [
+        "Alarm identities, choices, active flags and full resolved history agree across scene, JSONL and snapshot",
+        "Each confirmed alarm is followed by actual pickup or machining; acknowledgement alone is not reported as resumed production",
+        "Unknown alarm identity rejected",
+        "False confirmed active state rejected",
+        "Unsafe confirmed choice rejected"
+    ]
+}

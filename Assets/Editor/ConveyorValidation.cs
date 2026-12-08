@@ -43,6 +43,7 @@ public static class ConveyorValidation
     static Vector3 previousRaw, previousTread;
     static Vector3 robotBasePosition;
     static Quaternion robotBaseRotation;
+    static float robotBaseRailPosition;
 
     static ConveyorValidation()
     {
@@ -109,6 +110,7 @@ public static class ConveyorValidation
                 report.checks.Add("201 door sweep samples clear casing, shelves and upper/lower guides.");
                 robotBasePosition=cycle.robot.transform.position;
                 robotBaseRotation=cycle.robot.transform.rotation;
+                robotBaseRailPosition=cycle.rail?cycle.rail.Position:0;
                 Require(!cycle.robot.IsDamaged,"Robot must begin repaired.");
                 initialCount=cycle.CompletedCount;
                 round=0;
@@ -165,7 +167,8 @@ public static class ConveyorValidation
         Require(Mathf.Abs(surface.TransformVector(Vector3.forward).magnitude-2.95f)<.005f,"Central aisle belt must be 2.95 m long.");
         Vector3 forward=(conveyor.pickupPosition-conveyor.feedStart).normalized;
         Require(Vector3.Angle(forward,Quaternion.Euler(0,25,0)*Vector3.forward)<.1f,"Central line must run parallel to the machine frontage.");
-        Require(Vector3.Distance(conveyor.pickupPosition,new Vector3(-.2250978f,1.3223505f,-.1678875f))<.005f,"Pickup station is not at the reference aisle location.");
+        // Committed RobotMachineGrab pickup reference after layout change 1771f12.
+        Require(Vector3.Distance(conveyor.pickupPosition,new Vector3(-.6054542f,1.7823505f,-.98356444f))<.005f,"Pickup station is not at the reference aisle location.");
         var output=GameObject.Find("Finished Parts Table");
         var obstacles=cycle.machine.GetComponentsInChildren<Collider>().Concat(output.GetComponentsInChildren<Collider>()).ToArray();
         Physics.SyncTransforms();
@@ -197,7 +200,13 @@ public static class ConveyorValidation
             Require(error.Length==0,error);
             if(cycle.machine.IsProcessing)Require(Vector3.Distance(cycle.machine.toolHead.position,cycle.machine.toolRest)<.001f,"Tool head did not return to original FBX machining position.");
             if(cycle.machine.DoorIsOpen || cycle.machine.DoorIsMoving)Require(Vector3.Distance(cycle.machine.toolHead.position,cycle.machine.toolLoading)<.001f,"Door moved before tool head reached loading clearance.");
-            Require(Vector3.Distance(cycle.robot.transform.position,robotBasePosition)<.0001f && Quaternion.Angle(cycle.robot.transform.rotation,robotBaseRotation)<.01f,"Robot pedestal moved during the cycle.");
+            Vector3 expectedBase=robotBasePosition;
+            if(cycle.rail)
+            {
+                Require(cycle.rail.Position>=cycle.rail.minimum-.0001f && cycle.rail.Position<=cycle.rail.maximum+.0001f,"Robot carriage left its configured rail travel.");
+                expectedBase+=cycle.rail.direction*(cycle.rail.Position-robotBaseRailPosition);
+            }
+            Require(Vector3.Distance(cycle.robot.transform.position,expectedBase)<.0001f && Quaternion.Angle(cycle.robot.transform.rotation,robotBaseRotation)<.01f,"Robot pedestal left its configured position or orientation.");
             Require(EditorApplication.timeSinceStartup-roundStarted<180,"Cycle timed out.");
             if(conveyor.IsMoving)
             {

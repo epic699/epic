@@ -28,7 +28,7 @@ public class FactoryProductionLine : MonoBehaviour
     public FactoryRunLog Log {get;private set;}
     public int MaxParallelMachines;
     public List<FactoryWorkpiece> parts=new List<FactoryWorkpiece>();
-    public float Score=>Finished?60+30*(faults.enabledForOrder?faults.firstCorrect/3f:1)+10*Mathf.Clamp01(1-Downtime/Mathf.Max(1,Elapsed*8)):0;
+    public float Score=>Finished?60+30*(faults.alarms.Count>0?faults.firstCorrect/(float)faults.alarms.Count:1)+10*Mathf.Clamp01(1-Downtime/Mathf.Max(1,Elapsed*8)):0;
     AudioSource audioSource;
     AudioClip tone;
     GameObject[] stock;
@@ -88,12 +88,23 @@ public class FactoryProductionLine : MonoBehaviour
         string error=StateConsistencyError();
         if(error!=null)Halt("运行状态核验失败："+error);
     }
-    bool Reply(string command,string source,bool accepted,string message)
+    bool Reply(string command,string source,bool accepted,string message,FactoryAlarm alarm=null,int choice=-1)
     {
         LastCommandMessage=message;LastCommandAccepted=accepted;LastCommandAt=Time.unscaledTime;
-        Record(command,source,"Line",message,accepted);return accepted;
+        Record(command,source,"Line",message,accepted,alarm,choice);return accepted;
     }
-    public void Record(string type,string source,string objectId,string message,bool accepted=true){Log?.Append(type,source,objectId,message,accepted);}
+    public void Record(string type,string source,string objectId,string message,bool accepted=true,FactoryAlarm alarm=null,int choice=-1){Log?.Append(type,source,objectId,message,accepted,alarm,choice);}
+    static bool PositiveFinite(float value)=>float.IsFinite(value) && value>0;
+    public string ConfigurationError()
+    {
+        if(stations.Any(s=>s.id<0) || stations.Select(s=>s.id).Distinct().Count()!=stations.Length)return "机床编号必须非负且唯一";
+        if(stations.Any(s=>!PositiveFinite(s.processSeconds) || !PositiveFinite(s.machine.doorSeconds) || !PositiveFinite(s.machine.tableSeconds) || !PositiveFinite(s.machine.toolSeconds)))return "加工、仓门、工作台和刀具动作时长必须是有限正数";
+        if(!PositiveFinite(mover.metresPerSecond) || !float.IsFinite(mover.MinRail) || !float.IsFinite(mover.MaxRail) || mover.MinRail>mover.MaxRail || !float.IsFinite(mover.RailPosition) || mover.RailPosition<mover.MinRail || mover.RailPosition>mover.MaxRail)return "轨道速度、行程或滑台位置无效";
+        if(stations.Any(s=>!float.IsFinite(s.railPosition) || s.railPosition<mover.MinRail || s.railPosition>mover.MaxRail))return "机床停靠位置超出轨道行程";
+        var slots=outputSlots.Take(Target).ToArray();
+        if(slots.Any(s=>!s) || slots.Distinct().Count()!=slots.Length)return "订单成品存放位缺失或重复";
+        return null;
+    }
     public bool StartOrder(string source="API")
     {
         if(Failed)return Reply("StartOrder",source,false,"已安全停止，请检查原因后重新开始");
@@ -103,7 +114,7 @@ public class FactoryProductionLine : MonoBehaviour
         if(railRobots.Length!=1 || railRobots[0]!=mover.robot || !mover.robot.isActiveAndEnabled || !mover.robot.transform.IsChildOf(mover.carriage))return Reply("StartOrder",source,false,"轨道机械臂配置异常：仅允许一套活动机械臂，请重新打开主场景");
         if(mover.robot.IsDamaged)return Reply("StartOrder",source,false,"机械臂故障未解除，禁止启动");
         if(Target<=0 || Target>outputSlots.Length || Target>stations.Length*2 || (directStockPickup && Target>stockVisuals.Length))return Reply("StartOrder",source,false,"订单数量超过现有库存、工位或入库容量");
-        string error=StateConsistencyError();
+        string error=ConfigurationError()??StateConsistencyError();
         if(error!=null)return Reply("StartOrder",source,false,"启动状态核验失败："+error);
         Running=true;faults.ResetFaults(faultsEnabled);
         Log.CaptureOrderStart();
@@ -133,10 +144,11 @@ public class FactoryProductionLine : MonoBehaviour
     }
     public bool ResolveAlarm(FactoryAlarm alarm,int choice,string source="API")
     {
-        if(Failed || alarm==null || !faults.alarms.Contains(alarm) || !alarm.active)return Reply("ResolveAlarm",source,false,"该报警已失效或产线已安全停止");
-        if(choice<0 || choice>=alarm.Options.Length)return Reply("ResolveAlarm",source,false,"无效的处置选项");
+        bool known=alarm!=null && faults.alarms.Contains(alarm);
+        if(Failed || !known || !alarm.active)return Reply("ResolveAlarm",source,false,"该报警已失效或产线已安全停止",known?alarm:null,choice);
+        if(choice<0 || choice>=alarm.Options.Length)return Reply("ResolveAlarm",source,false,"无效的处置选项",alarm,choice);
         bool accepted=faults.Answer(alarm,choice);
-        return Reply("ResolveAlarm",source,accepted,alarm.Title+"："+(accepted?"已确认处置，后续动作仍须通过到位检查":alarm.feedback));
+        return Reply("ResolveAlarm",source,accepted,alarm.Title+"："+(accepted?"已确认处置，后续动作仍须通过到位检查":alarm.feedback),alarm,choice);
     }
     public bool ExportRun(string source="API")
     {
@@ -209,6 +221,7 @@ public class FactoryProductionLine : MonoBehaviour
                 Task="取出机床 "+(ready.id+1)+" 的成品";
                 string partId=ready.Part.Id;
                 yield return mover.Unload(ready,outputSlots[DeliveredCount]);
+                while(Paused)yield return null;
                 if(Failed)yield break;
                 ready.CompletedCount++;DeliveredCount++;audioSource.PlayOneShot(tone);
                 Record("PartOutput","Scheduler",partId,"成品入库 "+DeliveredCount);
@@ -221,6 +234,7 @@ public class FactoryProductionLine : MonoBehaviour
                 idle.State=FactoryStationState.Loading;
                 var part=CreatePart();if(!part)yield break;yield return Deliver(part);
                 yield return mover.Load(idle,part);
+                while(Paused)yield return null;
                 if(Failed)yield break;
                 idle.BeginProcessing();
             }

@@ -18,6 +18,9 @@
 *.cginc                 text
 *.compute               text linguist-language=hlsl
 *.cs                    text diff=csharp
+# Preserve the existing CRLF validator without unrelated normalization.
+Assets/Editor/ConveyorValidation.cs text=auto whitespace=cr-at-eol
+.gitattributes text=auto whitespace=cr-at-eol
 *.hlsl                  text linguist-language=hlsl
 *.raytrace              text linguist-language=hlsl
 *.shader                text

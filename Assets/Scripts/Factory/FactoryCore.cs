@@ -13,6 +13,7 @@ public enum FactoryFaultKind { FeedJam, DoorSensor, GripConfirmation }
 [Serializable]
 public class FactoryAlarm
 {
+    public string Id;
     public FactoryFaultKind kind;
     public int station=-1;
     public bool active=true,firstTry=true;

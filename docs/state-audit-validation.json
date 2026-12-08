@@ -9,8 +9,8 @@
     "stoppedMotionFrozen": true,
     "normalOrderPassed": true,
     "faultOrderPassed": true,
-    "samples": 3070639,
-    "validatedUtc": "2026-12-08T07:59:34.7990787Z",
+    "samples": 2737048,
+    "validatedUtc": "2026-12-08T08:33:55.0415384Z",
     "error": "",
     "checks": [
         "Invalid startup rejects without reserving stock or capturing an accepted order",

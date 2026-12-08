@@ -1,0 +1,50 @@
+{
+    "unityVersion": "6000.6.0f1",
+    "startedUtc": "2026-12-08T08:54:44.7069764Z",
+    "finishedUtc": "2026-12-08T08:56:57.6658105Z",
+    "editorStartupLog": "",
+    "passed": false,
+    "completedCycles": 3,
+    "pickupClearanceMetres": [
+        0.08070025593042374,
+        0.08082640916109085,
+        0.08102168887853622
+    ],
+    "completedCollisionChecks": 3,
+    "collisionSelfCheckPassed": true,
+    "checks": [
+        "Both solid guide rails exist once and preserve 300 mm pickup clearance.",
+        "Blank sits on the belt; the delivery route is level.",
+        "2.95 m central line follows machine frontage; bed, rails and legs clear machine and output table.",
+        "Both attachments match their original FBX transforms on the machine; supplemental rack is inactive.",
+        "All ten conveyor legs join the floor and five crossbeams; crossbeams meet the bed.",
+        "Top-hung door guide and clearance ramp are mounted on the cabinet; obsolete lower guide is inactive.",
+        "Chamber column, spindle, tool and fixture match original FBX positions; external factory layout is preserved.",
+        "201 door sweep samples clear casing, shelves and upper/lower guides.",
+        "Upper blank grasp retains at least 30 mm vertical jaw engagement.",
+        "Cycle 1 completed; duplicate start ignored.",
+        "Damage pauses delivery and belt; repair resumes.",
+        "Upper blank grasp retains at least 30 mm vertical jaw engagement.",
+        "Cycle 2 completed; duplicate start ignored.",
+        "Damage pauses settling; pickup remains blocked until repair.",
+        "Upper blank grasp retains at least 30 mm vertical jaw engagement.",
+        "Cycle 3 completed; duplicate start ignored."
+    ],
+    "failures": [
+        "Pickup jaw engagement check was missed.",
+        "Robot/workpiece collision contacts detected; inspect contacts in this report.",
+        "Expected four measured pickup clearance checks.",
+        "Expected four completed full-cycle collision checks."
+    ],
+    "contacts": [
+        "[Machining] FULL CONTACT: SCHUNK-1359483-FIN Co-act EGP 64/40.001:PENDANT BODY depth=0.0012 grip=(-0.24, 2.23, -0.87)",
+        "[Machining] FULL CONTACT: SCHUNK-1352153-Fingereinsatz Typ A Co-act EGP-C.001:PENDANT BODY depth=0.0008 grip=(-0.24, 2.23, -0.87)",
+        "[Machining] FULL CONTACT: SCHUNK-xxx EGH GBA EGH 080.003:PENDANT BODY depth=0.0002 grip=(-0.21, 2.21, -0.88)",
+        "[Machining] FULL CONTACT: SCHUNK-1359483-FIN Co-act EGP 64/40:37-4532-DEF-DOOR depth=0.0012 grip=(-0.06, 2.18, -0.64)",
+        "[Machining] FULL CONTACT: SCHUNK-1352153-Fingereinsatz Typ A Co-act EGP-C:37-4532-DEF-DOOR depth=0.0045 grip=(-0.05, 2.18, -0.63)",
+        "[Machining] FULL CONTACT: SCHUNK-xxx EGH GBA EGH 080.002:37-4532-DEF-DOOR depth=0.0034 grip=(-0.05, 2.18, -0.62)",
+        "[Machining] FULL CONTACT: SCHUNK-1352153-Fingereinsatz Typ A Co-act EGP-C.001:37-4532-DEF-DOOR depth=0.0040 grip=(0.03, 2.18, -0.45)",
+        "[Machining] FULL CONTACT: SCHUNK-1359483-FIN Co-act EGP 64/40.001:37-4532-DEF-DOOR depth=0.0041 grip=(0.03, 2.18, -0.44)",
+        "[Machining] FULL CONTACT: SCHUNK-xxx EGH GBA EGH 080.003:37-4532-DEF-DOOR depth=0.0015 grip=(0.04, 2.18, -0.44)"
+    ]
+}
