@@ -98,6 +98,7 @@ public class FactoryProductionLine : MonoBehaviour
         if(mover.robot.IsDamaged)return Reply("StartOrder",source,false,"机械臂故障未解除，禁止启动");
         if(Target<=0 || Target>outputSlots.Length || Target>stations.Length*2 || (directStockPickup && Target>stockVisuals.Length))return Reply("StartOrder",source,false,"订单数量超过现有库存、工位或入库容量");
         Running=true;faults.ResetFaults(faultsEnabled);
+        Log.CaptureOrderStart();
         Reply("StartOrder",source,true,"订单已启动");StartCoroutine(Schedule());return true;
     }
     public bool SetPaused(bool pause,string source="API")

@@ -1,0 +1,13 @@
+{
+    "passed": true,
+    "validatedUtc": "2026-12-08T04:35:01.6530005Z",
+    "error": "",
+    "checks": [
+        "Clean, unstaged, staged, new commit and untracked Git states are distinguished",
+        "Non-checkout project reports Unavailable instead of borrowing a parent checkout version",
+        "Idle metadata is present before the first command and does not claim an order has started",
+        "Control regression: metadata, snapshot and JSONL share one run identity; actual startup settings remain pinned after runtime changes",
+        "Normal order: metadata, snapshot and JSONL share one run identity; actual startup settings remain pinned after runtime changes",
+        "Faulted order: metadata, snapshot and JSONL share one run identity; actual startup settings remain pinned after runtime changes"
+    ]
+}

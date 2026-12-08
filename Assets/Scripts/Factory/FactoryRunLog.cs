@@ -10,7 +10,7 @@ public sealed class FactoryRunLog
     [Serializable] public sealed class Entry
     {
         public int sequence,created,delivered;
-        public string utc,eventType,source,objectId,message,state;
+        public string runId,utc,eventType,source,objectId,message,state;
         public bool accepted;
         public float runningSeconds,workflowSeconds;
     }
@@ -22,12 +22,34 @@ public sealed class FactoryRunLog
     {
         public string id,state;public int station;public bool active,finishedVisible;public Vector3 position;
     }
+    [Serializable] public sealed class SourceVersion
+    {
+        public string commit="",tree="",workingTree="Unavailable",note="Git provenance is available in the Unity Editor only.";
+        public bool sceneUnsaved;
+    }
+    [Serializable] public sealed class Configuration
+    {
+        public string scene,unityVersion,applicationVersion;
+        public int target,stationCount,outputCapacity,stockTotal,faultSeed;
+        public bool directStockPickup,faultExercise;
+        public float playbackSpeed,tempoMultiplier,validationStep;
+        public float[] machiningSeconds;
+    }
+    [Serializable] public sealed class RunContext
+    {
+        public int schemaVersion=1;
+        public bool orderStarted;
+        public string runId,startedUtc;
+        public SourceVersion source;
+        public Configuration sceneConfiguration,orderConfiguration;
+    }
     [Serializable] public sealed class Snapshot
     {
         public string runId,clock="Frame-driven demo: runningSeconds uses Time.deltaTime; workflowSeconds includes playback speed and the existing 1.3 multiplier. Not event-driven scheduling.",state;
         public int created,delivered,target;public float runningSeconds,workflowSeconds,playbackSpeed;
         public bool robotFault;public Vector3 carriagePosition;
         public string scene,unityVersion,task;
+        public RunContext context;
         public bool directStockPickup,faultExercise,completionVerified;
         public int faultSeed,stockTotal,stockRemaining,workInProgress,placedOutput;
         public Workpiece[] workpieces;
@@ -36,19 +58,82 @@ public sealed class FactoryRunLog
     readonly FactoryProductionLine line;
     readonly List<Entry> events=new List<Entry>();
     readonly string runId=DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff")+"-"+Guid.NewGuid().ToString("N");
+    readonly RunContext context;
     public string LastError {get;private set;}
     public string DirectoryPath=>Path.Combine(Application.persistentDataPath,"FactoryRuns",runId);
     public IReadOnlyList<Entry> Events=>events;
-    public FactoryRunLog(FactoryProductionLine owner){line=owner;}
+    public FactoryRunLog(FactoryProductionLine owner)
+    {
+        line=owner;
+        context=new RunContext{runId=runId,startedUtc=DateTime.UtcNow.ToString("o"),source=CaptureSourceVersion(Path.GetFullPath(Path.Combine(Application.dataPath,".."))),sceneConfiguration=CaptureConfiguration()};
+#if UNITY_EDITOR
+        context.source.sceneUnsaved=line.gameObject.scene.isDirty;
+#endif
+        SaveContext();
+    }
+    Configuration CaptureConfiguration()
+    {
+        var configuration=new Configuration{scene=line.gameObject.scene.path,unityVersion=Application.unityVersion,applicationVersion=Application.version,
+            target=line.Target,stationCount=line.stations.Length,outputCapacity=line.outputSlots.Length,stockTotal=line.StockTotal,faultSeed=FactoryFaultManager.RandomSeed,
+            directStockPickup=line.directStockPickup,faultExercise=line.faultsEnabled,playbackSpeed=WorkflowTiming.PlaybackSpeed,tempoMultiplier=WorkflowTiming.SpeedMultiplier,
+            machiningSeconds=line.stations.Select(s=>s.processSeconds).ToArray()};
+#if UNITY_EDITOR
+        configuration.validationStep=WorkflowTiming.ValidationStep;
+#endif
+        return configuration;
+    }
+    void SaveContext(){Write("metadata.json",JsonUtility.ToJson(context,true),false);}
+    public void CaptureOrderStart()
+    {
+        if(context.orderStarted)return;
+        context.orderConfiguration=CaptureConfiguration();context.orderStarted=true;SaveContext();
+    }
+    public static SourceVersion CaptureSourceVersion(string projectRoot)
+    {
+        var version=new SourceVersion();
+#if UNITY_EDITOR
+        try
+        {
+            var identity=Git(projectRoot,"rev-parse --show-toplevel HEAD HEAD^{tree}").Trim().Split('\n');
+            if(identity.Length!=3 || !string.Equals(Path.GetFullPath(identity[0].Trim()).TrimEnd('/','\\'),Path.GetFullPath(projectRoot).TrimEnd('/','\\'),StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Project root is not the Git checkout root.");
+            version.commit=identity[1].Trim();version.tree=identity[2].Trim();
+            version.workingTree=string.IsNullOrWhiteSpace(Git(projectRoot,"status --porcelain --untracked-files=normal"))?"Clean":"Dirty";
+            version.note="Captured once when the scene run starts; untracked files count as changes.";
+        }
+        catch(Exception error) when(error is System.ComponentModel.Win32Exception || error is IOException || error is InvalidOperationException)
+        {
+            version.commit=version.tree="";version.workingTree="Unavailable";
+            version.note="Git version could not be verified for this project root ("+error.GetType().Name+").";
+        }
+#endif
+        return version;
+    }
+#if UNITY_EDITOR
+    static string Git(string projectRoot,string arguments)
+    {
+        var start=new System.Diagnostics.ProcessStartInfo("git",arguments){WorkingDirectory=projectRoot,UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};
+        start.EnvironmentVariables["GIT_OPTIONAL_LOCKS"]="0";
+        using(var process=System.Diagnostics.Process.Start(start))
+        {
+            var output=process.StandardOutput.ReadToEndAsync();var error=process.StandardError.ReadToEndAsync();
+            if(!process.WaitForExit(3000)){process.Kill();throw new InvalidOperationException("Git query timed out.");}
+            var result=output.GetAwaiter().GetResult();
+            error.GetAwaiter().GetResult();
+            if(process.ExitCode!=0)throw new InvalidOperationException("Git query failed.");
+            return result;
+        }
+    }
+#endif
     public void Append(string type,string source,string objectId,string message,bool accepted=true)
     {
-        var entry=new Entry{sequence=events.Count+1,utc=DateTime.UtcNow.ToString("o"),eventType=type,source=source,objectId=objectId,message=message,accepted=accepted,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed};
+        var entry=new Entry{runId=runId,sequence=events.Count+1,utc=DateTime.UtcNow.ToString("o"),eventType=type,source=source,objectId=objectId,message=message,accepted=accepted,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed};
         events.Add(entry);
         Write("events.jsonl",JsonUtility.ToJson(entry)+Environment.NewLine,true);
     }
     public bool Export()
     {
-        var snapshot=new Snapshot{runId=runId,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,target=line.Target,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed,playbackSpeed=WorkflowTiming.PlaybackSpeed,robotFault=line.mover.robot.IsDamaged,carriagePosition=line.mover.carriage.position,
+        var snapshot=new Snapshot{context=context,runId=runId,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,target=line.Target,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed,playbackSpeed=WorkflowTiming.PlaybackSpeed,robotFault=line.mover.robot.IsDamaged,carriagePosition=line.mover.carriage.position,
             scene=line.gameObject.scene.path,unityVersion=Application.unityVersion,task=line.Task,directStockPickup=line.directStockPickup,faultExercise=line.faultsEnabled,faultSeed=FactoryFaultManager.RandomSeed,
             stockTotal=line.StockTotal,stockRemaining=line.StockRemaining,workInProgress=line.WorkInProgress,placedOutput=line.PlacedOutput,completionVerified=line.Finished && line.CompletionError()==null,
             workpieces=line.parts.Where(p=>p).Select(p=>new Workpiece{id=p.Id,state=p.State.ToString(),station=p.StationId,active=p.gameObject.activeInHierarchy,finishedVisible=p.HasFinishedVisual,position=p.transform.position}).ToArray(),
