@@ -116,7 +116,7 @@ public class FactoryRobotExecutor : MonoBehaviour
         yield return Move(station.Point(station.loadPoint)+offset,.5f);
         if(line.Failed)yield break;
         Detach(part,line.partsRoot);part.transform.SetPositionAndRotation(station.Point(station.loadPoint),station.Rotation(station.blankRotation));
-        part.StationId=station.id;station.Part=part;
+        part.StationId=station.id;part.State=FactoryPartState.Loaded;station.Part=part;
         yield return robot.WorkflowFingers(true);
         yield return Move(station.Point(station.loadPoint)+offset+Vector3.up*.04f,.4f);
         yield return Move(station.Point(station.approachPoint));yield return Fold();station.ArmClear=ArmClear;

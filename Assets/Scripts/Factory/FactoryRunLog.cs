@@ -16,7 +16,7 @@ public sealed class FactoryRunLog
     }
     [Serializable] public sealed class Station
     {
-        public int id,started,completed;public string state,part;public float progress;public bool fault;
+        public int id,started,completed;public string state,part;public float progress;public bool fault,doorOpen,doorMoving,processing,armClear;
     }
     [Serializable] public sealed class Workpiece
     {
@@ -48,7 +48,7 @@ public sealed class FactoryRunLog
         public string runId,clock="Frame-driven demo: runningSeconds uses Time.deltaTime; workflowSeconds includes playback speed and the existing 1.3 multiplier. Not event-driven scheduling.",state;
         public int created,delivered,target;public float runningSeconds,workflowSeconds,playbackSpeed;
         public bool robotFault;public Vector3 carriagePosition;
-        public string scene,unityVersion,task;
+        public string scene,unityVersion,task,consistencyError,heldPart;
         public RunContext context;
         public bool directStockPickup,faultExercise,completionVerified;
         public int faultSeed,stockTotal,stockRemaining,workInProgress,placedOutput;
@@ -134,10 +134,10 @@ public sealed class FactoryRunLog
     public bool Export()
     {
         var snapshot=new Snapshot{context=context,runId=runId,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,target=line.Target,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed,playbackSpeed=WorkflowTiming.PlaybackSpeed,robotFault=line.mover.robot.IsDamaged,carriagePosition=line.mover.carriage.position,
-            scene=line.gameObject.scene.path,unityVersion=Application.unityVersion,task=line.Task,directStockPickup=line.directStockPickup,faultExercise=line.faultsEnabled,faultSeed=FactoryFaultManager.RandomSeed,
+            scene=line.gameObject.scene.path,unityVersion=Application.unityVersion,task=line.Task,consistencyError=line.StateConsistencyError()??"",heldPart=line.mover.Held?line.mover.Held.Id:"",directStockPickup=line.directStockPickup,faultExercise=line.faultsEnabled,faultSeed=FactoryFaultManager.RandomSeed,
             stockTotal=line.StockTotal,stockRemaining=line.StockRemaining,workInProgress=line.WorkInProgress,placedOutput=line.PlacedOutput,completionVerified=line.Finished && line.CompletionError()==null,
             workpieces=line.parts.Where(p=>p).Select(p=>new Workpiece{id=p.Id,state=p.State.ToString(),station=p.StationId,active=p.gameObject.activeInHierarchy,finishedVisible=p.HasFinishedVisual,position=p.transform.position}).ToArray(),
-            stations=line.stations.Select(s=>new Station{id=s.id,started=s.StartedCount,completed=s.CompletedCount,state=s.State.ToString(),part=s.Part?s.Part.Id:"",progress=s.progress,fault=s.HasFault}).ToArray(),
+            stations=line.stations.Select(s=>new Station{id=s.id,started=s.StartedCount,completed=s.CompletedCount,state=s.State.ToString(),part=s.Part?s.Part.Id:"",progress=s.progress,fault=s.HasFault,doorOpen=s.machine.DoorIsOpen,doorMoving=s.machine.DoorIsMoving,processing=s.machine.IsProcessing,armClear=s.ArmClear}).ToArray(),
             activeAlarms=line.faults.alarms.Where(a=>a.active).Select(a=>a.Title).ToArray(),events=events.ToArray()};
         return Write("snapshot.json",JsonUtility.ToJson(snapshot,true),false);
     }

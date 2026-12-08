@@ -5,7 +5,7 @@ using System.Linq;
 using UnityEngine;
 
 public enum FactoryStationState { Idle, Loading, Processing, Ready, Unloading, Fault }
-public enum FactoryPartState { Supply, Held, Machining, Ready, Output }
+public enum FactoryPartState { Supply, Held, Machining, Ready, Output, Loaded }
 public enum FactoryFaultKind { FeedJam, DoorSensor, GripConfirmation }
 
 

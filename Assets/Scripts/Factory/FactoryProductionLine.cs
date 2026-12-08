@@ -82,6 +82,12 @@ public class FactoryProductionLine : MonoBehaviour
         }
         foreach(var station in stations)station.RefreshLamp();
     }
+    void LateUpdate()
+    {
+        if(!Running || Failed)return;
+        string error=StateConsistencyError();
+        if(error!=null)Halt("运行状态核验失败："+error);
+    }
     bool Reply(string command,string source,bool accepted,string message)
     {
         LastCommandMessage=message;LastCommandAccepted=accepted;LastCommandAt=Time.unscaledTime;
@@ -97,6 +103,8 @@ public class FactoryProductionLine : MonoBehaviour
         if(railRobots.Length!=1 || railRobots[0]!=mover.robot || !mover.robot.isActiveAndEnabled || !mover.robot.transform.IsChildOf(mover.carriage))return Reply("StartOrder",source,false,"轨道机械臂配置异常：仅允许一套活动机械臂，请重新打开主场景");
         if(mover.robot.IsDamaged)return Reply("StartOrder",source,false,"机械臂故障未解除，禁止启动");
         if(Target<=0 || Target>outputSlots.Length || Target>stations.Length*2 || (directStockPickup && Target>stockVisuals.Length))return Reply("StartOrder",source,false,"订单数量超过现有库存、工位或入库容量");
+        string error=StateConsistencyError();
+        if(error!=null)return Reply("StartOrder",source,false,"启动状态核验失败："+error);
         Running=true;faults.ResetFaults(faultsEnabled);
         Log.CaptureOrderStart();
         Reply("StartOrder",source,true,"订单已启动");StartCoroutine(Schedule());return true;
@@ -214,6 +222,56 @@ public class FactoryProductionLine : MonoBehaviour
         if(Failed)yield break;
         CompleteOrder();
     }
+    // Read the actual scene, including the brief handoffs before release/withdrawal finishes.
+    public string StateConsistencyError()
+    {
+        if(CreatedCount<0 || DeliveredCount<0 || DeliveredCount>CreatedCount || CreatedCount>Target || parts.Count!=CreatedCount)return "投料、入库计数与工件数量不一致";
+        if(directStockPickup && StockRemaining+CreatedCount!=StockTotal)return "剩余库存与实际投料数量不一致";
+        if(directStockPickup)
+            for(int i=0;i<stock.Length;i++)
+                if(stock[i].activeInHierarchy && (!stockVisuals[i] || !stockVisuals[i].activeInHierarchy || !stockVisuals[i].transform.IsChildOf(stock[i].transform)))return "原料架第 "+(i+1)+" 件库存缺失或脱离库位";
+        var ids=new HashSet<string>();
+        foreach(var part in parts)
+        {
+            if(!part || string.IsNullOrEmpty(part.Id) || !ids.Add(part.Id))return "工件对象缺失或编号为空、重复";
+            if(!part.gameObject.activeInHierarchy || !part.blank || !part.shaft || !part.Visual.gameObject.activeInHierarchy || !part.Visual.GetComponentsInChildren<Renderer>().Any(r=>r.enabled))return part.Id+" 工件不可见";
+            if((int)part.State<0 || (int)part.State>(int)FactoryPartState.Loaded)return part.Id+" 工件状态无效";
+            int owners=stations.Count(s=>s.Part==part);
+            if(owners>1)return part.Id+" 被多台机床同时占用";
+            bool inMachine=part.State==FactoryPartState.Loaded || part.State==FactoryPartState.Machining || part.State==FactoryPartState.Ready;
+            if(inMachine && owners!=1)return part.Id+" 工件状态与机床占用不一致";
+            if((part.State==FactoryPartState.Supply || part.State==FactoryPartState.Output) && owners!=0)return part.Id+" 已在库存或成品区却仍被机床占用";
+            if(part.State==FactoryPartState.Held && (mover.Held!=part || !part.transform.IsChildOf(mover.robot.grip)))return part.Id+" 夹持状态与实际夹爪挂接不一致";
+            if(part.State!=FactoryPartState.Held && part.transform.IsChildOf(mover.robot.grip))return part.Id+" 挂在夹爪上但未标记为夹持";
+            if(part.State==FactoryPartState.Output && (!part.HasFinishedVisual || part.blank.activeInHierarchy))return part.Id+" 入库工件未显示成品";
+        }
+        if(mover.Held && (!parts.Contains(mover.Held) || mover.Held.State!=FactoryPartState.Held))return "夹爪占用了未登记或状态不符的工件";
+        if((mover.Moving || mover.Turning) && !mover.ArmClear)return "机械臂未撤离却在移动地轨或回转";
+        foreach(var station in stations)
+        {
+            string label="机床 "+(station.id+1)+" ";
+            if(station.StartedCount<station.CompletedCount || station.CompletedCount<0)return label+"加工、入库计数不一致";
+            if((int)station.State<0 || (int)station.State>(int)FactoryStationState.Fault)return label+"状态无效";
+            if(station.State==FactoryStationState.Idle && station.Part)return label+"空闲却仍占用工件";
+            if(station.State!=FactoryStationState.Idle && station.State!=FactoryStationState.Loading && !station.Part)return label+"工作状态缺少工件";
+            if(station.Part)
+            {
+                var part=station.Part;
+                if(!parts.Contains(part) || part.StationId!=station.id)return label+"占用的工件未登记或工位编号不符";
+                bool valid=station.State==FactoryStationState.Loading && part.State==FactoryPartState.Loaded
+                    || station.State==FactoryStationState.Processing && part.State==FactoryPartState.Machining
+                    || station.State==FactoryStationState.Ready && part.State==FactoryPartState.Ready
+                    || station.State==FactoryStationState.Unloading && (part.State==FactoryPartState.Ready || part.State==FactoryPartState.Held)
+                    || station.State==FactoryStationState.Fault && (part.State==FactoryPartState.Loaded || part.State==FactoryPartState.Machining || part.State==FactoryPartState.Ready);
+                if(!valid)return label+"工位状态与工件状态不一致";
+                if(mover.Held==part && station.State!=FactoryStationState.Unloading)return label+"与夹爪重复占用工件";
+            }
+            if(station.machine.IsProcessing && (!station.Part || !station.ArmClear || station.machine.DoorIsOpen || station.machine.DoorIsMoving))return label+"加工联锁与门、机械臂或工件状态不一致";
+        }
+        if(stations.Sum(s=>s.CompletedCount)!=DeliveredCount || stations.Sum(s=>s.StartedCount)>CreatedCount)return "机床处理数量与订单计数不一致";
+        if(PlacedOutput<DeliveredCount || PlacedOutput>DeliveredCount+1)return "成品放置数量与入库确认数量不一致";
+        return null;
+    }
     public string CompletionError()
     {
         if(CreatedCount!=Target || DeliveredCount!=Target)return "投料或入库计数未达到订单数量";
@@ -222,7 +280,7 @@ public class FactoryProductionLine : MonoBehaviour
         if(mover.Held || stations.Any(s=>s.Part || s.State!=FactoryStationState.Idle))return "机械臂或机床仍占用工件";
         if(stations.Sum(s=>s.StartedCount)!=CreatedCount || stations.Sum(s=>s.CompletedCount)!=DeliveredCount)return "机床处理数量与订单计数不一致";
         if(directStockPickup && StockRemaining!=StockTotal-CreatedCount)return "剩余库存与实际投料数量不一致";
-        return null;
+        return StateConsistencyError();
     }
     void CompleteOrder()
     {
