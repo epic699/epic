@@ -103,6 +103,7 @@ public class FactoryRobotExecutor : MonoBehaviour
         var alarm=line.faults.Trigger(FactoryFaultKind.GripConfirmation,line.CreatedCount);
         if(alarm!=null){line.Task="夹紧未确认：请检查工件并重新夹紧";while(alarm.active)yield return null;}
         yield return robot.WorkflowFingers(false,PickupSpeed);Attach(part);
+        line.Record("RawPicked","Robot",part.Id,"已从原料位抓取，前往 CNC "+(station.id+1));
         yield return Move(pickup+Vector3.up*.24f,.65f,PickupSpeed);yield return Fold(PickupSpeed);
         line.Task="携带 "+part.Id+" 沿轨道前往机床 "+(station.id+1);
         yield return Dock(station.railPosition,station.leftSide);
@@ -117,6 +118,7 @@ public class FactoryRobotExecutor : MonoBehaviour
         if(line.Failed)yield break;
         Detach(part,line.partsRoot);part.transform.SetPositionAndRotation(station.Point(station.loadPoint),station.Rotation(station.blankRotation));
         part.StationId=station.id;part.State=FactoryPartState.Loaded;station.Part=part;
+        line.Record("PartLoaded","Robot",part.Id,"已放入 CNC "+(station.id+1)+"，等待机械臂撤离");
         yield return robot.WorkflowFingers(true);
         yield return Move(station.Point(station.loadPoint)+offset+Vector3.up*.04f,.4f);
         yield return Move(station.Point(station.approachPoint));yield return Fold();station.ArmClear=ArmClear;
@@ -132,6 +134,7 @@ public class FactoryRobotExecutor : MonoBehaviour
         yield return Move(station.Point(station.loadPoint)+Vector3.up*.04f,.65f,PickupSpeed);yield return Move(station.Point(station.loadPoint),.5f,PickupSpeed);
         if(line.Failed)yield break;
         yield return robot.WorkflowFingers(false,PickupSpeed);var part=station.Part;Attach(part);
+        line.Record("FinishedPicked","Robot",part.Id,"已从 CNC "+(station.id+1)+" 抓取成品，等待撤离");
         yield return Move(station.Point(station.loadPoint)+Vector3.up*.04f,.45f,PickupSpeed);
         yield return Move(station.Point(station.approachPoint),.65f,PickupSpeed);yield return Fold(PickupSpeed);station.ArmClear=true;
         yield return station.machine.Finish();station.machine.IsBusy=false;
@@ -168,6 +171,7 @@ public class FactoryRobotExecutor : MonoBehaviour
         MotionPhase="lower onto shelf";yield return Move(target,.6f);
         if(line.Failed)yield break;
         Detach(part,line.partsRoot);part.State=FactoryPartState.Output;
+        line.Record("FinishedPlaced","Robot",part.Id,"已放到成品位，等待松爪及撤离确认");
         yield return robot.WorkflowRelease(part.Visual);
         // Delivered parts remain obstacles for later placements and withdrawal.
         if(tieredOutput)foreach(var mesh in part.Visual.GetComponentsInChildren<MeshFilter>())

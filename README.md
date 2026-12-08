@@ -99,6 +99,14 @@ Git 追溯目前用于 Unity Editor：需要本机可执行 `git`，且工程目
 
 验证入口：`EPIC > 验证运行记录版本追溯`，批量入口 `FactoryRunProvenanceValidation.RunBatch`。验证覆盖干净/已暂存/未暂存/未跟踪 Git 状态、提交变更、源码副本、启动配置固定、事件关联及原有操作/正常订单/报警订单回归；结果见 [版本追溯报告](docs/run-provenance-validation.json)。
 
+### 逐件物料流转记录
+
+按 `events.jsonl` 的 `objectId` 筛选工件编号，即可查看完整流转：`PartCreated`（预置原料转为在制）→ `RawPicked`（已抓原料）→ `PartLoaded`（已放入机床）→ `MachiningStarted` → `MachiningCompleted` → `FinishedPicked`（已抓成品）→ `FinishedPlaced`（已放至货架）→ `PartOutput`（松爪、撤离完毕，入库确认）。记录在实际状态变更后写入；发生暂停或故障等待时不会补写尚未发生的动作。
+
+每条工件事件新增 `partState`、`station` 和 `partPosition`，分别表示当时的工件状态、已分配的机床编号和工件根对象世界坐标（米）。机床编号从 0 开始；首次上料前为 -1，出库后仍保留加工来源编号，不表示工件仍占用机床。非工件命令的 `partState` 为空、`station` 为 -1，坐标不适用。“已放置”发生在松爪、撤离之前，不能据此提前宣称入库确认。
+
+运行状态一致性验证同时核对保存的 JSONL、快照与内存日志，检查每件工件的八个阶段、状态/来源/工位、时钟顺序、取料和上料位置，以及停止后不再产生物料转移事件；还会修改日志副本验证缺失、重复、错序、错误状态和工位可被检出。停止时允许保留未完成的流转前缀；快照中的异常计数不会被转换为虚构的入库事件。结果见[正常订单流转](docs/factory-part-trace.json)、[报警订单流转](docs/factory-fault-part-trace.json)和[异常停止流转](docs/factory-part-trace-stopped.json)。新增字段与阶段用于新运行记录，不回填旧日志，也不提供日志回放恢复。
+
 ### 产线控制
 
 主场景采用单臂调度；历史遗留的“机械臂2”“机械臂3”总成已整体停用，其机械臂、底座和滑台均不参与显示或碰撞。可通过 `EPIC > 验证轨道唯一机械臂` 检查布局。启动前也会检查活动机械臂是否唯一并与生产滑台绑定；检测到重复实例会拒绝启动。修复前后的检查见[机械臂布局报告](docs/robot-layout-after-order.json)。

@@ -1,0 +1,20 @@
+{
+    "passed": true,
+    "stopped": true,
+    "faultsEnabled": false,
+    "recordedParts": 1,
+    "completedTraces": 0,
+    "partEvents": 2,
+    "rejectedEntries": 5,
+    "journalDelivered": 0,
+    "snapshotDelivered": 1,
+    "validatedUtc": "2026-12-08T07:37:09.1683212Z",
+    "error": "",
+    "checks": [
+        "Saved JSONL, snapshot and memory agree on run, order, clocks, part states, positions and assigned machines",
+        "Safety stop retains a valid partial trace; contradictory snapshot counts are preserved, not converted into output events",
+        "Raw pickup reuses the staged position",
+        "Missing pickup transition rejected",
+        "Wrong gripper state rejected"
+    ]
+}

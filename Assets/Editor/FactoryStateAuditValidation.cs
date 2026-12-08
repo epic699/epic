@@ -79,6 +79,7 @@ using UnityEngine;
         Require(snapshot.state=="SafetyStopped" && snapshot.consistencyError==line.StateConsistencyError() && snapshot.heldPart==line.mover.Held.Id,"Stopped snapshot omitted the cause or gripper ownership.");
         Require(snapshot.stations.Length==6 && snapshot.stations.Select((s,i)=>s.doorOpen==line.stations[i].machine.DoorIsOpen && s.doorMoving==line.stations[i].machine.DoorIsMoving && s.processing==line.stations[i].machine.IsProcessing && s.armClear==line.stations[i].ArmClear).All(v=>v),"Device interlocks were not exported.");
         Require(!line.SetPaused(false,"Validation") && !line.StartOrder("Validation"),"Stopped order could be resumed directly.");
+        Require(FactoryPartTraceValidation.Check(line).passed,"Stopped workpiece trace validation failed.");
         frozen=line.mover.robot.GetComponentsInChildren<Transform>(true).Concat(line.stations.SelectMany(s=>new[]{s.machine.door,s.machine.carriage,s.machine.toolHead,s.spindle})).Append(line.mover.carriage).Where(t=>t).Distinct().ToArray();
         positions=frozen.Select(t=>t.position).ToArray();rotations=frozen.Select(t=>t.rotation).ToArray();stopAt=EditorApplication.timeSinceStartup;
         report.automaticStop=true;report.checks.Add("Live contradiction stops while paused, preserves evidence, exports device interlocks and rejects resume");
@@ -118,6 +119,7 @@ using UnityEngine;
         Bad("Consumed stock cannot reappear",()=>stock[0].SetActive(true),()=>stock[0].SetActive(false));
         line.Log.Export();var snapshot=JsonUtility.FromJson<FactoryRunLog.Snapshot>(File.ReadAllText(Path.Combine(line.Log.DirectoryPath,"snapshot.json")));
         Require(snapshot.completionVerified && snapshot.consistencyError=="" && snapshot.heldPart=="","Healthy completion snapshot reported an inconsistency.");
+        Require(FactoryPartTraceValidation.Check(line).passed,"Completed workpiece trace validation failed.");
     }
     static void Tick()
     {

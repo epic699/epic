@@ -10,7 +10,9 @@ public sealed class FactoryRunLog
     [Serializable] public sealed class Entry
     {
         public int sequence,created,delivered;
-        public string runId,utc,eventType,source,objectId,message,state;
+        public int station=-1;
+        public string runId,utc,eventType,source,objectId,message,state,partState;
+        public Vector3 partPosition;
         public bool accepted;
         public float runningSeconds,workflowSeconds;
     }
@@ -127,7 +129,9 @@ public sealed class FactoryRunLog
 #endif
     public void Append(string type,string source,string objectId,string message,bool accepted=true)
     {
-        var entry=new Entry{runId=runId,sequence=events.Count+1,utc=DateTime.UtcNow.ToString("o"),eventType=type,source=source,objectId=objectId,message=message,accepted=accepted,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed};
+        var part=line.parts.FirstOrDefault(p=>p && p.Id==objectId);
+        var entry=new Entry{runId=runId,sequence=events.Count+1,utc=DateTime.UtcNow.ToString("o"),eventType=type,source=source,objectId=objectId,message=message,accepted=accepted,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed,
+            partState=part?part.State.ToString():"",station=part?part.StationId:-1,partPosition=part?part.transform.position:Vector3.zero};
         events.Add(entry);
         Write("events.jsonl",JsonUtility.ToJson(entry)+Environment.NewLine,true);
     }

@@ -1,0 +1,24 @@
+{
+    "passed": true,
+    "stopped": false,
+    "faultsEnabled": false,
+    "recordedParts": 12,
+    "completedTraces": 12,
+    "partEvents": 96,
+    "rejectedEntries": 0,
+    "journalDelivered": 12,
+    "snapshotDelivered": 12,
+    "validatedUtc": "2026-12-08T07:40:02.7318390Z",
+    "error": "",
+    "checks": [
+        "Saved JSONL, snapshot and memory agree on run, order, clocks, part states, positions and assigned machines",
+        "Each of 12 parts has all eight transitions, including placement before withdrawal confirms output",
+        "Raw pickup reuses the staged position",
+        "Loaded events match actual machine loading anchors",
+        "Missing pickup transition rejected",
+        "Wrong gripper state rejected",
+        "Wrong machine assignment rejected",
+        "Duplicate or reordered transfer rejected",
+        "Backwards event clock rejected"
+    ]
+}
