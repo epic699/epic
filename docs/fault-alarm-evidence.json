@@ -3,7 +3,7 @@
     "alarms": 2,
     "confirmed": 2,
     "resumed": 2,
-    "validatedUtc": "2026-12-09T01:54:05.0859563Z",
+    "validatedUtc": "2026-12-09T05:05:56.6143760Z",
     "error": "",
     "checks": [
         "Alarm identities, choices, active flags and full resolved history agree across scene, JSONL and snapshot",

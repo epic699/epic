@@ -1,6 +1,6 @@
 {
     "passed": true,
-    "validatedUtc": "2026-12-09T01:46:24.1883860Z",
+    "validatedUtc": "2026-12-09T04:58:20.7322682Z",
     "error": "",
     "checks": [
         "Idle, duplicate, over-capacity and damaged-robot commands rejected",

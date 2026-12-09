@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "validatedUtc": "2026-12-09T05:04:46.1143788Z",
+  "mode": "Desktop: native clicks on Export, Pause and Unity Stop; disk inspected after Play ended",
+  "runId": "20261209T050028579-63c7691225474146bf8970c19f6b32f0",
+  "source": {
+    "commit": "",
+    "tree": "",
+    "workingTree": "Unavailable",
+    "note": "Git version could not be verified for this project root (InvalidOperationException).",
+    "sceneUnsaved": false
+  },
+  "productionLineSha256": "23CC38E385BE0905624C0AE278109E95183C7D26EE9CC597DF8642DE2D367B31",
+  "previousSnapshotState": "Running",
+  "exitState": "Paused",
+  "target": 12,
+  "created": 4,
+  "delivered": 0,
+  "stockRemaining": 8,
+  "runningSeconds": 153.87017822265625,
+  "workflowSeconds": 200.0313262939453,
+  "exitEvents": 1,
+  "orderCompletedEvents": 0,
+  "completionVerified": false,
+  "journalMatches": true,
+  "checks": [
+    "Existing Running snapshot replaced with the actual Paused exit state",
+    "Native Pause and editor Stop buttons used; no scripted quit invocation",
+    "Paused clocks and order counters preserved after scene teardown",
+    "Exactly one RunExited and no invented OrderCompleted",
+    "Final snapshot events equal the saved JSONL journal"
+  ]
+}

@@ -15,8 +15,8 @@
     "resolvedAlarms": 0,
     "wrongSelections": 0,
     "activeRobots": 1,
-    "statisticsSamples": 1261427,
-    "finishedUtc": "2026-12-09T01:50:51.6762295Z",
+    "statisticsSamples": 1150764,
+    "finishedUtc": "2026-12-09T05:02:44.8563479Z",
     "error": "",
     "task": "订单完成：12 件阶梯轴已入库",
     "contactDetails": []

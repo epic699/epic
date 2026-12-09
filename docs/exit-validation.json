@@ -1,0 +1,49 @@
+{
+    "passed": true,
+    "validatedUtc": "2026-12-09T04:54:13.3214823Z",
+    "error": "",
+    "runs": [
+        {
+            "mode": "Idle",
+            "runId": "20261209T045414657-8e2c24c2ad1e405382f4dfa92b1df3c7",
+            "created": 0,
+            "delivered": 0,
+            "passed": true
+        },
+        {
+            "mode": "Running",
+            "runId": "20261209T045416272-cca29eb9bcc040c3b91172747a8b1ccc",
+            "created": 1,
+            "delivered": 0,
+            "passed": true
+        },
+        {
+            "mode": "Paused",
+            "runId": "20261209T045416790-790e5349eb0d46d6b668776d5e0a0b85",
+            "created": 1,
+            "delivered": 0,
+            "passed": true
+        },
+        {
+            "mode": "SafetyStopped",
+            "runId": "20261209T045417233-4d7fa27fe1ec406caf9fd343b2af6502",
+            "created": 1,
+            "delivered": 0,
+            "passed": true
+        },
+        {
+            "mode": "Finished",
+            "runId": "20261209T045417687-a7c555684f1d41af99c835e46792f135",
+            "created": 1,
+            "delivered": 1,
+            "passed": true
+        },
+        {
+            "mode": "PausedSnapshotLocked",
+            "runId": "20261209T045439319-06a6714d6efa4cee96f02ad871d9c9a2",
+            "created": 1,
+            "delivered": 0,
+            "passed": true
+        }
+    ]
+}

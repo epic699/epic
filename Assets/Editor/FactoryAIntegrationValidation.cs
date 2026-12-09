@@ -9,7 +9,7 @@ using UnityEngine;
     [Serializable] sealed class Status{public bool passed;}
     [Serializable] sealed class Report
     {
-        public bool passed,storageRecovery,restartLifecycle,actionBoundaries,commandsAndAlarms,pauseAndOrders,startupGuards,alarmEvidence;
+        public bool passed,exitCheckpoint,storageRecovery,restartLifecycle,actionBoundaries,commandsAndAlarms,pauseAndOrders,startupGuards,alarmEvidence;
         public string validatedUtc,error;
     }
     static Report report;
@@ -22,9 +22,9 @@ using UnityEngine;
     {
         if(EditorApplication.isPlayingOrWillChangePlaymode)return;
         report=new Report{validatedUtc=DateTime.UtcNow.ToString("o")};started=EditorApplication.timeSinceStartup;
-        foreach(string file in new[]{"persistence-validation.json","restart-validation.json","action-boundary-validation.json","factory-control-validation.json","pause-recovery-validation.json","startup-validation.json","control-alarm-evidence.json","alarm-evidence.json","fault-alarm-evidence.json"})
+        foreach(string file in new[]{"a-integration-validation.json","exit-validation.json","persistence-validation.json","restart-validation.json","action-boundary-validation.json","factory-control-validation.json","pause-recovery-validation.json","startup-validation.json","control-alarm-evidence.json","alarm-evidence.json","fault-alarm-evidence.json"})
             if(File.Exists("ValidationReports/"+file))File.Delete("ValidationReports/"+file);
-        SessionState.SetInt(Key,-3);FactoryPersistenceValidation.Run();
+        SessionState.SetInt(Key,-5);FactoryExitValidation.Run();
     }
     public static void RunBatch(){SessionState.SetBool(Key+".Batch",true);Run();}
     static void Tick()
@@ -33,7 +33,12 @@ using UnityEngine;
         try
         {
             if(EditorApplication.timeSinceStartup-started>2400)throw new Exception("A integration validation timed out.");
-            if(phase==-3 && File.Exists("ValidationReports/persistence-validation.json"))
+            if(phase==-5 && File.Exists("ValidationReports/exit-validation.json"))
+            {
+                report.exitCheckpoint=Passed("exit-validation.json");Require(report.exitCheckpoint,"Play exit checkpoint regression failed.");SessionState.SetInt(Key,-4);
+            }
+            else if(phase==-4 && !EditorApplication.isPlayingOrWillChangePlaymode){FactoryPersistenceValidation.Run();SessionState.SetInt(Key,-3);}
+            else if(phase==-3 && File.Exists("ValidationReports/persistence-validation.json"))
             {
                 report.storageRecovery=Passed("persistence-validation.json");Require(report.storageRecovery,"Log persistence regression failed.");EditorApplication.isPlaying=false;SessionState.SetInt(Key,-2);
             }

@@ -331,5 +331,11 @@ public class FactoryProductionLine : MonoBehaviour
         Record("OrderCompleted","Scheduler","Line",Task);Log.Export();
         Debug.Log("[Factory] ORDER COMPLETE count="+DeliveredCount+" parallel="+MaxParallelMachines+" score="+Score);
     }
+    void OnApplicationQuit()
+    {
+        if(Log==null)return;
+        Record("RunExited","UnityLifecycle","Line","停止播放或退出应用，保存当前现场；不代表订单完成");
+        if(!Log.Export())Debug.LogWarning("[Factory exit] 退出前记录保存失败："+Log.LastError);
+    }
     void OnDestroy(){Time.timeScale=1;if(tone)Destroy(tone);}
 }

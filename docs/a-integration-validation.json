@@ -1,5 +1,6 @@
 {
     "passed": true,
+    "exitCheckpoint": true,
     "storageRecovery": true,
     "restartLifecycle": true,
     "actionBoundaries": true,
@@ -7,6 +8,6 @@
     "pauseAndOrders": true,
     "startupGuards": true,
     "alarmEvidence": true,
-    "validatedUtc": "2026-12-09T01:42:41.2339393Z",
+    "validatedUtc": "2026-12-09T04:54:13.3142148Z",
     "error": ""
 }
