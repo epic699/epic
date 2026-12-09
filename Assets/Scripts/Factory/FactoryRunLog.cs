@@ -110,7 +110,8 @@ public sealed class FactoryRunLog
         try
         {
             var identity=Git(projectRoot,"rev-parse --show-toplevel HEAD HEAD^{tree}").Trim().Split('\n');
-            if(identity.Length!=3 || !string.Equals(Path.GetFullPath(identity[0].Trim()).TrimEnd('/','\\'),Path.GetFullPath(projectRoot).TrimEnd('/','\\'),StringComparison.OrdinalIgnoreCase))
+            // Git resolves directory junctions; an empty prefix still requires the checkout root itself.
+            if(identity.Length!=3 || Git(projectRoot,"rev-parse --show-prefix").Trim().Length!=0)
                 throw new InvalidOperationException("Project root is not the Git checkout root.");
             version.commit=identity[1].Trim();version.tree=identity[2].Trim();
             version.workingTree=string.IsNullOrWhiteSpace(Git(projectRoot,"status --porcelain --untracked-files=normal"))?"Clean":"Dirty";

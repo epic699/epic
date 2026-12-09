@@ -1,0 +1,6 @@
+{
+    "passed": false,
+    "validatedUtc": "2026-12-09T06:41:46.8182852Z",
+    "error": "Junction checkout lost its actual Git version.",
+    "checks": []
+}

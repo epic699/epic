@@ -52,13 +52,34 @@ using UnityEngine;
         Git(root,"init -q");File.WriteAllText(Path.Combine(root,"tracked.txt"),"baseline");Git(root,"add tracked.txt");Git(root,"-c user.name=EPICValidation -c user.email=validation@example.invalid -c commit.gpgsign=false commit -qm baseline");
         var clean=FactoryRunLog.CaptureSourceVersion(root);
         Require(clean.workingTree=="Clean" && clean.commit.Length>=40 && clean.tree.Length>=40,"Clean checkout version was not captured.");
+        string alias=root+"-alias";
+        if(Application.platform==RuntimePlatform.WindowsEditor)
+        {
+            using(var process=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe","/c mklink /J \""+alias+"\" \""+root+"\""){UseShellExecute=false,CreateNoWindow=true}))
+            {
+                if(!process.WaitForExit(10000)){process.Kill();throw new Exception("Junction fixture command timed out.");}
+                Require(process.ExitCode==0 && Directory.Exists(alias),"Could not create owned junction fixture.");
+            }
+            var linked=FactoryRunLog.CaptureSourceVersion(alias);
+            Require(linked.workingTree=="Clean" && linked.commit==clean.commit && linked.tree==clean.tree,"Junction checkout lost its actual Git version.");
+            report.checks.Add("Windows junction checkout preserves the physical checkout commit, tree and clean state");
+        }
         File.AppendAllText(Path.Combine(root,"tracked.txt")," changed");Require(FactoryRunLog.CaptureSourceVersion(root).workingTree=="Dirty","Unstaged changes were reported clean.");
+        if(Directory.Exists(alias))Require(FactoryRunLog.CaptureSourceVersion(alias).workingTree=="Dirty","Junction checkout hid unstaged changes.");
         Git(root,"add tracked.txt");Require(FactoryRunLog.CaptureSourceVersion(root).workingTree=="Dirty","Staged changes were reported clean.");
         Git(root,"-c user.name=EPICValidation -c user.email=validation@example.invalid -c commit.gpgsign=false commit -qm changed");
         var next=FactoryRunLog.CaptureSourceVersion(root);Require(next.workingTree=="Clean" && next.commit!=clean.commit && next.tree!=clean.tree,"New commit was not distinguished.");
         File.WriteAllText(Path.Combine(root,"untracked.txt"),"untracked");Require(FactoryRunLog.CaptureSourceVersion(root).workingTree=="Dirty","Untracked changes were reported clean.");
         string child=Path.Combine(root,"copied-project");Directory.CreateDirectory(child);
         var copy=FactoryRunLog.CaptureSourceVersion(child);Require(copy.workingTree=="Unavailable" && copy.commit=="" && copy.tree=="","A copied project inherited its parent repository version.");
+        if(Directory.Exists(alias))
+        {
+            var linkedChild=FactoryRunLog.CaptureSourceVersion(Path.Combine(alias,"copied-project"));
+            Require(linkedChild.workingTree=="Unavailable" && linkedChild.commit=="" && linkedChild.tree=="","A project below a junction borrowed its parent repository version.");
+            var linked=FactoryRunLog.CaptureSourceVersion(alias);
+            Require(linked.workingTree=="Dirty" && linked.commit==next.commit && linked.tree==next.tree,"Junction checkout lost the new commit or untracked changes.");
+            report.checks.Add("Junction lookup preserves dirty/new-commit state and rejects a nested project without its own checkout");
+        }
         report.checks.Add("Clean, unstaged, staged, new commit and untracked Git states are distinguished");
         report.checks.Add("Non-checkout project reports Unavailable instead of borrowing a parent checkout version");
     }

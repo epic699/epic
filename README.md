@@ -95,9 +95,11 @@ git lfs pull
 
 `sceneConfiguration` 保存场景初始配置；`orderStarted` 只有在启动订单被接受后才为真，同时固定 `orderConfiguration`，包括场景路径、Unity/应用版本、目标数量、设备/存放位/库存容量、各机床加工时长、取料模式、报警演练和固定种子，以及启动倍速、既有节奏系数和验证步长。运行中调整倍速或重复导出不会改写启动配置；快照原有字段仍表示当前状态。
 
-Git 追溯目前用于 Unity Editor：需要本机可执行 `git`，且工程目录本身是仓库根目录。修改或未跟踪文件会标为 `Dirty`，未保存的场景另标 `sceneUnsaved`；仅有提交号不足以复现这些未提交内容。找不到 Git、工程只是源码副本，或运行的是独立播放器时，明确记录 `Unavailable`，不借用父目录仓库、不伪报干净版本，也不阻塞生产。当前未提供发布包内嵌提交号。
+Git 追溯目前用于 Unity Editor：需要本机可执行 `git`，且工程目录本身是仓库根目录；通过 Windows 目录联接打开同一根目录也可识别。以 Git 返回的目录前缀判断是否处于根目录，避免把短路径联接与真实路径的文字差异误判为源码副本；仓库内没有独立检出的子目录仍不能借用父仓库版本。修改或未跟踪文件会标为 `Dirty`，未保存的场景另标 `sceneUnsaved`；仅有提交号不足以复现这些未提交内容。找不到 Git、工程只是源码副本，或运行的是独立播放器时，明确记录 `Unavailable`，不伪报干净版本，也不阻塞生产。当前未提供发布包内嵌提交号。
 
 验证入口：`EPIC > 验证运行记录版本追溯`，批量入口 `FactoryRunProvenanceValidation.RunBatch`。验证覆盖干净/已暂存/未暂存/未跟踪 Git 状态、提交变更、源码副本、启动配置固定、事件关联及原有操作/正常订单/报警订单回归；结果见 [版本追溯报告](docs/run-provenance-validation.json)。
+
+Windows 验证另建立独立临时仓库及目录联接，检查联接与真实路径的提交号、树号、干净/修改状态一致，以及联接下的源码子目录仍返回 `Unavailable`。短路径误判的旧版复现见[联接版本识别修复前](docs/run-provenance-junction-before.json)。
 
 ### 逐件物料流转记录
 
@@ -194,6 +196,7 @@ ProjectSettings/   Unity 工程设置
 
 ## 文档
 
+- [建设任务书（修订版，含四人分工）](Documentation/建设任务书_修订版_含四人分工.docx)：保留用户提供的原文件。当前按第十五章 S0 校赛范围推进，第十六章中 A 主责订单逻辑、命令与状态、故障处置、运行记录和集成发布；S1 工程扩展、S2 算法研究另行验收。
 - [模型布局说明](Documentation/FactoryLayout/模型布局说明.md)
 - [直取原料使用说明](Documentation/FactoryLayout/直取原料使用说明.md)
 - [单机床演示说明](RobotGrab_README.md)
