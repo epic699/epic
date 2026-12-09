@@ -1,0 +1,47 @@
+{
+    "passed": false,
+    "validatedUtc": "2026-12-08T15:22:41.0924666Z",
+    "error": "System.ArgumentException: JSON parse error: Invalid value.\r\n  at (wrapper managed-to-native) UnityEngine.JsonUtility.FromJsonInternal_Injected(UnityEngine.Bindings.ManagedSpanWrapper&,object,System.Type)\r\n  at UnityEngine.JsonUtility.FromJsonInternal (System.String json, System.Object objectToOverwrite, System.Type type) [0x0002a] in <5d8f15b2b58c41eeb63317e0004d8aa8>:0 \r\n  at UnityEngine.JsonUtility.FromJson (System.String json, System.Type type) [0x00053] in <5d8f15b2b58c41eeb63317e0004d8aa8>:0 \r\n  at UnityEngine.JsonUtility.FromJson[T] (System.String json) [0x00000] in <5d8f15b2b58c41eeb63317e0004d8aa8>:0 \r\n  at FactoryPersistenceValidation+<>c.<CheckFiles>b__5_0 (System.String row) [0x00000] in C:\\Users\\cjx19\\Documents\\Codex\\EPIC-validation\\Assets\\Editor\\FactoryPersistenceValidation.cs:40 \r\n  at System.Linq.Enumerable+SelectArrayIterator`2[TSource,TResult].ToArray () [0x00012] in <f1b392d8fe224ca2b1f9fab1000b77eb>:0 \r\n  at System.Linq.Enumerable.ToArray[TSource] (System.Collections.Generic.IEnumerable`1[T] source) [0x0001f] in <f1b392d8fe224ca2b1f9fab1000b77eb>:0 \r\n  at FactoryPersistenceValidation.CheckFiles (FactoryProductionLine line, FactoryPersistenceValidation+Report report) [0x00313] in C:\\Users\\cjx19\\Documents\\Codex\\EPIC-validation\\Assets\\Editor\\FactoryPersistenceValidation.cs:40 \r\n  at FactoryPersistenceValidation.Tick () [0x00088] in C:\\Users\\cjx19\\Documents\\Codex\\EPIC-validation\\Assets\\Editor\\FactoryPersistenceValidation.cs:59 ",
+    "checks": [
+        {
+            "name": "Locked events.jsonl refuses export and retains storage warning",
+            "passed": false
+        },
+        {
+            "name": "Locked events.jsonl retains its previous valid bytes",
+            "passed": true
+        },
+        {
+            "name": "Retry repairs full journal after events.jsonl failure",
+            "passed": false
+        },
+        {
+            "name": "Locked metadata.json refuses export and retains storage warning",
+            "passed": false
+        },
+        {
+            "name": "Locked metadata.json retains its previous valid bytes",
+            "passed": true
+        },
+        {
+            "name": "Retry repairs full journal after metadata.json failure",
+            "passed": false
+        },
+        {
+            "name": "Locked snapshot.json refuses export and retains storage warning",
+            "passed": false
+        },
+        {
+            "name": "Locked snapshot.json retains its previous valid bytes",
+            "passed": true
+        },
+        {
+            "name": "Retry repairs full journal after snapshot.json failure",
+            "passed": false
+        },
+        {
+            "name": "Export restores missing pinned metadata",
+            "passed": false
+        }
+    ]
+}

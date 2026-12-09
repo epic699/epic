@@ -5,7 +5,7 @@
     "safetyStopFrozen": true,
     "tracePassed": true,
     "orderRegressionPassed": true,
-    "validatedUtc": "2026-12-08T08:32:44.5839610Z",
+    "validatedUtc": "2026-12-09T01:46:24.2626424Z",
     "error": "",
     "checks": [
         "Door alarm acknowledged during pause: no next machine action, no stale Fault state",

@@ -1,0 +1,55 @@
+{
+    "passed": true,
+    "validatedUtc": "2026-12-09T01:42:43.3346416Z",
+    "error": "",
+    "checks": [
+        {
+            "name": "Locked events.jsonl refuses export and retains storage warning",
+            "passed": true
+        },
+        {
+            "name": "Locked events.jsonl retains its previous valid bytes",
+            "passed": true
+        },
+        {
+            "name": "Retry repairs full journal after events.jsonl failure",
+            "passed": true
+        },
+        {
+            "name": "Locked metadata.json refuses export and retains storage warning",
+            "passed": true
+        },
+        {
+            "name": "Locked metadata.json retains its previous valid bytes",
+            "passed": true
+        },
+        {
+            "name": "Retry repairs full journal after metadata.json failure",
+            "passed": true
+        },
+        {
+            "name": "Locked snapshot.json refuses export and retains storage warning",
+            "passed": true
+        },
+        {
+            "name": "Locked snapshot.json retains its previous valid bytes",
+            "passed": true
+        },
+        {
+            "name": "Retry repairs full journal after snapshot.json failure",
+            "passed": true
+        },
+        {
+            "name": "Export restores missing pinned metadata",
+            "passed": true
+        },
+        {
+            "name": "Export reconstructs damaged journal from immutable in-memory entries",
+            "passed": true
+        },
+        {
+            "name": "Successful retry consumes temporary checkpoint files",
+            "passed": true
+        }
+    ]
+}

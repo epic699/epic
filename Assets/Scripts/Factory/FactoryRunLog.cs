@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using UnityEngine;
 
 // Evidence from the existing frame-driven demo, not a second simulation or state ledger.
@@ -48,7 +49,7 @@ public sealed class FactoryRunLog
     {
         public int schemaVersion=1;
         public bool orderStarted;
-        public string runId,startedUtc;
+        public string runId,startedUtc,previousRunId,restartSource;
         public SourceVersion source;
         public Configuration sceneConfiguration,orderConfiguration;
     }
@@ -71,13 +72,15 @@ public sealed class FactoryRunLog
     readonly List<Entry> events=new List<Entry>();
     readonly string runId=DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff")+"-"+Guid.NewGuid().ToString("N");
     readonly RunContext context;
+    static readonly Encoding Utf8=new UTF8Encoding(false);
     public string LastError {get;private set;}
+    public string RunId=>runId;
     public string DirectoryPath=>Path.Combine(Application.persistentDataPath,"FactoryRuns",runId);
     public IReadOnlyList<Entry> Events=>events;
-    public FactoryRunLog(FactoryProductionLine owner)
+    public FactoryRunLog(FactoryProductionLine owner,string previousRunId="",string restartSource="")
     {
         line=owner;
-        context=new RunContext{runId=runId,startedUtc=DateTime.UtcNow.ToString("o"),source=CaptureSourceVersion(Path.GetFullPath(Path.Combine(Application.dataPath,".."))),sceneConfiguration=CaptureConfiguration()};
+        context=new RunContext{runId=runId,startedUtc=DateTime.UtcNow.ToString("o"),previousRunId=previousRunId,restartSource=restartSource,source=CaptureSourceVersion(Path.GetFullPath(Path.Combine(Application.dataPath,".."))),sceneConfiguration=CaptureConfiguration()};
 #if UNITY_EDITOR
         context.source.sceneUnsaved=line.gameObject.scene.isDirty;
 #endif
@@ -94,7 +97,7 @@ public sealed class FactoryRunLog
 #endif
         return configuration;
     }
-    void SaveContext(){Write("metadata.json",JsonUtility.ToJson(context,true),false);}
+    bool SaveContext()=>Write("metadata.json",JsonUtility.ToJson(context,true),false);
     public void CaptureOrderStart()
     {
         if(context.orderStarted)return;
@@ -156,15 +159,23 @@ public sealed class FactoryRunLog
             stations=line.stations.Select(s=>new Station{id=s.id,started=s.StartedCount,completed=s.CompletedCount,state=s.State.ToString(),part=s.Part?s.Part.Id:"",progress=s.progress,fault=s.HasFault,doorOpen=s.machine.DoorIsOpen,doorMoving=s.machine.DoorIsMoving,processing=s.machine.IsProcessing,armClear=s.ArmClear}).ToArray(),
             activeAlarms=line.faults.alarms.Where(a=>a.active).Select(a=>a.Title).ToArray(),events=events.ToArray(),
             alarms=line.faults.alarms.Select(a=>new Alarm{id=a.Id,kind=a.kind.ToString(),title=a.Title,feedback=a.feedback,station=a.station,active=a.active,firstTry=a.firstTry}).ToArray()};
-        return Write("snapshot.json",JsonUtility.ToJson(snapshot,true),false);
+        // Rebuild missed appends from memory before claiming a complete checkpoint.
+        if(!SaveContext() || !Write("events.jsonl",string.Concat(events.Select(e=>JsonUtility.ToJson(e)+Environment.NewLine)),false) || !Write("snapshot.json",JsonUtility.ToJson(snapshot,true),false))return false;
+        LastError=null;return true;
     }
     bool Write(string name,string content,bool append)
     {
         try
         {
             Directory.CreateDirectory(DirectoryPath);
-            if(append)File.AppendAllText(Path.Combine(DirectoryPath,name),content);else File.WriteAllText(Path.Combine(DirectoryPath,name),content);
-            LastError=null;return true;
+            string path=Path.Combine(DirectoryPath,name);
+            if(append)File.AppendAllText(path,content,Utf8);
+            else
+            {
+                string temporary=path+".tmp";File.WriteAllText(temporary,content,Utf8);
+                if(File.Exists(path))File.Replace(temporary,path,null);else File.Move(temporary,path);
+            }
+            return true;
         }
         catch(Exception e) when(e is IOException || e is UnauthorizedAccessException)
         {LastError=e.Message;Debug.LogWarning("[Factory log] "+LastError);return false;}

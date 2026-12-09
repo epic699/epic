@@ -26,6 +26,9 @@ public class FactoryProductionLine : MonoBehaviour
     public bool LastCommandAccepted {get;private set;}
     public float LastCommandAt {get;private set;}
     public FactoryRunLog Log {get;private set;}
+    public bool HasLogError=>Log!=null && !string.IsNullOrEmpty(Log.LastError);
+    static string pendingRestartRun="",pendingRestartSource="";
+    bool restarting;
     public int MaxParallelMachines;
     public List<FactoryWorkpiece> parts=new List<FactoryWorkpiece>();
     public float Score=>Finished?60+30*(faults.alarms.Count>0?faults.firstCorrect/(float)faults.alarms.Count:1)+10*Mathf.Clamp01(1-Downtime/Mathf.Max(1,Elapsed*8)):0;
@@ -39,6 +42,8 @@ public class FactoryProductionLine : MonoBehaviour
     public int WorkInProgress=>parts.Count(p=>p && p.State!=FactoryPartState.Output);
     public int PlacedOutput=>parts.Count(p=>p && p.State==FactoryPartState.Output);
     Vector3[] treadStarts;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetRestartLink(){pendingRestartRun=pendingRestartSource="";}
     void Awake()
     {
         gameObject.AddComponent<FactorySceneAppearance>();
@@ -69,7 +74,9 @@ public class FactoryProductionLine : MonoBehaviour
         audioSource=gameObject.AddComponent<AudioSource>();audioSource.volume=.12f;
         tone=AudioClip.Create("设备提示",4410,1,44100,false);
         var data=new float[4410];for(int i=0;i<data.Length;i++)data[i]=Mathf.Sin(i*880*2*Mathf.PI/44100)*(1-i/(float)data.Length)*.3f;tone.SetData(data,0);
-        Log=new FactoryRunLog(this);Record("SceneReady","System","Line","场景就绪");
+        string previousRun=pendingRestartRun,source=pendingRestartSource;pendingRestartRun=pendingRestartSource="";
+        Log=new FactoryRunLog(this,previousRun,source);Record("SceneReady","System","Line","场景就绪");
+        if(previousRun!="")Record("RestartCompleted",source,"Line","已从运行 "+previousRun+" 重新载入场景");
     }
     void Update()
     {
@@ -156,14 +163,26 @@ public class FactoryProductionLine : MonoBehaviour
         if(!Log.Export())return Reply("ExportRun",source,false,"日志导出失败："+Log.LastError);
         LastCommandMessage="已导出运行日志与状态快照";Debug.Log("[Factory export] "+Log.DirectoryPath);return true;
     }
-    public void Restart(string source="API")
+    public bool Restart(string source="API")
     {
-        Reply("Restart",source,true,"重新载入场景");Log.Export();Time.timeScale=1;
+        if(restarting)return Reply("Restart",source,false,"场景正在重新载入，请等待");
+        Reply("Restart",source,true,"正在保存记录并重新载入场景");
+        if(!Log.Export())return Reply("Restart",source,false,"记录保存失败，保留当前运行；请修复后重试导出或重新开始："+Log.LastError);
+        float previousScale=Time.timeScale;restarting=true;pendingRestartRun=Log.RunId;pendingRestartSource=source;Time.timeScale=1;
+        try
+        {
 #if UNITY_EDITOR
-        UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(gameObject.scene.path,new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(gameObject.scene.path,new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
 #else
-        UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.name);
+            UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.name);
 #endif
+            return true;
+        }
+        catch(Exception error) when(error is UnityException || error is ArgumentException)
+        {
+            restarting=false;pendingRestartRun=pendingRestartSource="";Time.timeScale=previousScale;
+            return Reply("Restart",source,false,"场景重载失败；运行记录已保存："+error.Message);
+        }
     }
     public void Halt(string error)
     {

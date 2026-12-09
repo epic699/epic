@@ -8,7 +8,7 @@
     "rejectedEntries": 21,
     "journalDelivered": 0,
     "snapshotDelivered": 1,
-    "validatedUtc": "2026-12-08T08:33:56.5646506Z",
+    "validatedUtc": "2026-12-09T01:47:40.1306131Z",
     "error": "",
     "checks": [
         "Saved JSONL, snapshot and memory agree on run, order, clocks, part states, positions and assigned machines",

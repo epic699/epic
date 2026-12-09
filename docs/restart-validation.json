@@ -1,0 +1,48 @@
+{
+    "passed": true,
+    "refusedWithoutReload": 3,
+    "validatedUtc": "2026-12-09T01:42:44.3303606Z",
+    "error": "",
+    "runs": [
+        {
+            "mode": "Idle",
+            "previousRunId": "20261209T014244515-20238fa32171435bb623427d6e736a5d",
+            "newRunId": "20261209T014244813-b4a824ec58614bc9867cf4cfe34c30bb",
+            "created": 0,
+            "delivered": 0,
+            "passed": true
+        },
+        {
+            "mode": "Running",
+            "previousRunId": "20261209T014244813-b4a824ec58614bc9867cf4cfe34c30bb",
+            "newRunId": "20261209T014245164-ce17b44fece1450baeccb7ee225a7872",
+            "created": 1,
+            "delivered": 0,
+            "passed": true
+        },
+        {
+            "mode": "Paused",
+            "previousRunId": "20261209T014245164-ce17b44fece1450baeccb7ee225a7872",
+            "newRunId": "20261209T014245496-8768cd23066847e58caadc9a7a1351af",
+            "created": 1,
+            "delivered": 0,
+            "passed": true
+        },
+        {
+            "mode": "SafetyStopped",
+            "previousRunId": "20261209T014245496-8768cd23066847e58caadc9a7a1351af",
+            "newRunId": "20261209T014245851-43ef60f4e9ee43a4aa18503fb7c5de69",
+            "created": 1,
+            "delivered": 0,
+            "passed": true
+        },
+        {
+            "mode": "Finished",
+            "previousRunId": "20261209T014245851-43ef60f4e9ee43a4aa18503fb7c5de69",
+            "newRunId": "20261209T014307340-7e11cd7769194ff992fecb11f08373f1",
+            "created": 1,
+            "delivered": 1,
+            "passed": true
+        }
+    ]
+}

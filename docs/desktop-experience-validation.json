@@ -1,10 +1,9 @@
 {
     "passed": true,
     "failure": "",
-    "validatedUtc": "2026-12-04T03:17:27.5175028Z",
-    "validationMode": "Desktop: E key and cursor lock",
+    "validatedUtc": "2026-12-09T01:49:08.8255188Z",
+    "validationMode": "Desktop: E key and cursor lock; main camera mouse gestures validated separately",
     "checks": [
-        "Factory position-based drag, stationary drag, panel capture, UI exclusion, zoom and pan",
         "Single-cell orbit zoom, rotation, pan and perspective restoration",
         "Only original FBX computer, E interaction and cursor restoration",
         "Original computer, desk and safety fence physical colliders",

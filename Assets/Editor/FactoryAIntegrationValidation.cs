@@ -9,7 +9,7 @@ using UnityEngine;
     [Serializable] sealed class Status{public bool passed;}
     [Serializable] sealed class Report
     {
-        public bool passed,actionBoundaries,commandsAndAlarms,pauseAndOrders,startupGuards,alarmEvidence;
+        public bool passed,storageRecovery,restartLifecycle,actionBoundaries,commandsAndAlarms,pauseAndOrders,startupGuards,alarmEvidence;
         public string validatedUtc,error;
     }
     static Report report;
@@ -22,9 +22,9 @@ using UnityEngine;
     {
         if(EditorApplication.isPlayingOrWillChangePlaymode)return;
         report=new Report{validatedUtc=DateTime.UtcNow.ToString("o")};started=EditorApplication.timeSinceStartup;
-        foreach(string file in new[]{"action-boundary-validation.json","factory-control-validation.json","pause-recovery-validation.json","startup-validation.json","control-alarm-evidence.json","alarm-evidence.json","fault-alarm-evidence.json"})
+        foreach(string file in new[]{"persistence-validation.json","restart-validation.json","action-boundary-validation.json","factory-control-validation.json","pause-recovery-validation.json","startup-validation.json","control-alarm-evidence.json","alarm-evidence.json","fault-alarm-evidence.json"})
             if(File.Exists("ValidationReports/"+file))File.Delete("ValidationReports/"+file);
-        SessionState.SetInt(Key,1);FactoryActionBoundaryValidation.Run();
+        SessionState.SetInt(Key,-3);FactoryPersistenceValidation.Run();
     }
     public static void RunBatch(){SessionState.SetBool(Key+".Batch",true);Run();}
     static void Tick()
@@ -33,7 +33,17 @@ using UnityEngine;
         try
         {
             if(EditorApplication.timeSinceStartup-started>2400)throw new Exception("A integration validation timed out.");
-            if(phase==1 && File.Exists("ValidationReports/action-boundary-validation.json"))
+            if(phase==-3 && File.Exists("ValidationReports/persistence-validation.json"))
+            {
+                report.storageRecovery=Passed("persistence-validation.json");Require(report.storageRecovery,"Log persistence regression failed.");EditorApplication.isPlaying=false;SessionState.SetInt(Key,-2);
+            }
+            else if(phase==-2 && !EditorApplication.isPlayingOrWillChangePlaymode){FactoryRestartValidation.Run();SessionState.SetInt(Key,-1);}
+            else if(phase==-1 && File.Exists("ValidationReports/restart-validation.json"))
+            {
+                report.restartLifecycle=Passed("restart-validation.json");Require(report.restartLifecycle,"Restart lifecycle regression failed.");EditorApplication.isPlaying=false;SessionState.SetInt(Key,6);
+            }
+            else if(phase==6 && !EditorApplication.isPlayingOrWillChangePlaymode){FactoryActionBoundaryValidation.Run();SessionState.SetInt(Key,1);}
+            else if(phase==1 && File.Exists("ValidationReports/action-boundary-validation.json"))
             {
                 report.actionBoundaries=Passed("action-boundary-validation.json");Require(report.actionBoundaries,"Action boundary validation failed.");
                 var line=UnityEngine.Object.FindFirstObjectByType<FactoryProductionLine>();

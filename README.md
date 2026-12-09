@@ -138,13 +138,23 @@ Git 追溯目前用于 Unity Editor：需要本机可执行 `git`，且工程目
 
 整线的仓门开闭、工作台移入/返回、地轨到达、机器人转向及取放料交接均补充完成阶段的等待检查；运动采样回调中收到暂停、损坏或停止信号时，中止该帧剩余子步。`EPIC > 验证整线动作暂停边界` 在 13 个实际运动/交接位置暂停，跨帧核对姿态、占用、完成标志、计数、时钟和物料日志，并完成 12 件订单及碰撞检查。旧版复现覆盖 10 个位置，其中 5 处在暂停后继续改变状态；新版还加入 3 个运动中采样点。见[修复前](docs/action-boundary-before.json)和[修复后](docs/action-boundary-validation.json)。
 
-A 方向统一验收入口为 `EPIC > 验证A方向集成回归`，批量入口 `FactoryAIntegrationValidation.RunBatch`，串联动作边界、原命令及三类报警、加工暂停/停止、启动校验、正常/报警完整订单、几何及运行证据检查。总结果见[A 集成报告](docs/a-integration-validation.json)。这些是自动场景回归，校赛发布前仍需团队按 S0 清单进行人工走查。
+A 方向统一验收入口为 `EPIC > 验证A方向集成回归`，批量入口 `FactoryAIntegrationValidation.RunBatch`，串联日志保存恢复、订单重启、动作边界、原命令及三类报警、加工暂停/停止、启动校验、正常/报警完整订单、几何及运行证据检查。总结果见[A 集成报告](docs/a-integration-validation.json)。这些是自动场景回归，校赛发布前仍需团队按 S0 清单进行人工走查。
 
 共用动作代码另在 `RobotMachineGrab` 单机场景执行四轮输送、加工、取放及损坏/修复回归。该场景在 `1771f12` 已变更取料位置并加入移动滑台，旧验证器仍使用此前坐标并要求底座始终不动；现按已提交的参考位置及实际滑台行程检查，保留原位置/角度容差和全部碰撞检查。带地轨的单机运动采用整线同样的 0.02 秒动作采样子步，保持原端点与到位要求，避免重复循环时取料求解不足。检查入口仍为 `Tools > EPIC > Validate Conveyor And Full Cycle` / `ConveyorValidation.RunBatch`。保留[旧参考失败](docs/conveyor-reference-before.json)、[旧底座检查失败](docs/conveyor-pedestal-before.json)、[重复循环失败](docs/conveyor-cycle-before.json)及[最新结果](docs/conveyor-validation.json)，由报告中的 `passed`、完整循环数和接触记录判断是否通过。
 
 每次场景运行在 `Application.persistentDataPath/FactoryRuns/<独立运行编号>/` 下保存 `events.jsonl`，导出、订单完成、安全停止及重新开始时保存 `snapshot.json`。完整目录打印在 Unity Console 的 `[Factory export]` 消息中。事件含顺序号、UTC 时间、操作来源、接受/拒绝原因、工件编号及计数；快照含实际工位、机器人故障和活动报警。运行编号互不覆盖。
 
 当前仍使用原有逐帧演示流程：`runningSeconds` 是不含暂停的 Unity 运行时间；`workflowSeconds` 随演示倍速及既有 1.3 系数变化。日志和快照用于过程核查，不代表离散事件调度或可恢复的完整状态账本。
+
+### 保存失败与安全重新开始
+
+日志追加或导出遇到文件占用、权限等错误时，控制栏持续显示“记录未保存”，后续单次写入成功不会清掉警告。导出会从当前内存重写固定的 `metadata.json`、完整 `events.jsonl` 和最新 `snapshot.json`；三者全部成功后才返回成功并解除提示。解除占用后重试，可以补齐当前运行漏写的事件、重建缺失元数据和损坏的事件文件，启动配置与版本信息仍使用最初固定的内容。
+
+每个重写文件先保存到同目录 `.tmp`，成功后替换正式文件；失败时保留原文件。此保证按单个文件成立，三个文件不是整体事务；导出失败后的目录可能包含不同时间的文件，应以成功导出后自带完整 `context` 与 `events` 的快照核查。运行期间事件仍逐条追加。尚未成功保存的记录只在当前进程内存中，退出播放或应用后不能恢复；本功能不提供崩溃恢复或日志回放。
+
+“重新开始”先保存当前运行，保存失败则拒绝重载、保留现场并显示原因；修复后可重试导出或重新开始。保存成功后创建独立运行，重置库存、工件、设备、报警和计数，恢复场景初始订单配置，沿用选择的演示倍速。新记录通过 `context.previousRunId`、`context.restartSource` 和 `RestartCompleted` 事件关联旧运行，不覆盖旧目录，也不把旧报警带入新订单。这是从初始场景开始新运行，不是续跑旧订单。
+
+专项入口为 `EPIC > 验证日志持久化与导出恢复` / `FactoryPersistenceValidation.RunBatch`，以及 `EPIC > 验证订单重新开始与记录关联` / `FactoryRestartValidation.RunBatch`。前者在独立验证运行目录内实际锁定三个文件，检查失败回执、旧文件保留、漏写补齐及缺失/损坏恢复；见[修复前复现](docs/persistence-before.json)和[保存恢复报告](docs/persistence-validation.json)。后者覆盖待机、运行、暂停、安全停止、结单五种状态的真实场景重载，以及三次保存失败时禁止重载、新旧记录关联和旧报警引用隔离；见[重启报告](docs/restart-validation.json)。
 
 可在 Unity 菜单 `EPIC` 分别运行“验证操作回执与报警处置”“验证完整12件订单”和“验证带报警完整12件订单”；报告输出到 `ValidationReports/`。自动验证器会在独立测试中作答，正常使用需要用户在卡片中处置。最近的[操作及报警报告](docs/factory-control-validation.json)和[带报警整批订单报告](docs/factory-fault-order-validation.json)已保存；这些是 Unity 批量运行结果，桌面鼠标手动验收单独进行。
 
