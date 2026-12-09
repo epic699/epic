@@ -1,6 +1,6 @@
 {
     "passed": true,
-    "validatedUtc": "2026-12-09T06:44:50.5168441Z",
+    "validatedUtc": "2026-12-09T07:23:15.7198869Z",
     "error": "",
     "checks": [
         "Idle, duplicate, over-capacity and damaged-robot commands rejected",
@@ -14,5 +14,5 @@
         "Inventory / work-in-progress and snapshot configuration match real scene",
         "JSONL sequence and snapshot match real scene"
     ],
-    "events": 45
+    "events": 47
 }

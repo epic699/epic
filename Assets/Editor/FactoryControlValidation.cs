@@ -36,6 +36,7 @@ public static class FactoryControlValidation
         if(EditorApplication.isPlayingOrWillChangePlaymode)return;
         SessionState.SetBool(Key,true);EditorSceneManager.OpenScene("Assets/Scenes/FactoryLayout.unity");EditorApplication.isPlaying=true;
     }
+    public static void RunBatch(){SessionState.SetBool(Key+".Batch",true);Run();}
     static void Require(bool condition,string message){if(!condition)throw new Exception(message);}
     static void Tick()
     {
@@ -66,6 +67,9 @@ public static class FactoryControlValidation
                 int created=line.CreatedCount;
                 Require(!line.StartOrder("Validation") && line.CreatedCount==created,"Duplicate start created another part.");
                 Require(line.SetPaused(true,"OriginalComputer") && !line.SetPaused(true,"Validation"),"Pause acknowledgement incorrect.");
+                Require(line.ToggleRobotFault("Validation") && line.mover.robot.IsDamaged,"Could not prepare terminal robot recovery.");
+                Require(line.ToggleRobotFault("OriginalComputer") && !line.mover.robot.IsDamaged && line.Paused && Time.timeScale==0,"Computer reset bypassed pause or failed to repair the robot.");
+                Require(line.Log.Events.Last().source=="OriginalComputer" && line.Log.Events.Last().eventType=="RobotFault","Computer repair lost command attribution.");
                 Require(!line.ResolveAlarm(new FactoryAlarm(),0,"Validation"),"Foreign alarm accepted.");
                 foreach(FactoryFaultKind kind in Enum.GetValues(typeof(FactoryFaultKind)))
                 {
@@ -110,5 +114,6 @@ public static class FactoryControlValidation
             checks=error==null?new[]{"Idle, duplicate, over-capacity and damaged-robot commands rejected","Reactivated spare assembly prevents production start without creating a part","Three alarm types: foreign/stale/invalid/wrong/correct responses and interlocks","Alarm card excludes camera gestures","Pause freezes carriage, gripper and both clocks across frames","Resume works; safety stop cannot resume or start","Original computer / machine terminal source attribution","Incomplete completion is rejected and safely stopped","Inventory / work-in-progress and snapshot configuration match real scene","JSONL sequence and snapshot match real scene"}:Array.Empty<string>()};
         Directory.CreateDirectory("ValidationReports");File.WriteAllText("ValidationReports/factory-control-validation.json",JsonUtility.ToJson(report,true));
         Debug.Log("[Control validation] "+(report.passed?"PASS":"FAIL")+" "+report.error);
+        if(SessionState.GetBool(Key+".Batch",false)){SessionState.SetBool(Key+".Batch",false);EditorApplication.Exit(report.passed?0:2);}
     }
 }

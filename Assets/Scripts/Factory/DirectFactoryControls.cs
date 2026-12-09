@@ -51,9 +51,14 @@ public class DirectFactoryControls : MonoBehaviour
         bool hasReply=!string.IsNullOrEmpty(line.LastCommandMessage) && Time.unscaledTime-line.LastCommandAt<6;
         var feedback=FactoryGUI.Text(font,17,true);feedback.wordWrap=true;
         if((hasReply && !line.LastCommandAccepted) || line.HasLogError)feedback.normal.textColor=new Color(.94f,.53f,.38f);
-        string message=hasReply?line.LastCommandMessage:line.mover.robot.IsDamaged?"机械臂故障 · 双击机械臂修复":line.Task;
+        string message=hasReply?line.LastCommandMessage:line.Failed?line.Task:line.mover.robot.IsDamaged?"机械臂故障 · 请复位后继续":line.Task;
         if(line.HasLogError)message="记录未保存，请修复后重试导出。 "+message;
-        GUI.Label(new Rect(44,bottom+60,900,44),message,feedback);
+        GUI.Label(new Rect(44,bottom+60,line.mover.robot.IsDamaged?710:900,44),message,feedback);
+        if(line.mover.robot.IsDamaged)
+        {
+            GUI.enabled=!line.Failed;
+            if(GUI.Button(new Rect(770,bottom+65,190,32),"复位机械臂",FactoryGUI.Button(font,17)))line.ToggleRobotFault(Source);
+        }
         GUI.enabled=!line.Running && !line.Finished && !line.Failed;
         if(GUI.Button(new Rect(980,bottom+65,130,32),line.Running?"运行中":"启动订单",FactoryGUI.Button(font,18,true)))line.StartOrder(Source);
         GUI.enabled=line.Running;
