@@ -50,6 +50,28 @@ public class FactoryProductionLine : MonoBehaviour
     [SerializeField] GameObject[] placedStockVisuals=Array.Empty<GameObject>();
     GameObject[] stockVisuals=Array.Empty<GameObject>();
     int palletStockTotal;
+    [SerializeField] GameObject completeProduct,rawSupply;
+    readonly List<Pose> stockPositions=new List<Pose>();
+    public FactoryDispatch Dispatch {get;private set;}
+    public int SupplyDue=>Math.Max(0,Target-palletStockTotal);
+    public int Refill()
+    {
+        if(!rawSupply || !usePalletOrder || Failed || Finished)return 0;
+        int added=0;
+        Physics.SyncTransforms();
+        foreach(var pose in stockPositions)
+        {
+            if(SupplyDue<=0)break;
+            var center=pose.position+pose.rotation*Vector3.forward*.075f;
+            if(Physics.CheckBox(center,new Vector3(.056f,.056f,.071f),pose.rotation,~0,QueryTriggerInteraction.Ignore))continue;
+            var supply=Instantiate(rawSupply,pose.position,pose.rotation);
+            supply.name="补料 "+(++palletStockTotal).ToString("D3");
+            added++;
+            Physics.SyncTransforms();
+        }
+        Record("SupplyAdded","OriginalComputer","Stock","补充原料 "+added+" 件");
+        return added;
+    }
     FactoryMachineStation[] palletStations;
     public IReadOnlyList<FactoryMachineStation> AllStations=>palletStations??stations;
     public IReadOnlyList<GameObject> StockVisuals=>stockVisuals;
@@ -75,8 +97,11 @@ public class FactoryProductionLine : MonoBehaviour
             station.line=this;
             Simulation.SetMachinePhase(station.id,(int)station.State);
         }
-        palletStockTotal=FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None)
-            .Count(item=>item.gameObject.scene==gameObject.scene && item.Kind==FactoryCarryable.ItemKind.RawMaterial);
+        foreach(var item in FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None))
+            if(item.gameObject.scene==gameObject.scene && item.Kind==FactoryCarryable.ItemKind.RawMaterial)
+                stockPositions.Add(new Pose(item.transform.position,item.transform.rotation));
+        palletStockTotal=stockPositions.Count;
+        if(usePalletOrder)Dispatch=new FactoryDispatch(this);
         faults.ResetFaults(faultsEnabled);
         PrepareStock();
         InitializeRun();
@@ -198,7 +223,7 @@ public class FactoryProductionLine : MonoBehaviour
 
     bool StartPalletOrder(string source)
     {
-        if(Target<=0 || palletStockTotal<Target)return Reply("StartOrder",source,false,"订单数量超过现有原料库存");
+        if(Target<=0 || palletStockTotal==0 || (palletStockTotal<Target && !rawSupply))return Reply("StartOrder",source,false,"订单数量超过现有原料库存");
         if(palletOperations.Any(station=>!station || !station.machine || station.gameObject.scene!=gameObject.scene))
             return Reply("StartOrder",source,false,"工序配置包含无效机床");
         if(FindObjectsByType<FactoryCarryable>(FindObjectsInactive.Include,FindObjectsSortMode.None).Any(item=>item.gameObject.scene==gameObject.scene
@@ -215,7 +240,7 @@ public class FactoryProductionLine : MonoBehaviour
         Simulation.StartPalletOrder(Target,palletOrderCapacity);
         orderReceipt=Commands.Submit("StartOrder",source,"Line");
         Running=true;
-        Task="订单已启动，请到人工装夹台装夹原料并送料";
+        Task="订单已启动，请在电脑指定机床，再到装夹台装夹送料";
         faults.ResetFaults(faultsEnabled);
         Log.CaptureOrderStart();
         return Reply("StartOrder",source,true,Task);
@@ -224,6 +249,7 @@ public class FactoryProductionLine : MonoBehaviour
     internal string CheckOrderClamp(FactoryCarryable tray,FactoryCarryable material)
     {
         if(!IsPalletOrder || !Running)return null;
+        if(material.Operation>0)return "成品不能重复装夹";
         if(!tray.MountedIn || !tray.MountedIn.IsFixtureBench)return "订单装夹须在人工装夹台进行";
         return Simulation.Order.CanPrepare(material.ItemId);
     }
@@ -232,6 +258,7 @@ public class FactoryProductionLine : MonoBehaviour
     {
         if(!IsPalletOrder || !Running)return;
         Simulation.Order.Prepare(material.ItemId);
+        Dispatch.Bind(material,tray);
         Record("OrderClamped","Operator",material.ItemId,tray.ItemId+" / "+tray.FixtureModel);
     }
 
@@ -264,21 +291,27 @@ public class FactoryProductionLine : MonoBehaviour
 
     internal void OrderProcessed(FactoryCarryable material)
     {
-        if(!IsPalletOrder || !Running)return;
-        if(material.Operation<Mathf.Max(1,palletOperations.Length))
+        if(IsPalletOrder && Running)
         {
-            Record("OrderOperationProcessed","Device",material.ItemId,"工序已完成，等待转序至 "+palletOperations[material.Operation].name);
-            return;
+            var job=Dispatch.Find(material);
+            if(material.Operation<Mathf.Max(1,palletOperations.Length))
+            {
+                job.Station=palletOperations[material.Operation];
+                Record("OrderOperationProcessed","Device",material.ItemId,"工序已完成，等待转序至 "+job.Station.name);
+                return;
+            }
+            if(!Simulation.Order.Finish(material.ItemId))return;
+            job.Finished=true;
+            Record("OrderPartProcessed","Device",material.ItemId,"加工完成，等待人工卸夹领取");
         }
-        if(!Simulation.Order.Finish(material.ItemId))return;
-        Record("OrderPartProcessed","Device",material.ItemId,"加工完成，等待人工卸夹领取");
+        if(completeProduct)material.ShowProduct(completeProduct);
     }
 
     internal FactoryMachineStation RequiredStation(FactoryCarryable tray)
-        => IsPalletOrder && Running && tray && tray.Operation<palletOperations.Length?palletOperations[tray.Operation]:null;
+        => IsPalletOrder && Running && tray && tray.Cargo?Dispatch.Find(tray.Cargo)?.Station:null;
 
     internal bool MayUnloadFinished(FactoryCarryable material)
-        => !IsPalletOrder || !Running || Simulation.Order.IsFinished(material.ItemId);
+        => !IsPalletOrder || !Running || (material && Dispatch.Find(material)?.Finished==true);
 
     internal void ReportResource(string id,string type,Vector3 position,bool moving=false)
         => Simulation.SetLocation(id,type,id,moving?FactorySimulationKernel.LocationState.InTransit:FactorySimulationKernel.LocationState.InPlace,
@@ -286,7 +319,10 @@ public class FactoryProductionLine : MonoBehaviour
 
     internal void OrderUnclamped(FactoryCarryable material)
     {
-        if(!IsPalletOrder || !Running || !Simulation.Order.Release(material.ItemId))return;
+        if(!IsPalletOrder || !Running)return;
+        bool claimed=Simulation.Order.Release(material.ItemId);
+        Dispatch.Remove(material,claimed);
+        if(!claimed)return;
         DeliveredCount=Simulation.Order.Delivered;
         Record("PartOutput","Operator",material.ItemId,"完成领取 "+DeliveredCount+" / "+Target);
         if(Simulation.Order.Complete)CompleteOrder();

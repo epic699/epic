@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,7 +42,21 @@ public class FactoryMachineStation : MonoBehaviour
     bool lampReady;
     public Vector3 Point(Vector3 local)=>frame.TransformPoint(local);
     public Quaternion Rotation(Quaternion local)=>frame.rotation*local;
-    public bool HasFault=>line.faults.Blocked(FactoryFaultKind.DoorSensor,id);
+    public bool Unavailable {get;private set;}
+    internal bool ReturnUnfinished {get;private set;}
+    public bool Supports(int step)=>supportedOperations.Contains(step);
+    public bool HasFault=>Unavailable || line.faults.Blocked(FactoryFaultKind.DoorSensor,id);
+
+    public void SetUnavailable(bool offline)
+    {
+        if(offline==Unavailable)return;
+        Unavailable=offline;
+        if(offline && machine.IsBusy && (State==FactoryStationState.Loading || State==FactoryStationState.Processing))
+            ReturnUnfinished=true;
+        if(!machine.IsBusy)State=offline?FactoryStationState.Fault:FactoryStationState.Idle;
+        line.Record(offline?"MachineOffline":"MachineRestored","OriginalComputer",name,
+            offline?"人工停用，未完工任务需改派":"机床已恢复");
+    }
 
     public string PalletError(FactoryCarryable tray,bool allowWaiting=false)
     {
@@ -55,7 +69,7 @@ public class FactoryMachineStation : MonoBehaviour
 
     public IEnumerator ProcessPallet(FactoryCarryable tray)
     {
-        if(!line.Simulation.ReserveMachine(id,tray.ItemId))yield break;
+        if(ReturnUnfinished || Unavailable || !line.Simulation.ReserveMachine(id,tray.ItemId))yield break;
         machine.IsBusy=true;
         Pallet=tray;
         State=FactoryStationState.Loading;
@@ -81,6 +95,7 @@ public class FactoryMachineStation : MonoBehaviour
             ReleasePallet(tray);
             yield break;
         }
+        if(ReturnUnfinished){State=FactoryStationState.Ready;yield break;}
         progress=0;
         StartedCount++;
         PalletClamped=true;
@@ -93,12 +108,13 @@ public class FactoryMachineStation : MonoBehaviour
         }
         var change=line.BeginTimedAction("ToolChange",tray.ItemId,toolChangeSeconds,false);
         while(change.State==FactorySimulationKernel.ActionState.Running)yield return null;
-        var job=line.BeginTimedAction("PalletMachining",tray.ItemId,processSeconds,false);
+        var job=line.BeginTimedAction("PalletMachining",tray.ItemId,processSeconds,true);
         State=FactoryStationState.Processing;
         var rest=spindle?spindle.localRotation:Quaternion.identity;
         double last=line.Simulation.Now;
         while(job.State==FactorySimulationKernel.ActionState.Running)
         {
+            if(ReturnUnfinished){line.Simulation.Cancel(job);break;}
             double now=line.Simulation.Now;
             if(spindle)spindle.Rotate(Vector3.up,(float)(480*(now-last)),Space.World);
             last=now;
@@ -109,22 +125,33 @@ public class FactoryMachineStation : MonoBehaviour
         yield return machine.ReturnTable();
         var releasing=line.BeginTimedAction("MachineUnclamp",tray.ItemId,palletClampSeconds,false);
         while(releasing.State==FactorySimulationKernel.ActionState.Running)yield return null;
-        ReleasePallet(tray);
-        if(machine.TableIsLoading && machine.DoorIsOpen && tray.AdvanceOperation())
+        PalletClamped=false;
+        State=FactoryStationState.Ready;
+        if(job.State==FactorySimulationKernel.ActionState.Completed && machine.TableIsLoading && machine.DoorIsOpen && tray.AdvanceOperation())
         {
             progress=1;
             CompletedCount++;
         }
+        else progress=0;
     }
 
-    void ReleasePallet(FactoryCarryable tray)
+    internal void BeginUnload()
     {
+        Pallet=null;
+        State=FactoryStationState.Unloading;
+    }
+
+    internal void ReleasePallet(FactoryCarryable tray)
+    {
+        ReturnUnfinished=false;
         PalletClamped=false;
-        State=FactoryStationState.Idle;
+        State=HasFault?FactoryStationState.Fault:FactoryStationState.Idle;
         machine.IsBusy=false;
         Pallet=null;
+        progress=0;
         line.Simulation.ReleaseMachine(id,tray.ItemId);
     }
+
     public void BeginProcessing()
     {
         StartedCount++;StartCoroutine(Process());

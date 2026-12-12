@@ -28239,6 +28239,8 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
+  completeProduct: {fileID: 7091605897715455340, guid: 8302c50b51c386546b1ccd429de60912, type: 3}
+  rawSupply: {fileID: 3018734445395603937, guid: b6a6e158b358a1342b0ff0275d89bd4f, type: 3}
 --- !u!114 &587621828
 MonoBehaviour:
   m_ObjectHideFlags: 0

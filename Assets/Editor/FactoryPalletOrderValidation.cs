@@ -77,6 +77,14 @@ public static class FactoryPalletOrderValidation
             if(stage==2 && cart.Cargo==tray)StartProcessing();
             if(stage==3 && !work.HasControl)
             {
+                Require(!cart.HasCargo && cart.CanPickUp,"送料后推车未释放");
+                cart.SetHeld(true);
+                Require(work.TryDock(cart),"空车接盘失败："+work.Status);
+                stage=6;
+            }
+            if(stage==6 && !work.HasControl)
+            {
+                Require(raw[index].ProductVisual && raw[index].IsFinishedPart,"成品模型或标记缺失");
                 if(index==0 && !returnedFirstProduct && warehouse.CanStart)
                 {
                     Require(cart.Cargo==tray && raw[index].Operation==1,"成品回库前状态不一致");

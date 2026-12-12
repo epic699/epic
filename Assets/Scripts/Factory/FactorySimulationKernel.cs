@@ -54,7 +54,12 @@ public sealed class FactorySimulationKernel
         enum Stage { Prepared, InProduction, Finished, Delivered }
         readonly Dictionary<string,Stage> items=new Dictionary<string,Stage>(StringComparer.Ordinal);
         readonly int capacity;
-        public int Target {get;}
+        public int Target {get;private set;}
+        internal void Append(int count)
+        {
+            if(count<=0)throw new ArgumentOutOfRangeException(nameof(count));
+            Target=checked(Target+count);
+        }
         public double StartedAt {get;}
         public int Started {get;private set;}
         public int Delivered {get;private set;}

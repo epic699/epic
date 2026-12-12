@@ -110,6 +110,7 @@ public class FactoryPlayerInteraction : MonoBehaviour
         if(!line || !walker.IsFirstPerson || open)return false;
         FindTarget(ray);if(!terminalTarget && !target)return false;
         open=true;walker.SetInteractionOpen(true);
+        line.GetComponent<DirectFactoryControls>()?.ShowOrders(terminalTarget);
         if(panel){panel.collapsed=false;panel.selected=target?System.Array.IndexOf(panel.Stations,target):-1;}
         return true;
     }

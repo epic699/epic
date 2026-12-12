@@ -44,7 +44,7 @@ public class FactoryCarryable : MonoBehaviour
     {
         get
         {
-            if(Kind==ItemKind.RawMaterial)return Operation>0?"成品":"原料";
+            if(Kind==ItemKind.RawMaterial)return IsFinishedPart?"已加工 · 成品":Operation>0?"半成品":"原料";
             if(!Cargo)return "空托盘";
             if(Cargo.IsFinishedPart)return "托盘 · 待卸料";
             return IsLoadSealed?"托盘 · 封存":"托盘 · 已装夹";
@@ -161,7 +161,7 @@ public class FactoryCarryable : MonoBehaviour
 
     public void SealLoad() => IsLoadSealed=HasCargo;
     internal void ClearSealAfterUnload() => IsLoadSealed=false;
-    internal string CheckOrderClamp(FactoryCarryable material) => line?.CheckOrderClamp(this,material);
+    internal string CheckOrderClamp(FactoryCarryable material) => material.IsFinishedPart?"成品不能重新装夹":line?.CheckOrderClamp(this,material);
     internal void OrderClamped(FactoryCarryable material) => line?.OrderClamped(this,material);
     internal void OrderUnclamped(FactoryCarryable material) => line?.OrderUnclamped(material);
 
@@ -184,6 +184,29 @@ public class FactoryCarryable : MonoBehaviour
         if(!ApplyLedger(location,locationState,operation+1))return false;
         operation++;
         return true;
+    }
+
+    public GameObject ProductVisual {get;private set;}
+    internal void ShowProduct(GameObject prefab)
+    {
+        if(ProductVisual || kind!=ItemKind.RawMaterial)return;
+        Highlight(false);
+        // The blank grows along local +Z. The authored product grows along local -X.
+        var visual=Instantiate(prefab,transform,false);
+        visual.name="complete";
+        var t=visual.transform;
+        t.localRotation=Quaternion.FromToRotation(Vector3.left,Vector3.forward);
+        t.localPosition=Vector3.zero;
+        t.localScale=Vector3.one;
+        var filter=visual.GetComponentInChildren<MeshFilter>();
+        if(!filter || !filter.sharedMesh){Destroy(visual);return;}
+        var bounds=filter.sharedMesh.bounds;
+        var center=transform.InverseTransformPoint(filter.transform.TransformPoint(bounds.center));
+        t.localPosition=localBounds.center-center+Vector3.forward*(bounds.extents.x-localBounds.extents.z);
+        foreach(var renderer in renderers)if(renderer)renderer.enabled=false;
+        ProductVisual=visual;
+        renderers=visual.GetComponentsInChildren<Renderer>();
+        original=new MaterialPropertyBlock[renderers.Length];
     }
 
     internal void RefreshLedger() => ApplyLedger(location,locationState,operation);

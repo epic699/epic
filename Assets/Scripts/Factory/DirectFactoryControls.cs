@@ -6,6 +6,9 @@ public class DirectFactoryControls : MonoBehaviour
     static DirectFactoryControls active;
     static readonly Rect alarmRect=new Rect(24,146,760,330);
     Font font;
+    readonly FactoryOrderPanel orders=new FactoryOrderPanel();
+    bool showOrders;
+    public void ShowOrders(bool visible)=>showOrders=visible;
     string Source=>walker && walker.IsFirstPerson?walker.GetComponent<FactoryPlayerInteraction>().CommandSource:"OverviewPanel";
     FirstPersonWalker walker;
     float lastRobotClick=-10;
@@ -32,6 +35,11 @@ public class DirectFactoryControls : MonoBehaviour
         var previous=GUI.matrix;float scale=Screen.width/1920f;float bottom=Screen.height/scale-136;
         GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
         DrawAlarm();
+        if(line.Dispatch!=null && !line.faults.AnyActive)
+        {
+            if(GUI.Button(new Rect(1370,36,218,44),showOrders?"收起订单管理":"订单管理  /  手动派工",FactoryGUI.Button(font,18,true)))showOrders=!showOrders;
+            if(showOrders)orders.Draw(line,font,bottom);
+        }
         FactoryGUI.Panel(new Rect(24,bottom,1872,112));
         string state=line.Failed?"安全停止":line.Finished?"订单完成":line.Paused?"已暂停":line.Running?"运行中":"待机";
         FactoryGUI.Fill(new Rect(44,bottom+21,6,6),line.Failed?new Color(.94f,.53f,.38f):FactoryGUI.Accent);
@@ -73,9 +81,12 @@ public class DirectFactoryControls : MonoBehaviour
     }
     public static bool PointerOverAlarm(Vector2 screen)
     {
-        if(!active || !active.line.faults.AnyActive || (active.walker && active.walker.IsFirstPerson && !active.walker.InteractionOpen))return false;
+        if(!active || (active.walker && active.walker.IsFirstPerson && !active.walker.InteractionOpen))return false;
         float scale=Screen.width/1920f;
-        return alarmRect.Contains(new Vector2(screen.x/scale,(Screen.height-screen.y)/scale));
+        var point=new Vector2(screen.x/scale,(Screen.height-screen.y)/scale);
+        if(active.line.faults.AnyActive)return alarmRect.Contains(point);
+        return active.line.Dispatch!=null && (new Rect(1370,36,218,44).Contains(point)
+            || (active.showOrders && new Rect(42,108,1532,726).Contains(point)));
     }
     void DrawAlarm()
     {

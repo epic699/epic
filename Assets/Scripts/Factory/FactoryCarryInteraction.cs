@@ -164,7 +164,7 @@ public class FactoryCarryInteraction : MonoBehaviour
                         next=owner;
                         break;
                     }
-                    lookBlock=candidate.groundOnly?"推车正在交接，等待托盘归还":"托盘正在转运，请等待交接完成";
+                    lookBlock=candidate.groundOnly?"推车正在对齐，交接完成即可推走":"托盘正在转运，请等待交接完成";
                     break;
                 }
                 next=candidate;
@@ -773,7 +773,8 @@ public class FactoryCarryInteraction : MonoBehaviour
             else message="[ E ] 拾取"+target.InventoryLabel;
         }
         else if(warehouse && warehouse.CanPark(held))message="[ E ] 对齐空车并接货";
-        else if(area>0)message=NeedsMode?ModePrompt:palletTransfer.DockError(held)??$"[ E ] 交接至 {area} 号工作区";
+        else if(area>0)message=NeedsMode?ModePrompt:palletTransfer.DockError(held)??
+            (held.groundOnly && !held.HasCargo?"[ E ] 空车对齐并接盘":$"[ E ] 交接至 {area} 号工作区");
         else if(warehouse && warehouse.IsNearInbound(held))message=NeedsMode?ModePrompt:warehouse.DepositError(held)??"[ E ] 对齐入库口";
         else message=placementTarget?SocketHint():"[ E ] 放下   ·   滚轮调节距离";
         DrawHint(message,.64f);
@@ -837,8 +838,14 @@ public class FactoryCarryInteraction : MonoBehaviour
         {
             if(!payload.HasCargo)return "将空托盘放到人工装夹台，再取原料装夹";
             if(payload.IsFinishedPart)return "将成品托盘放到装夹台，按 E 卸料领取";
-            if(!payload.IsLoadSealed)return "送至入库口，或交给工作区加工";
             var station=line.RequiredStation(payload);
+            if(line.IsPalletOrder)
+            {
+                var job=line.Dispatch.Find(payload.Cargo);
+                if(job!=null)return !station || station.HasFault?job.Code+" · F 订单管理，指定可用机床":
+                    job.Code+" → "+station.name+" · "+palletTransfer.AreaOf(station)+" 号工作区";
+            }
+            if(!payload.IsLoadSealed)return "送至入库口，或交给工作区加工";
             return station?"送往 "+station.name+" 所在工作区":"送往工作区交接位，按 E 交接";
         }
         if(held && held.groundOnly)return "推至出库口接货 · Q 松手";
