@@ -26,6 +26,18 @@ public class FactoryProductionLine : MonoBehaviour
     public bool LastCommandAccepted {get;private set;}
     public float LastCommandAt {get;private set;}
     public FactoryRunLog Log {get;private set;}
+    [SerializeField] int simulationSeed=FactoryFaultManager.RandomSeed;
+    [SerializeField] bool usePalletOrder;
+    [SerializeField,Min(1)] int palletOrderCapacity=3;
+    [SerializeField] FactoryMachineStation[] palletOperations=Array.Empty<FactoryMachineStation>();
+    FactoryCommandChannel.Receipt orderReceipt;
+    public int SimulationSeed=>simulationSeed;
+    public bool UsesPalletOrder=>usePalletOrder;
+    public bool IsPalletOrder=>Simulation?.Order!=null;
+    public FactorySimulationKernel Simulation {get;private set;}
+    public FactoryCommandChannel Commands {get;private set;}
+    public event Action FrameCompleted;
+    public bool CanPauseSimulation=>!Failed && (Running || Paused || (Simulation!=null && Simulation.HasPendingActions));
     public bool HasLogError=>Log!=null && !string.IsNullOrEmpty(Log.LastError);
     static string pendingRestartRun="",pendingRestartSource="";
     bool restarting;
@@ -35,21 +47,42 @@ public class FactoryProductionLine : MonoBehaviour
     AudioSource audioSource;
     AudioClip tone;
     GameObject[] stock;
+    [SerializeField] GameObject[] placedStockVisuals=Array.Empty<GameObject>();
     GameObject[] stockVisuals=Array.Empty<GameObject>();
+    int palletStockTotal;
+    FactoryMachineStation[] palletStations;
+    public IReadOnlyList<FactoryMachineStation> AllStations=>palletStations??stations;
     public IReadOnlyList<GameObject> StockVisuals=>stockVisuals;
-    public int StockTotal=>stock.Length;
-    public int StockRemaining=>stock.Count(s=>s && s.activeInHierarchy);
-    public int WorkInProgress=>parts.Count(p=>p && p.State!=FactoryPartState.Output);
-    public int PlacedOutput=>parts.Count(p=>p && p.State==FactoryPartState.Output);
+    public int StockTotal=>usePalletOrder?palletStockTotal:stock.Length;
+    public int StockRemaining=>usePalletOrder?Mathf.Max(0,palletStockTotal-CreatedCount):stock.Count(s=>s && s.activeInHierarchy);
+    public int WorkInProgress=>IsPalletOrder?Simulation.Order.InProgress:parts.Count(p=>p && p.State!=FactoryPartState.Output);
+    public int PlacedOutput=>IsPalletOrder?DeliveredCount:parts.Count(p=>p && p.State==FactoryPartState.Output);
     Vector3[] treadStarts;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetRestartLink(){pendingRestartRun=pendingRestartSource="";}
     void Awake()
     {
-        gameObject.AddComponent<FactorySceneAppearance>();
+        Simulation=new FactorySimulationKernel(simulationSeed);
+        Commands=new FactoryCommandChannel((kind,source,subject,detail,ok)=>Record(kind,source,subject,detail,ok));
+        Simulation.ActionEnded+=action=>Record(action.State==FactorySimulationKernel.ActionState.Completed?"ActionCompleted":"ActionCancelled","Simulation",action.Subject,action.Name);
+        Simulation.SignalExpired+=signal=>Record("SignalTimeout","Simulation",signal.Item,signal.Unit+" / "+signal.Slot+" / "+signal.Kind,false);
+        if(!GetComponent<FactorySceneAppearance>())gameObject.AddComponent<FactorySceneAppearance>();
         Application.targetFrameRate=60;QualitySettings.vSyncCount=0;
-        foreach(var station in stations)station.line=this;
+        palletStations=FindObjectsByType<FactoryMachineStation>(FindObjectsSortMode.None)
+            .Where(station=>station.gameObject.scene==gameObject.scene).ToArray();
+        foreach(var station in palletStations)
+        {
+            station.line=this;
+            Simulation.SetMachinePhase(station.id,(int)station.State);
+        }
+        palletStockTotal=FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None)
+            .Count(item=>item.gameObject.scene==gameObject.scene && item.Kind==FactoryCarryable.ItemKind.RawMaterial);
         faults.ResetFaults(faultsEnabled);
+        PrepareStock();
+        InitializeRun();
+    }
+    void PrepareStock()
+    {
         var availableStock=GameObject.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t=>t.name=="库存原料");
         // Clear the column nearest the rail before reaching over it to the next column.
         stock=(directStockPickup?availableStock.OrderByDescending(t=>Mathf.RoundToInt(t.position.x*1000)).ThenBy(t=>t.position.z):availableStock.OrderBy(t=>t.position.y).ThenBy(t=>t.position.x)).Select(t=>t.gameObject).ToArray();
@@ -58,10 +91,16 @@ public class FactoryProductionLine : MonoBehaviour
             stockVisuals=new GameObject[stock.Length];
             for(int i=0;i<stock.Length;i++)
             {
+                var placed=placedStockVisuals.FirstOrDefault(visual=>visual && visual.transform.parent==stock[i].transform);
+                if(placed){stockVisuals[i]=placed;continue;}
                 var visual=Instantiate(blankTemplate,stock[i].transform);stockVisuals[i]=visual;
                 visual.name="待加工原料 "+(i+1).ToString("D2");visual.transform.localPosition=Vector3.zero;visual.transform.localRotation=Quaternion.identity;
                 visual.SetActive(true);
-                foreach(var body in visual.GetComponentsInChildren<Rigidbody>(true)){body.isKinematic=true;Destroy(body);}
+                foreach(var body in visual.GetComponentsInChildren<Rigidbody>(true))
+                {
+                    body.isKinematic=true;
+                    if(Application.isPlaying)Destroy(body);else DestroyImmediate(body);
+                }
                 foreach(var mesh in visual.GetComponentsInChildren<MeshFilter>())
                 {
                     mesh.gameObject.layer=8;
@@ -70,6 +109,9 @@ public class FactoryProductionLine : MonoBehaviour
                 }
             }
         }
+    }
+    void InitializeRun()
+    {
         treadStarts=treads.Select(t=>t.position).ToArray();
         audioSource=gameObject.AddComponent<AudioSource>();audioSource.volume=.12f;
         tone=AudioClip.Create("设备提示",4410,1,44100,false);
@@ -80,27 +122,49 @@ public class FactoryProductionLine : MonoBehaviour
     }
     void Update()
     {
+        Simulation.Paused=Paused || Failed || Time.timeScale==0;
+        Simulation.Advance(WorkflowTiming.DeltaTime);
         if(Running && !Paused)
         {
             Elapsed+=Time.deltaTime;WorkflowElapsed+=WorkflowTiming.DeltaTime;
             int unavailable=stations.Count(s=>s.HasFault)+(mover.robot.IsDamaged || faults.Blocked(FactoryFaultKind.GripConfirmation)?1:0)+(faults.Blocked(FactoryFaultKind.FeedJam)?1:0);
             Downtime+=Time.deltaTime*unavailable;
-            MaxParallelMachines=Mathf.Max(MaxParallelMachines,stations.Count(s=>s.State==FactoryStationState.Processing));
+            MaxParallelMachines=Mathf.Max(MaxParallelMachines,(IsPalletOrder?palletStations:stations).Count(s=>s.State==FactoryStationState.Processing));
         }
         foreach(var station in stations)station.RefreshLamp();
     }
     void LateUpdate()
     {
-        if(!Running || Failed)return;
-        string error=StateConsistencyError();
-        if(error!=null)Halt("运行状态核验失败："+error);
+        if(Running && !Failed)
+        {
+            string error=StateConsistencyError();
+            if(error!=null)Halt("运行状态核验失败："+error);
+        }
+        FrameCompleted?.Invoke();
     }
     bool Reply(string command,string source,bool accepted,string message,FactoryAlarm alarm=null,int choice=-1)
     {
         LastCommandMessage=message;LastCommandAccepted=accepted;LastCommandAt=Time.unscaledTime;
+        if(!accepted)Commands?.Submit(command,source,"Line",message);
         Record(command,source,"Line",message,accepted,alarm,choice);return accepted;
     }
     public void Record(string type,string source,string objectId,string message,bool accepted=true,FactoryAlarm alarm=null,int choice=-1){Log?.Append(type,source,objectId,message,accepted,alarm,choice);}
+    public FactorySimulationKernel.TimedAction BeginTimedAction(string action,string objectId,float seconds,bool interruptible)
+    {
+        var scheduled=Simulation.Schedule(action,objectId,seconds,interruptible);
+        Record("ActionStarted","Simulation",objectId,action+" / "+seconds.ToString("F2")+"s");
+        return scheduled;
+    }
+
+    public bool StepSimulation(string source)
+    {
+        if(!Paused || Failed)return Reply("StepSimulation",source,false,"仿真须处于暂停状态");
+        if(!Simulation.HasPendingActions)return Reply("StepSimulation",source,false,"当前没有待推进的事件");
+        var command=Commands.Submit("StepSimulation",source,"Line");
+        var stepped=Simulation.Step();
+        Commands.Complete(command,stepped?null:"事件未推进");
+        return Reply("StepSimulation",source,stepped,stepped?"已推进一个事件":"当前没有待推进的事件");
+    }
     static bool PositiveFinite(float value)=>float.IsFinite(value) && value>0;
     public string ConfigurationError()
     {
@@ -114,24 +178,106 @@ public class FactoryProductionLine : MonoBehaviour
     }
     public bool StartOrder(string source="API")
     {
+        var palletDemo=FindAnyObjectByType<FactoryPalletTransfer>();
+        if(palletDemo && palletDemo.HasControl)return Reply("StartOrder",source,false,"整盘演示正在使用设备");
         if(Failed)return Reply("StartOrder",source,false,"已安全停止，请检查原因后重新开始");
         if(Running)return Reply("StartOrder",source,false,"订单已在运行，不能重复启动");
         if(Finished)return Reply("StartOrder",source,false,"订单已完成，请重新开始");
+        if(usePalletOrder)return StartPalletOrder(source);
         var railRobots=mover.carriage.parent.GetComponentsInChildren<RobotGrabController>();
         if(railRobots.Length!=1 || railRobots[0]!=mover.robot || !mover.robot.isActiveAndEnabled || !mover.robot.transform.IsChildOf(mover.carriage))return Reply("StartOrder",source,false,"轨道机械臂配置异常：仅允许一套活动机械臂，请重新打开主场景");
         if(mover.robot.IsDamaged)return Reply("StartOrder",source,false,"机械臂故障未解除，禁止启动");
         if(Target<=0 || Target>outputSlots.Length || Target>stations.Length*2 || (directStockPickup && Target>stockVisuals.Length))return Reply("StartOrder",source,false,"订单数量超过现有库存、工位或入库容量");
         string error=ConfigurationError()??StateConsistencyError();
         if(error!=null)return Reply("StartOrder",source,false,"启动状态核验失败："+error);
+        orderReceipt=Commands.Submit("StartOrder",source,"Line");
         Running=true;faults.ResetFaults(faultsEnabled);
         Log.CaptureOrderStart();
         Reply("StartOrder",source,true,"订单已启动");StartCoroutine(Schedule());return true;
     }
+
+    bool StartPalletOrder(string source)
+    {
+        if(Target<=0 || palletStockTotal<Target)return Reply("StartOrder",source,false,"订单数量超过现有原料库存");
+        if(palletOperations.Any(station=>!station || !station.machine || station.gameObject.scene!=gameObject.scene))
+            return Reply("StartOrder",source,false,"工序配置包含无效机床");
+        if(FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None).Any(item=>item.gameObject.scene==gameObject.scene
+            && !item.groundOnly && item.Kind==FactoryCarryable.ItemKind.Tray && item.HasCargo))
+            return Reply("StartOrder",source,false,"有已装夹的托盘，请从空盘状态启动订单");
+        Simulation.StartPalletOrder(Target,palletOrderCapacity);
+        orderReceipt=Commands.Submit("StartOrder",source,"Line");
+        Running=true;
+        Task="订单已启动，请到人工装夹台装夹原料并送料";
+        faults.ResetFaults(faultsEnabled);
+        Log.CaptureOrderStart();
+        return Reply("StartOrder",source,true,Task);
+    }
+
+    internal string CheckOrderClamp(FactoryCarryable tray,FactoryCarryable material)
+    {
+        if(!IsPalletOrder || !Running)return null;
+        if(!tray.MountedIn || !tray.MountedIn.IsFixtureBench)return "订单装夹须在人工装夹台进行";
+        return Simulation.Order.CanPrepare(material.ItemId);
+    }
+
+    internal void OrderClamped(FactoryCarryable tray,FactoryCarryable material)
+    {
+        if(!IsPalletOrder || !Running)return;
+        Simulation.Order.Prepare(material.ItemId);
+        Record("OrderClamped","Operator",material.ItemId,tray.ItemId+" / "+tray.FixtureModel);
+    }
+
+    internal bool OrderAdmit(FactoryCarryable tray,bool warehouse=false)
+    {
+        if(!IsPalletOrder || !Running)return true;
+        if(!tray.HasCargo)return false;
+        if(warehouse && Simulation.Order.IsFinished(tray.Cargo.ItemId))return true;
+        if(!Simulation.Order.Accept(tray.Cargo.ItemId))return false;
+        tray.SealLoad();
+        if(CreatedCount!=Simulation.Order.Started)
+        {
+            CreatedCount=Simulation.Order.Started;
+            Record("PartCreated","PalletOrder",tray.Cargo.ItemId,"订单投料 "+CreatedCount+" / "+Target);
+        }
+        return true;
+    }
+
+    internal void OrderProcessed(FactoryCarryable material)
+    {
+        if(!IsPalletOrder || !Running)return;
+        if(material.Operation<Mathf.Max(1,palletOperations.Length))
+        {
+            Record("OrderOperationProcessed","Device",material.ItemId,"工序已完成，等待转序至 "+palletOperations[material.Operation].name);
+            return;
+        }
+        if(!Simulation.Order.Finish(material.ItemId))return;
+        Record("OrderPartProcessed","Device",material.ItemId,"加工完成，等待人工卸夹领取");
+    }
+
+    internal FactoryMachineStation RequiredStation(FactoryCarryable tray)
+        => IsPalletOrder && Running && tray && tray.Operation<palletOperations.Length?palletOperations[tray.Operation]:null;
+
+    internal bool MayUnloadFinished(FactoryCarryable material)
+        => !IsPalletOrder || !Running || Simulation.Order.IsFinished(material.ItemId);
+
+    internal void ReportResource(string id,string type,Vector3 position,bool moving=false)
+        => Simulation.SetLocation(id,type,id,moving?FactorySimulationKernel.LocationState.InTransit:FactorySimulationKernel.LocationState.InPlace,
+            exclusive:false,x:position.x,y:position.y,z:position.z,hasPosition:true);
+
+    internal void OrderUnclamped(FactoryCarryable material)
+    {
+        if(!IsPalletOrder || !Running || !Simulation.Order.Release(material.ItemId))return;
+        DeliveredCount=Simulation.Order.Delivered;
+        Record("PartOutput","Operator",material.ItemId,"完成领取 "+DeliveredCount+" / "+Target);
+        if(Simulation.Order.Complete)CompleteOrder();
+    }
     public bool SetPaused(bool pause,string source="API")
     {
-        if(Failed || !Running)return Reply(pause?"Pause":"Resume",source,false,Failed?"安全停止不能直接继续，请检查原因后重新开始":"当前没有运行中的订单");
+        if(!CanPauseSimulation)return Reply(pause?"Pause":"Resume",source,false,Failed?"安全停止不能直接继续，请检查原因后重新开始":"当前没有运行中的仿真动作");
         if(Paused==pause)return Reply(pause?"Pause":"Resume",source,false,pause?"订单已经暂停":"订单已经在运行");
-        Paused=pause;Time.timeScale=pause?0:1;if(pause)GetComponent<FactoryMachiningAudio>()?.Silence();
+        var command=Commands.Submit(pause?"Pause":"Resume",source,"Line");
+        Paused=pause;Simulation.Paused=pause;Time.timeScale=pause?0:1;if(pause)GetComponent<FactoryMachiningAudio>()?.Silence();
+        Commands.Complete(command);
         return Reply(pause?"Pause":"Resume",source,true,pause?"订单已暂停":"订单已继续；未解除的故障仍保持联锁");
     }
     public bool SetFaultExercise(bool enabled,string source="API")
@@ -142,19 +288,28 @@ public class FactoryProductionLine : MonoBehaviour
     public bool SetSpeed(float speed,string source="API")
     {
         if(speed!=.5f && speed!=1 && speed!=1.5f && speed!=2 && speed!=3)return Reply("SetSpeed",source,false,"不支持该倍速");
-        WorkflowTiming.SetPlaybackSpeed(speed);return Reply("SetSpeed",source,true,"演示倍速已设为 "+speed+"×");
+        var command=Commands.Submit("SetSpeed",source,"Line");
+        WorkflowTiming.SetPlaybackSpeed(speed);
+        var okay=Commands.Complete(command,WorkflowTiming.PlaybackSpeed==speed?null:"倍速回读不一致");
+        return Reply("SetSpeed",source,okay,okay?"演示倍速已设为 "+speed+"×":"倍速回读不一致");
     }
     public bool ToggleRobotFault(string source="API")
     {
         if(Failed)return Reply("RobotFault",source,false,"安全停止后不能直接复位，请检查原因后重新开始");
-        mover.robot.ToggleDamage();return Reply("RobotFault",source,true,mover.robot.IsDamaged?"机械臂故障已置入，运动联锁保持":"机械臂故障已复位");
+        bool requested=!mover.robot.IsDamaged;
+        var command=Commands.Submit("RobotFault",source,mover.carriage.name);
+        mover.robot.ToggleDamage();
+        bool okay=Commands.Complete(command,mover.robot.IsDamaged==requested?null:"故障状态回读不一致");
+        return Reply("RobotFault",source,okay,okay?(requested?"机械臂故障已置入，运动联锁保持":"机械臂故障已复位"):"故障状态回读不一致");
     }
     public bool ResolveAlarm(FactoryAlarm alarm,int choice,string source="API")
     {
         bool known=alarm!=null && faults.alarms.Contains(alarm);
         if(Failed || !known || !alarm.active)return Reply("ResolveAlarm",source,false,"该报警已失效或产线已安全停止",known?alarm:null,choice);
         if(choice<0 || choice>=alarm.Options.Length)return Reply("ResolveAlarm",source,false,"无效的处置选项",alarm,choice);
+        var command=choice==0?Commands.Submit("ResolveAlarm",source,alarm.Id):null;
         bool accepted=faults.Answer(alarm,choice);
+        if(command!=null)Commands.Complete(command,accepted && !alarm.active?null:"故障仍处于联锁状态");
         return Reply("ResolveAlarm",source,accepted,alarm.Title+"："+(accepted?"已确认处置，后续动作仍须通过到位检查":alarm.feedback),alarm,choice);
     }
     public bool ExportRun(string source="API")
@@ -188,6 +343,7 @@ public class FactoryProductionLine : MonoBehaviour
     {
         if(Failed)return;
         Failed=true;Running=false;Task="安全停止："+error;Time.timeScale=0;
+        Commands.Complete(orderReceipt,error);
         StopAllCoroutines();mover.StopAllCoroutines();mover.robot.StopAllCoroutines();
         foreach(var station in stations){station.StopAllCoroutines();station.machine.StopAllCoroutines();}
         GetComponent<FactoryMachiningAudio>()?.Silence();Record("SafetyStop","System","Line",error,false);Log?.Export();Debug.LogError("[Factory] "+Task);
@@ -265,6 +421,20 @@ public class FactoryProductionLine : MonoBehaviour
     // Read the actual scene, including the brief handoffs before release/withdrawal finishes.
     public string StateConsistencyError()
     {
+        if(IsPalletOrder)
+        {
+            var order=Simulation.Order;
+            if(CreatedCount!=order.Started || DeliveredCount!=order.Delivered || order.Bound>palletOrderCapacity
+                || order.Delivered>order.Started || order.Started>order.Target)return "整盘订单计数或在制上限不一致";
+            for(int i=0;i<palletStations.Length;i++)
+            {
+                var station=palletStations[i];
+                if(!station || !station.Pallet)continue;
+                if(station.Pallet.transform.parent!=station.machine.carriage)return "整盘与机床工作台占用不一致";
+                for(int j=0;j<i;j++)if(palletStations[j] && palletStations[j].Pallet==station.Pallet)return "同一托盘被多台机床占用";
+            }
+            return null;
+        }
         if(CreatedCount<0 || DeliveredCount<0 || DeliveredCount>CreatedCount || CreatedCount>Target || parts.Count!=CreatedCount)return "投料、入库计数与工件数量不一致";
         if(directStockPickup && StockRemaining+CreatedCount!=StockTotal)return "剩余库存与实际投料数量不一致";
         if(directStockPickup)
@@ -290,6 +460,11 @@ public class FactoryProductionLine : MonoBehaviour
         foreach(var station in stations)
         {
             string label="机床 "+(station.id+1)+" ";
+            if(station.Pallet)
+            {
+                if(station.Part || station.Pallet.transform.parent!=station.machine.carriage)return label+"整盘占用与工作台回读不一致";
+                continue;
+            }
             if(station.StartedCount<station.CompletedCount || station.CompletedCount<0)return label+"加工、入库计数不一致";
             if((int)station.State<0 || (int)station.State>(int)FactoryStationState.Fault)return label+"状态无效";
             if(station.State==FactoryStationState.Idle && station.Part)return label+"空闲却仍占用工件";
@@ -314,6 +489,7 @@ public class FactoryProductionLine : MonoBehaviour
     }
     public string CompletionError()
     {
+        if(IsPalletOrder)return Simulation.Order.Complete?StateConsistencyError():"整盘订单尚未完成全部工件领取";
         if(CreatedCount!=Target || DeliveredCount!=Target)return "投料或入库计数未达到订单数量";
         if(parts.Count!=Target || parts.Any(p=>!p) || parts.Select(p=>p.Id).Any(string.IsNullOrEmpty) || parts.Select(p=>p.Id).Distinct().Count()!=Target)return "工件对象缺失或编号重复";
         if(parts.Any(p=>p.State!=FactoryPartState.Output || !p.gameObject.activeInHierarchy || !p.HasFinishedVisual || (p.blank && p.blank.activeInHierarchy)))return "存在未入库、隐藏或未完成加工的工件";
@@ -327,6 +503,8 @@ public class FactoryProductionLine : MonoBehaviour
         string error=CompletionError();
         if(error!=null){Halt("结单核验失败："+error);return;}
         Running=false;Finished=true;Task="订单完成："+DeliveredCount+" 件阶梯轴已入库";audioSource.PlayOneShot(tone);
+        if(IsPalletOrder)Task="订单完成："+DeliveredCount+" 件已加工并领取";
+        Commands.Complete(orderReceipt);
         Record("OrderReconciled","Scheduler","Line","工件、入库、设备释放与库存核对通过");
         Record("OrderCompleted","Scheduler","Line",Task);Log.Export();
         Debug.Log("[Factory] ORDER COMPLETE count="+DeliveredCount+" parallel="+MaxParallelMachines+" score="+Score);

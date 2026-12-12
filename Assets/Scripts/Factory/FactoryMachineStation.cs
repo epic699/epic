@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class FactoryMachineStation : MonoBehaviour
 {
@@ -14,11 +15,26 @@ public class FactoryMachineStation : MonoBehaviour
     public Transform frame;
     public Vector3 loadPoint,approachPoint,holdPoint;
     public Quaternion entryRotation,blankRotation,shaftRotation;
-    public FactoryStationState State=FactoryStationState.Idle;
+    [SerializeField,FormerlySerializedAs("State")] FactoryStationState initialState=FactoryStationState.Idle;
+    public FactoryStationState State
+    {
+        get=>line && line.Simulation!=null?(FactoryStationState)line.Simulation.MachinePhase(id,(int)initialState):initialState;
+        set
+        {
+            if(line && line.Simulation!=null)line.Simulation.SetMachinePhase(id,(int)value);
+            else initialState=value;
+        }
+    }
     public FactoryWorkpiece Part;
+    public FactoryCarryable Pallet {get;private set;}
+    public bool PalletClamped {get;private set;}
     public int StartedCount,CompletedCount;
     public float progress,waitSince;
     public float processSeconds=30;
+    [SerializeField] string fixtureModel="TP-JZ-01", palletInterface="TP-JZ-01";
+    [SerializeField] int[] supportedOperations={0,1,2};
+    [SerializeField,Min(.01f)] float toolChangeSeconds=1.2f;
+    [SerializeField,Min(.01f)] float palletClampSeconds=.55f;
     public bool ArmClear=true;
     public FactoryProductionLine line;
     MaterialPropertyBlock lampBlock;
@@ -27,6 +43,72 @@ public class FactoryMachineStation : MonoBehaviour
     public Vector3 Point(Vector3 local)=>frame.TransformPoint(local);
     public Quaternion Rotation(Quaternion local)=>frame.rotation*local;
     public bool HasFault=>line.faults.Blocked(FactoryFaultKind.DoorSensor,id);
+
+    public string PalletError(FactoryCarryable tray,bool allowWaiting=false)
+    {
+        if(tray.FixtureModel!=fixtureModel)return "机床不兼容夹具型号 "+tray.FixtureModel;
+        if(tray.PalletInterface!=palletInterface)return "托盘定位接口不匹配";
+        if(tray.HasCargo && !supportedOperations.Contains(tray.Operation))return "机床不支持工序 "+(tray.Operation+1);
+        if(!allowWaiting && (HasFault || machine.IsBusy || machine.IsProcessing))return "机床尚未可用";
+        return null;
+    }
+
+    public IEnumerator ProcessPallet(FactoryCarryable tray)
+    {
+        if(!line.Simulation.ReserveMachine(id,tray.ItemId))yield break;
+        machine.IsBusy=true;
+        Pallet=tray;
+        State=FactoryStationState.Loading;
+        if(line.IsPalletOrder)
+        {
+            var alarm=line.faults.Trigger(FactoryFaultKind.DoorSensor,line.CreatedCount,id);
+            if(alarm!=null)
+            {
+                State=FactoryStationState.Fault;
+                while(alarm.active)yield return null;
+                State=FactoryStationState.Loading;
+            }
+        }
+        if(!machine.TableIsLoading || !machine.DoorIsOpen || tray.transform.parent!=machine.carriage)
+        {
+            machine.IsBusy=false;
+            Pallet=null;
+            line.Simulation.ReleaseMachine(id,tray.ItemId);
+            State=FactoryStationState.Idle;
+            yield break;
+        }
+        var locating=line.BeginTimedAction("MachineClamp",tray.ItemId,palletClampSeconds,false);
+        while(locating.State==FactorySimulationKernel.ActionState.Running)yield return null;
+        if(tray.transform.parent!=machine.carriage)yield break;
+        PalletClamped=true;
+        yield return machine.Process(tray.transform);
+        if(!machine.IsProcessing || machine.DoorIsOpen || machine.DoorIsMoving)yield break;
+        var change=line.BeginTimedAction("ToolChange",tray.ItemId,toolChangeSeconds,false);
+        while(change.State==FactorySimulationKernel.ActionState.Running)yield return null;
+        var job=line.BeginTimedAction("PalletMachining",tray.ItemId,processSeconds,false);
+        State=FactoryStationState.Processing;
+        var rest=spindle?spindle.localRotation:Quaternion.identity;
+        double last=line.Simulation.Now;
+        while(job.State==FactorySimulationKernel.ActionState.Running)
+        {
+            double now=line.Simulation.Now;
+            if(spindle)spindle.Rotate(Vector3.up,(float)(480*(now-last)),Space.World);
+            last=now;
+            progress=(float)job.ProgressAt(now);
+            yield return null;
+        }
+        if(spindle)spindle.localRotation=rest;
+        yield return machine.ReturnTable();
+        var releasing=line.BeginTimedAction("MachineUnclamp",tray.ItemId,palletClampSeconds,false);
+        while(releasing.State==FactorySimulationKernel.ActionState.Running)yield return null;
+        PalletClamped=false;
+        progress=1;
+        State=FactoryStationState.Idle;
+        machine.IsBusy=false;
+        Pallet=null;
+        line.Simulation.ReleaseMachine(id,tray.ItemId);
+        if(machine.TableIsLoading && machine.DoorIsOpen)tray.AdvanceOperation();
+    }
     public void BeginProcessing()
     {
         StartedCount++;StartCoroutine(Process());
@@ -44,10 +126,12 @@ public class FactoryMachineStation : MonoBehaviour
         State=FactoryStationState.Processing;Part.State=FactoryPartState.Machining;
         line.Record("MachiningStarted","Device",Part.Id,"CNC "+(id+1));
         Quaternion rest=spindle?spindle.localRotation:Quaternion.identity;
-        for(float t=0;t<processSeconds || line.Paused;)
+        var machining=line.BeginTimedAction("Machining",Part.Id,processSeconds,false);
+        while(machining.State==FactorySimulationKernel.ActionState.Running || line.Paused)
         {
-            t+=WorkflowTiming.DeltaTime;progress=Mathf.Clamp01(t/processSeconds);
-            if(spindle)spindle.Rotate(Vector3.up,480*WorkflowTiming.DeltaTime,Space.World);
+            if(line.Failed)yield break;
+            progress=(float)machining.ProgressAt(line.Simulation.Now);
+            if(spindle && !line.Paused)spindle.Rotate(Vector3.up,480*WorkflowTiming.DeltaTime,Space.World);
             yield return null;
         }
         if(spindle)spindle.localRotation=rest;

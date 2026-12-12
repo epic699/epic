@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 // Compact live monitor. Expanding a row never changes the production state.
@@ -10,14 +11,25 @@ public class FactoryMachinePanel : MonoBehaviour
     Font font;
     Texture2D pixel;
     GUIStyle text,small,heading,rowButton;
+    FactoryMachineStation[] sceneStations;
+    FactoryPalletTransfer palletTransfer;
+    public FactoryMachineStation[] Stations=>sceneStations??line.stations;
     static readonly string[] states={"空闲","上料中","加工中","等待取件","下料中","故障"};
     readonly Color green=new Color(.56f,.81f,.76f),yellow=new Color(.87f,.70f,.43f),red=new Color(.94f,.53f,.38f);
     float Width=>264;
-    float Height=>collapsed?44:52+line.stations.Length*42+(selected>=0?146:0)+76;
+    float Height=>collapsed?44:52+Stations.Length*42+(selected>=0?176:0)+76;
     Rect PanelRect=>new Rect(1920-Width-24,24,Width,line?Height:34);
     void OnEnable(){active=this;}
     void OnDisable(){if(active==this)active=null;}
     void Awake(){font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",18);pixel=new Texture2D(1,1);pixel.SetPixel(0,0,Color.white);pixel.Apply();}
+    void Start()
+    {
+        if(!line)return;
+        var other=FindObjectsByType<FactoryMachineStation>(FindObjectsSortMode.None)
+            .Where(station=>station && station.gameObject.scene==line.gameObject.scene && !line.stations.Contains(station)).OrderBy(station=>station.id);
+        sceneStations=line.stations.Concat(other).ToArray();
+        palletTransfer=FindAnyObjectByType<FactoryPalletTransfer>();
+    }
     void OnDestroy(){if(pixel)Destroy(pixel);if(font)Destroy(font);}
     public static bool PointerOver(Vector2 screen)
     {
@@ -48,14 +60,14 @@ public class FactoryMachinePanel : MonoBehaviour
         if(!line||line.stations==null)return;
         var oldMatrix=GUI.matrix;float scale=Screen.width/1920f;GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));Styles();
         var panel=PanelRect;FactoryGUI.Panel(panel);
-        GUI.Label(new Rect(panel.x+16,panel.y+10,180,26),"设备  /  06",heading);
+        GUI.Label(new Rect(panel.x+16,panel.y+10,180,26),"设备  /  "+Stations.Length.ToString("D2"),heading);
         if(GUI.Button(new Rect(panel.xMax-44,panel.y+9,30,25),collapsed?"＋":"－")){collapsed=!collapsed;}
         if(!collapsed)
         {
             float y=panel.y+50;
-            for(int i=0;i<line.stations.Length;i++)
+            for(int i=0;i<Stations.Length;i++)
             {
-                var station=line.stations[i];if(!station)continue;
+                var station=Stations[i];if(!station)continue;
                 var row=new Rect(panel.x+9,y,Width-18,36);
                 if(GUI.Button(row,"",rowButton))selected=selected==i?-1:i;
                 if(selected==i)Fill(new Rect(row.x,row.y,3,row.height),FactoryGUI.Accent);
@@ -67,16 +79,17 @@ public class FactoryMachinePanel : MonoBehaviour
                 Fill(new Rect(row.x+25,row.yMax-4,(row.width-32)*Mathf.Clamp01(station.progress),2),Tint(station));
                 y+=42;
             }
-            if(selected>=0&&selected<line.stations.Length)
+            if(selected>=0&&selected<Stations.Length)
             {
-                var s=line.stations[selected];Fill(new Rect(panel.x+10,y+4,Width-20,1),new Color(.35f,.4f,.44f));
+                var s=Stations[selected];Fill(new Rect(panel.x+10,y+4,Width-20,1),new Color(.35f,.4f,.44f));
                 GUI.Label(new Rect(panel.x+13,y+11,Width-26,24),"机床 "+(s.id+1).ToString("D2")+" · "+Status(s),heading);
-                GUI.Label(new Rect(panel.x+13,y+37,Width-26,24),"工件："+(s.Part?s.Part.Id:s.State==FactoryStationState.Loading?"等待到位":"无"),small);
+                GUI.Label(new Rect(panel.x+13,y+37,Width-26,24),"工件："+(s.Part?s.Part.Id:s.Pallet?s.Pallet.name:s.State==FactoryStationState.Loading?"等待到位":"无"),small);
                 GUI.Label(new Rect(panel.x+13,y+62,Width-26,24),"本批入库："+s.CompletedCount+" / 2 件",small);
                 string remaining=s.State==FactoryStationState.Processing?"剩余约 "+Mathf.CeilToInt((1-s.progress)*s.processSeconds/WorkflowTiming.EffectiveSpeed)+" 秒":s.State==FactoryStationState.Ready?"加工完成，等待机械臂取件":"加工进度："+Mathf.RoundToInt(s.progress*100)+"%";
                 GUI.Label(new Rect(panel.x+13,y+87,Width-26,24),remaining,small);
                 GUI.Label(new Rect(panel.x+13,y+112,Width-26,24),s.HasFault?"报警：门到位异常":"报警：无",small);
-                y+=146;
+                if(palletTransfer && GUI.Button(new Rect(panel.x+13,y+137,Width-26,27),"设为下一盘加工机床",rowButton))palletTransfer.TrySelectStation(s);
+                y+=176;
             }
             Fill(new Rect(panel.x+10,y+4,Width-20,1),new Color(.35f,.4f,.44f));
             GUI.Label(new Rect(panel.x+13,y+13,Width-26,24),"待投 "+line.StockRemaining+"  ·  在制 "+line.WorkInProgress,small);

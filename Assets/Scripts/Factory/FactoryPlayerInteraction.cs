@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 public class FactoryPlayerInteraction : MonoBehaviour
 {
     FirstPersonWalker walker;
+    FactoryCarryInteraction carry;
     FactoryProductionLine line;
     FactoryMachinePanel panel;
     Transform terminal;
@@ -12,15 +13,23 @@ public class FactoryPlayerInteraction : MonoBehaviour
     bool terminalTarget, open;
     Font font;
     Collider terminalCollider;
+    Renderer[] passages=System.Array.Empty<Renderer>();
+    Renderer currentPassage;
+    float nextPositionReport;
+    [SerializeField,Min(.1f)] float positionReportInterval=.5f;
     readonly System.Collections.Generic.List<Collider> addedColliders=new System.Collections.Generic.List<Collider>();
     public Transform Terminal=>terminal;
+    public bool HasInteractionTarget=>terminalTarget || target;
     public string CommandSource=>target?"MachineTerminal:CNC"+(target.id+1).ToString("D2"):"OriginalComputer";
     void Start()
     {
         walker=GetComponent<FirstPersonWalker>();
+        carry=GetComponent<FactoryCarryInteraction>();
         line=FindFirstObjectByType<FactoryProductionLine>();
         if(!line)return;
         panel=line.GetComponent<FactoryMachinePanel>();
+        var hall=FindFirstObjectByType<FactoryHallEnvironment>();
+        if(hall)passages=System.Array.FindAll(hall.GetComponentsInChildren<Renderer>(),r=>r.name=="Pedestrian lane");
         font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",22);
         // Screen.001 and Keyboard.001 belong to this mesh in the original FBX.
         var original=GameObject.Find("临时11.7");
@@ -42,7 +51,9 @@ public class FactoryPlayerInteraction : MonoBehaviour
     void Update()
     {
         if(!line || !walker.IsFirstPerson){if(open)Close();return;}
+        ReportOperatorPosition();
         var keyboard=Keyboard.current;
+        if(line.Paused && keyboard!=null && keyboard.nKey.wasPressedThisFrame)line.StepSimulation("Keyboard:N");
         if(open)
         {
             if(keyboard!=null && (keyboard.escapeKey.wasPressedThisFrame || keyboard.eKey.wasPressedThisFrame))Close();
@@ -51,16 +62,46 @@ public class FactoryPlayerInteraction : MonoBehaviour
         if(Cursor.lockState!=CursorLockMode.Locked){target=null;terminalTarget=false;return;}
         var camera=walker.firstPersonCamera;if(!camera)return;
         var ray=camera.ViewportPointToRay(new Vector3(.5f,.5f,0));
+        bool pressed=keyboard!=null && keyboard.eKey.wasPressedThisFrame;
+        if(carry && carry.HandleInput(ray,pressed)){target=null;terminalTarget=false;return;}
         FindTarget(ray);
-        if(keyboard!=null && keyboard.eKey.wasPressedThisFrame)TryInteract(ray);
+        if(pressed)TryInteract(ray);
     }
+
+    void ReportOperatorPosition()
+    {
+        var point=transform.position;
+        if(Time.unscaledTime>=nextPositionReport)
+        {
+            nextPositionReport=Time.unscaledTime+positionReportInterval;
+            line.ReportResource("operator-01","Operator",point);
+            line.Record("OperatorPosition","Player","operator-01",FormattablePosition(point));
+        }
+        Renderer passage=null;
+        foreach(var lane in passages)
+        {
+            if(!lane || !lane.gameObject.activeInHierarchy)continue;
+            var bounds=lane.bounds;
+            if(point.x<bounds.min.x || point.x>bounds.max.x || point.z<bounds.min.z || point.z>bounds.max.z)continue;
+            passage=lane;
+            break;
+        }
+        if(passage==currentPassage)return;
+        string position=FormattablePosition(point);
+        if(currentPassage)line.Record("PassageExited","Player","operator-01",FactoryObjectIdentity.PathFor(currentPassage.transform)+" "+position);
+        currentPassage=passage;
+        if(passage)line.Record("PassageEntered","Player","operator-01",FactoryObjectIdentity.PathFor(passage.transform)+" "+position);
+    }
+
+    static string FormattablePosition(Vector3 point)
+        => System.FormattableString.Invariant($"x={point.x:F3} y={point.y:F3} z={point.z:F3}");
     void FindTarget(Ray ray)
     {
         target=null;terminalTarget=false;
         if(Physics.Raycast(ray,out var hit,3f,~0,QueryTriggerInteraction.Ignore))
         {
             terminalTarget=terminalCollider && hit.collider==terminalCollider;
-            foreach(var station in line.stations)
+            foreach(var station in panel?panel.Stations:line.stations)
                 if(station && (hit.transform.IsChildOf(station.transform) || (station.frame && hit.transform.IsChildOf(station.frame)))){target=station;break;}
         }
     }
@@ -69,7 +110,7 @@ public class FactoryPlayerInteraction : MonoBehaviour
         if(!line || !walker.IsFirstPerson || open)return false;
         FindTarget(ray);if(!terminalTarget && !target)return false;
         open=true;walker.SetInteractionOpen(true);
-        if(panel){panel.collapsed=false;panel.selected=target?System.Array.IndexOf(line.stations,target):-1;}
+        if(panel){panel.collapsed=false;panel.selected=target?System.Array.IndexOf(panel.Stations,target):-1;}
         return true;
     }
     public void Close(){open=false;if(walker)walker.SetInteractionOpen(false);}

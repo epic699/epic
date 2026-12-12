@@ -101,7 +101,7 @@ public static class FactoryExperienceValidation
             Require(!GameObject.Find("Production control computer"),"An extra computer was generated.");
             var terminalCollider=terminal.GetComponent<Collider>();Require(terminalCollider,"Original computer has no physical collider.");
             var desk=terminal.parent.Find("Cube.010");Require(desk.GetComponent<Collider>(),"Original desk has no physical collider.");
-            var fence=GameObject.Find("围网");
+            foreach(var fence in FactoryLayoutMenu.FenceGroups(line.gameObject.scene))
             foreach(var mesh in fence.GetComponentsInChildren<MeshFilter>())
             {
                 Require(mesh.GetComponent<Collider>() && mesh.gameObject.layer==8,"Fence is missing from collision checks: "+mesh.name);

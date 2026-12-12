@@ -49,13 +49,17 @@ public class RobotGrabController : MonoBehaviour
             fingerHome[i] = fingers[i].localPosition;
             fingerOpen[i] = fingerHome[i] + fingerSlideAxes[i] * .035f;
         }
-        restPosition = item.position;
-        restRotation = item.rotation;
+        if (item)
+        {
+            restPosition = item.position;
+            restRotation = item.rotation;
+        }
         gripOrientation = grip.rotation;
         uiFont = Font.CreateDynamicFontFromOSFont("Microsoft YaHei", 22);
-        foreach (var collider in GetComponentsInChildren<Collider>())
-            foreach (var itemCollider in item.GetComponentsInChildren<Collider>())
-                Physics.IgnoreCollision(collider, itemCollider);
+        if (item)
+            foreach (var collider in GetComponentsInChildren<Collider>())
+                foreach (var itemCollider in item.GetComponentsInChildren<Collider>())
+                    Physics.IgnoreCollision(collider, itemCollider);
         SetFingers(1);
         robotRenderers = GetComponentsInChildren<Renderer>();
         originalAppearance = new MaterialPropertyBlock[robotRenderers.Length];

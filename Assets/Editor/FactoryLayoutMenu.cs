@@ -1,11 +1,20 @@
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 
 public static class FactoryLayoutMenu
 {
+    internal static IEnumerable<Transform> FenceGroups(Scene scene)
+    {
+        return scene.GetRootGameObjects()
+            .SelectMany(root => root.GetComponentsInChildren<Transform>())
+            .Where(group => group.name == "围网" || group.name == "工作区1围网" || group.name == "仓库区围网");
+    }
+
     [MenuItem("EPIC/打开生产线模型布局")]
     public static void Open()
     {

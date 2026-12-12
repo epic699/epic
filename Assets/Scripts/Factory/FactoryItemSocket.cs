@@ -1,0 +1,106 @@
+using UnityEngine;
+
+// A support surface whose origin is the center of the item footprint.
+public sealed class FactoryItemSocket : MonoBehaviour
+{
+    [SerializeField] FactoryCarryable.ItemKind accepts;
+    [SerializeField] string slotId;
+    [SerializeField,Min(.001f)] float positionTolerance=.015f;
+    [SerializeField,Min(.1f)] float angleTolerance=3f;
+    [SerializeField] bool autoAlign=true;
+    [SerializeField] bool canRecoverHere=true;
+    [SerializeField] bool authoredItemOrigin;
+    string generatedId;
+
+    public FactoryCarryable Occupant { get; private set; }
+    public FactoryCarryable Owner => GetComponentInParent<FactoryCarryable>();
+    public bool IsFixtureBench=>GetComponentInParent<FactoryFixtureBench>()!=null;
+    public bool CanRecoverHere=>canRecoverHere;
+    public float PositionTolerance=>positionTolerance;
+    public float AngleTolerance=>angleTolerance;
+    public bool AutoAlign=>autoAlign;
+    public string SlotId => !string.IsNullOrWhiteSpace(slotId)?slotId:(generatedId??=FactoryObjectIdentity.PathFor(transform));
+
+    void Awake() => generatedId=FactoryObjectIdentity.PathFor(transform);
+
+    public bool Accepts(FactoryCarryable item) => item && !item.groundOnly && item.Kind==accepts;
+
+    public bool CanReceive(FactoryCarryable item)
+    {
+        var owner=Owner;
+        return isActiveAndEnabled && Accepts(item) && !Occupant && (!owner || !owner.IsLoadSealed)
+            && !transform.IsChildOf(item.transform);
+    }
+
+    public Pose Placement(FactoryCarryable item) => authoredItemOrigin?new Pose(transform.position,transform.rotation):Placement(item,transform.position,transform.rotation);
+
+    public static Pose Placement(FactoryCarryable item,Vector3 surface,Quaternion orientation)
+    {
+        var rotation=orientation*Quaternion.Inverse(Quaternion.LookRotation(item.frontLocal,item.upLocal));
+        var up=orientation*Vector3.up;
+        var scale=item.transform.lossyScale;
+        var bounds=item.LocalBounds;
+        var half=Vector3.Scale(bounds.extents,new Vector3(Mathf.Abs(scale.x),Mathf.Abs(scale.y),Mathf.Abs(scale.z)));
+        var localUp=Quaternion.Inverse(rotation)*up;
+        float height=Mathf.Abs(localUp.x)*half.x+Mathf.Abs(localUp.y)*half.y+Mathf.Abs(localUp.z)*half.z;
+        var offset=rotation*Vector3.Scale(bounds.center,scale);
+        return new Pose(surface+up*height-offset,rotation);
+    }
+
+    public bool TryMount(FactoryCarryable item)
+    {
+        if(!CanReceive(item) || (!item.IsHeld && !item.IsTransferLocked))return false;
+        var owner=Owner;
+        bool clamp=owner && item.Kind==FactoryCarryable.ItemKind.RawMaterial;
+        if(clamp && owner.CheckOrderClamp(item)!=null)return false;
+        var pose=Placement(item);
+        if(!autoAlign && AlignmentError(item,pose)!=null)return false;
+        if(!item.RecordPlacement(SlotId,FactorySimulationKernel.LocationState.InPlace))return false;
+        item.Mount(this,pose);
+        Occupant=item;
+        item.RefreshLedger();
+        if(owner)owner.RefreshCollisionGeometry();
+        if(owner)owner.RefreshLedger();
+        if(clamp)owner.OrderClamped(item);
+        Physics.SyncTransforms();
+        return true;
+    }
+
+    internal void Remove(FactoryCarryable item)
+    {
+        if(Occupant!=item)return;
+        Occupant=null;
+        if(Owner)Owner.RefreshCollisionGeometry();
+        if(Owner && IsSealedWorkpieceRemoval(item))Owner.ClearSealAfterUnload();
+        if(Owner)Owner.RefreshLedger();
+        if(Owner && item.Kind==FactoryCarryable.ItemKind.RawMaterial)Owner.OrderUnclamped(item);
+    }
+
+    bool IsSealedWorkpieceRemoval(FactoryCarryable item)
+        => item.Kind==FactoryCarryable.ItemKind.RawMaterial && item.Operation>0 && Owner.MountedIn && Owner.MountedIn.IsFixtureBench;
+
+    public string AlignmentError(FactoryCarryable item) => AlignmentError(item,Placement(item));
+
+    string AlignmentError(FactoryCarryable item,Pose pose)
+    {
+        float distance=Vector3.Distance(item.transform.position,pose.position);
+        float angle=Quaternion.Angle(item.transform.rotation,pose.rotation);
+        return distance<=positionTolerance && angle<=angleTolerance?null:$"落位偏差 {distance:F3} 米 / {angle:F1} 度";
+    }
+}
+
+internal static class FactoryObjectIdentity
+{
+    public static string SlotFor(Transform anchor)
+    {
+        var socket=anchor.GetComponent<FactoryItemSocket>();
+        return socket?socket.SlotId:PathFor(anchor);
+    }
+
+    public static string PathFor(Transform item)
+    {
+        string path="";
+        for(var node=item;node;node=node.parent)path="/"+node.name+"["+node.GetSiblingIndex()+"]"+path;
+        return item.gameObject.scene.name+path;
+    }
+}

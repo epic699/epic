@@ -1,0 +1,17 @@
+{
+    "passed": true,
+    "faultExercise": false,
+    "finalReadBack": true,
+    "finishedReturnedToWarehouse": true,
+    "started": 12,
+    "produced": 12,
+    "claimed": 12,
+    "uniqueTrays": 3,
+    "wrongResponses": 0,
+    "resolvedAlarms": 0,
+    "peakBound": 1,
+    "seconds": 2879.95489436388,
+    "scene": "Assets/Scenes/FactoryLayout.unity",
+    "runDirectory": "FactoryRuns/20261211T164555591-81414b1b53fb4cc2ba2263595a41661e",
+    "error": ""
+}

@@ -32,6 +32,17 @@ public class FirstPersonWalker : MonoBehaviour
     [Range(-89f, 0f)] public float minPitch = -85f;
     [Range(0f, 89f)] public float maxPitch = 85f;
 
+    [Header("手持物体视角限制")]
+    [SerializeField, InspectorName("开始减速位置"), Range(0f, .95f)]
+    [Tooltip("0 是画面中心，1 是边缘。数值越大，越晚开始减速。")]
+    float carryResistanceStart = .05f;
+    [SerializeField, InspectorName("视角边缘限制"), Range(.1f, 1f)]
+    [Tooltip("手持物体中心最多能偏离到画面的什么位置。")]
+    float carryScreenEdge = .97f;
+    [SerializeField, InspectorName("中段转动灵活度"), Range(0f, 1f)]
+    [Tooltip("数值越大，从开始减速到边缘这段越容易拖动。")]
+    float carryTurnResponse = .2f;
+
     [Header("与全景视图联动")]
     [Tooltip("第一人称相机，进入漫游时启用")]
     public Camera firstPersonCamera;
@@ -59,6 +70,8 @@ public class FirstPersonWalker : MonoBehaviour
     public bool IsFirstPerson => firstPerson;
     public bool InteractionOpen { get; private set; }
     FactoryPlayerInteraction interaction;
+    FactoryCarryInteraction carry;
+    FactoryRestrictedZone[] equipmentZones;
 
     Vector3 spawnPosition;
     float spawnYaw;
@@ -68,6 +81,9 @@ public class FirstPersonWalker : MonoBehaviour
         controller = GetComponent<CharacterController>();
         interaction=GetComponent<FactoryPlayerInteraction>();
         if(!interaction)interaction=gameObject.AddComponent<FactoryPlayerInteraction>();
+        carry=GetComponent<FactoryCarryInteraction>();
+        if(!carry)carry=gameObject.AddComponent<FactoryCarryInteraction>();
+        equipmentZones=FindObjectsByType<FactoryRestrictedZone>(FindObjectsSortMode.None);
         if (head == null && firstPersonCamera != null) head = firstPersonCamera.transform;
         if (firstPersonCamera == null && head != null) firstPersonCamera = head.GetComponent<Camera>();
 
@@ -136,11 +152,56 @@ public class FirstPersonWalker : MonoBehaviour
 
     void Look(Vector2 delta)
     {
-        yaw += delta.x * mouseSensitivity;
-        pitch = Mathf.Clamp(pitch - delta.y * mouseSensitivity, minPitch, maxPitch);
+        float nextYaw=yaw+delta.x*mouseSensitivity;
+        float nextPitch=Mathf.Clamp(pitch-delta.y*mouseSensitivity,minPitch,maxPitch);
+        if(head && firstPersonCamera && carry && carry.IsHolding)
+        {
+            float turn=nextYaw-yaw, tilt=nextPitch-pitch;
+            if(turn*turn+tilt*tilt>.0000001f)
+            {
+                float screenEdge=carryScreenEdge;
+                float resistanceStart=Mathf.Min(carryResistanceStart,screenEdge-.01f);
+                float current=HeldScreenEdge(yaw,pitch);
+                float proposed=HeldScreenEdge(nextYaw,nextPitch);
+                if(proposed>current+.0001f)
+                {
+                    float midpoint=(current+Mathf.Min(proposed,screenEdge))*.5f;
+                    float remaining=1f-Mathf.InverseLerp(resistanceStart,screenEdge,midpoint);
+                    float fraction=remaining*Mathf.Lerp(remaining,1f,carryTurnResponse);
+                    float limit=Mathf.Max(current,screenEdge);
+                    if(HeldScreenEdge(yaw+turn*fraction,pitch+tilt*fraction)>limit)
+                    {
+                        float low=0f,high=fraction;
+                        for(int i=0;i<7;i++)
+                        {
+                            float middle=(low+high)*.5f;
+                            if(HeldScreenEdge(yaw+turn*middle,pitch+tilt*middle)<=limit)low=middle;
+                            else high=middle;
+                        }
+                        fraction=low;
+                    }
+                    nextYaw=yaw+turn*fraction;
+                    nextPitch=pitch+tilt*fraction;
+                }
+            }
+        }
+        yaw=nextYaw;
+        pitch=nextPitch;
 
         transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         if (head != null) head.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+    }
+
+    float HeldScreenEdge(float candidateYaw,float candidatePitch)
+    {
+        var body=Quaternion.Euler(0f,candidateYaw,0f);
+        var view=body*Quaternion.Euler(Mathf.Clamp(candidatePitch,minPitch,maxPitch),0f,0f);
+        var eye=transform.position+body*Vector3.Scale(head.localPosition,transform.lossyScale);
+        var center=carry.ViewCenter(head.position,head.forward,eye,view*Vector3.forward);
+        var local=Quaternion.Inverse(view)*(center-eye);
+        if(local.z<=.001f)return float.PositiveInfinity;
+        float halfHeight=local.z*Mathf.Tan(firstPersonCamera.fieldOfView*.5f*Mathf.Deg2Rad);
+        return Mathf.Max(Mathf.Abs(local.x)/(halfHeight*firstPersonCamera.aspect),Mathf.Abs(local.y)/halfHeight);
     }
 
     // ---------------- 移动 ----------------
@@ -193,7 +254,16 @@ public class FirstPersonWalker : MonoBehaviour
         verticalVelocity = Mathf.Max(verticalVelocity + gravity * dt, -50f);
 
         Vector3 motion = horizontalVelocity + Vector3.up * verticalVelocity;
-        lastFlags = controller.Move(motion * dt);
+        var displacement=motion*dt;
+        float allowed=1f;
+        foreach(var zone in equipmentZones)if(zone && zone.isActiveAndEnabled)
+            allowed=Mathf.Min(allowed,zone.WalkingFraction(transform.position,displacement));
+        displacement.x*=allowed;
+        displacement.z*=allowed;
+        if(carry && carry.IsHolding)displacement=carry.LimitWalking(displacement);
+        lastFlags = carry && carry.isActiveAndEnabled
+            ? carry.MovePlayer(controller, displacement, onGround ? wish : Vector3.zero)
+            : controller.Move(displacement);
 
         // 顶到天花板就把上升速度清掉
         if ((lastFlags & CollisionFlags.Above) != 0 && verticalVelocity > 0f) verticalVelocity = 0f;
@@ -201,6 +271,7 @@ public class FirstPersonWalker : MonoBehaviour
 
     void Respawn()
     {
+        if(carry)carry.Release();
         controller.enabled = false;
         transform.position = spawnPosition;
         controller.enabled = true;
@@ -216,6 +287,7 @@ public class FirstPersonWalker : MonoBehaviour
 
     public void SetFirstPerson(bool on)
     {
+        if(carry)carry.Release();
         if(interaction)interaction.Close();
         firstPerson = on;
 
@@ -267,7 +339,8 @@ public class FirstPersonWalker : MonoBehaviour
         float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
         GUI.color = new Color(0f, 0f, 0f, 0.55f);
         GUI.DrawTexture(new Rect(cx - 3f, cy - 3f, 6f, 6f), Texture2D.whiteTexture);
-        GUI.color = new Color(1f, 1f, 1f, 0.9f);
+        GUI.color = carry && carry.IsTargetBlocked ? new Color(1f,.42f,.30f) :
+            (carry && carry.HasTarget) || (interaction && interaction.HasInteractionTarget) ? new Color(.38f,.92f,.70f) : new Color(1f,1f,1f,.9f);
         GUI.DrawTexture(new Rect(cx - 2f, cy - 2f, 4f, 4f), Texture2D.whiteTexture);
         GUI.color = Color.white;
 

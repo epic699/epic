@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-// Evidence from the existing frame-driven demo, not a second simulation or state ledger.
+// Serializes run evidence and snapshots from the production and logistics controllers.
 public sealed class FactoryRunLog
 {
     [Serializable] public sealed class Entry
@@ -19,14 +19,23 @@ public sealed class FactoryRunLog
         public bool alarmActive;
         public bool accepted;
         public float runningSeconds,workflowSeconds;
+        public double simulationSeconds;
     }
     [Serializable] public sealed class Station
     {
         public int id,started,completed;public string state,part;public float progress;public bool fault,doorOpen,doorMoving,processing,armClear;
+        public Vector3 position;
     }
     [Serializable] public sealed class Workpiece
     {
         public string id,state;public int station;public bool active,finishedVisible;public Vector3 position;
+    }
+    [Serializable] public sealed class Slot
+    {
+        public string id,name,item;
+        public float metres,degrees;
+        public bool autoAlign;
+        public Vector3 position;
     }
     [Serializable] public sealed class Alarm
     {
@@ -41,7 +50,7 @@ public sealed class FactoryRunLog
     {
         public string scene,unityVersion,applicationVersion;
         public int target,stationCount,outputCapacity,stockTotal,faultSeed;
-        public bool directStockPickup,faultExercise;
+        public bool directStockPickup,faultExercise,palletOrder;
         public float playbackSpeed,tempoMultiplier,validationStep;
         public float[] machiningSeconds;
     }
@@ -55,7 +64,11 @@ public sealed class FactoryRunLog
     }
     [Serializable] public sealed class Snapshot
     {
-        public string runId,clock="Frame-driven demo: runningSeconds uses Time.deltaTime; workflowSeconds includes playback speed and the existing 1.3 multiplier. Not event-driven scheduling.",state;
+        public FactorySimulationKernel.ItemState[] logistics;
+        public FactorySimulationKernel.MachineState[] machineLedger;
+        public Slot[] slots;
+        public double simulationSeconds;
+        public string runId,clock="simulationSeconds is the event clock. runningSeconds and workflowSeconds are the legacy order measurements.",state;
         public int created,delivered,target;public float runningSeconds,workflowSeconds,playbackSpeed;
         public bool robotFault;public Vector3 carriagePosition;
         public string scene,unityVersion,task,consistencyError,heldPart;
@@ -77,6 +90,7 @@ public sealed class FactoryRunLog
     public string RunId=>runId;
     public string DirectoryPath=>Path.Combine(Application.persistentDataPath,"FactoryRuns",runId);
     public IReadOnlyList<Entry> Events=>events;
+    public Entry[] FindEvents(string objectId)=>events.Where(entry=>string.Equals(entry.objectId,objectId,StringComparison.Ordinal)).ToArray();
     public FactoryRunLog(FactoryProductionLine owner,string previousRunId="",string restartSource="")
     {
         line=owner;
@@ -89,7 +103,7 @@ public sealed class FactoryRunLog
     Configuration CaptureConfiguration()
     {
         var configuration=new Configuration{scene=line.gameObject.scene.path,unityVersion=Application.unityVersion,applicationVersion=Application.version,
-            target=line.Target,stationCount=line.stations.Length,outputCapacity=line.outputSlots.Length,stockTotal=line.StockTotal,faultSeed=FactoryFaultManager.RandomSeed,
+            target=line.Target,stationCount=line.stations.Length,outputCapacity=line.outputSlots.Length,stockTotal=line.StockTotal,faultSeed=line.SimulationSeed,palletOrder=line.UsesPalletOrder,
             directStockPickup=line.directStockPickup,faultExercise=line.faultsEnabled,playbackSpeed=WorkflowTiming.PlaybackSpeed,tempoMultiplier=WorkflowTiming.SpeedMultiplier,
             machiningSeconds=line.stations.Select(s=>s.processSeconds).ToArray()};
 #if UNITY_EDITOR
@@ -145,6 +159,7 @@ public sealed class FactoryRunLog
     {
         var part=line.parts.FirstOrDefault(p=>p && p.Id==objectId);
         var entry=new Entry{runId=runId,sequence=events.Count+1,utc=DateTime.UtcNow.ToString("o"),eventType=type,source=source,objectId=objectId,message=message,accepted=accepted,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed,
+            simulationSeconds=line.Simulation.Now,
             partState=part?part.State.ToString():"",station=part?part.StationId:alarm!=null?alarm.station:-1,partPosition=part?part.transform.position:Vector3.zero,
             alarmId=alarm!=null?alarm.Id:"",alarmKind=alarm!=null?alarm.kind.ToString():"",alarmChoice=choice,alarmActive=alarm!=null && alarm.active};
         events.Add(entry);
@@ -153,13 +168,19 @@ public sealed class FactoryRunLog
     public bool Export()
     {
         var snapshot=new Snapshot{context=context,runId=runId,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,target=line.Target,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed,playbackSpeed=WorkflowTiming.PlaybackSpeed,robotFault=line.mover.robot.IsDamaged,carriagePosition=line.mover.carriage.position,
-            scene=line.gameObject.scene.path,unityVersion=Application.unityVersion,task=line.Task,consistencyError=line.StateConsistencyError()??"",heldPart=line.mover.Held?line.mover.Held.Id:"",directStockPickup=line.directStockPickup,faultExercise=line.faultsEnabled,faultSeed=FactoryFaultManager.RandomSeed,
+            scene=line.gameObject.scene.path,unityVersion=Application.unityVersion,task=line.Task,consistencyError=line.StateConsistencyError()??"",heldPart=line.mover.Held?line.mover.Held.Id:"",directStockPickup=line.directStockPickup,faultExercise=line.faultsEnabled,faultSeed=line.SimulationSeed,
+            logistics=line.Simulation.Snapshot(),machineLedger=line.Simulation.MachineSnapshot(),simulationSeconds=line.Simulation.Now,
             stockTotal=line.StockTotal,stockRemaining=line.StockRemaining,workInProgress=line.WorkInProgress,placedOutput=line.PlacedOutput,completionVerified=line.Finished && line.CompletionError()==null,
             score=line.Score,alarmCount=line.faults.alarms.Count,firstCorrect=line.faults.firstCorrect,wrongAnswers=line.faults.wrongAnswers,
             workpieces=line.parts.Where(p=>p).Select(p=>new Workpiece{id=p.Id,state=p.State.ToString(),station=p.StationId,active=p.gameObject.activeInHierarchy,finishedVisible=p.HasFinishedVisual,position=p.transform.position}).ToArray(),
-            stations=line.stations.Select(s=>new Station{id=s.id,started=s.StartedCount,completed=s.CompletedCount,state=s.State.ToString(),part=s.Part?s.Part.Id:"",progress=s.progress,fault=s.HasFault,doorOpen=s.machine.DoorIsOpen,doorMoving=s.machine.DoorIsMoving,processing=s.machine.IsProcessing,armClear=s.ArmClear}).ToArray(),
+            stations=(line.UsesPalletOrder?line.AllStations:line.stations).OrderBy(s=>s.id).Select(s=>new Station{id=s.id,started=s.StartedCount,completed=s.CompletedCount,state=s.State.ToString(),part=s.Part?s.Part.Id:s.Pallet?s.Pallet.ItemId:"",progress=s.progress,fault=s.HasFault,doorOpen=s.machine.DoorIsOpen,doorMoving=s.machine.DoorIsMoving,processing=s.machine.IsProcessing,armClear=s.ArmClear,position=s.machine.carriage.position}).ToArray(),
             activeAlarms=line.faults.alarms.Where(a=>a.active).Select(a=>a.Title).ToArray(),events=events.ToArray(),
             alarms=line.faults.alarms.Select(a=>new Alarm{id=a.Id,kind=a.kind.ToString(),title=a.Title,feedback=a.feedback,station=a.station,active=a.active,firstTry=a.firstTry}).ToArray()};
+        var placed=snapshot.logistics.Where(item=>item.state==FactorySimulationKernel.LocationState.InPlace).ToLookup(item=>item.location);
+        snapshot.slots=line.gameObject.scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<FactoryItemSocket>(true))
+            .Where(socket=>socket.isActiveAndEnabled).OrderBy(socket=>socket.SlotId,StringComparer.Ordinal)
+            .Select(socket=>new Slot{id=socket.SlotId,name=socket.name,position=socket.transform.position,metres=socket.PositionTolerance,
+                degrees=socket.AngleTolerance,autoAlign=socket.AutoAlign,item=socket.Occupant?socket.Occupant.ItemId:placed[socket.SlotId].FirstOrDefault()?.id}).ToArray();
         // Rebuild missed appends from memory before claiming a complete checkpoint.
         if(!SaveContext() || !Write("events.jsonl",string.Concat(events.Select(e=>JsonUtility.ToJson(e)+Environment.NewLine)),false) || !Write("snapshot.json",JsonUtility.ToJson(snapshot,true),false))return false;
         LastError=null;return true;

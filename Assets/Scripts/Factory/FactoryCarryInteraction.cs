@@ -1,0 +1,754 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class FactoryCarryInteraction : MonoBehaviour
+{
+    const float Reach=3f, MaxDistance=3.5f, Margin=.004f;
+    readonly RaycastHit[] hits=new RaycastHit[64];
+    readonly Collider[] overlaps=new Collider[128];
+    FirstPersonWalker walker;
+    FactoryWarehouseTransfer warehouse;
+    FactoryPalletTransfer palletTransfer;
+    FactoryProductionLine line;
+    FactoryCarryable target, held;
+    FactoryItemSocket placementTarget;
+    string lookBlock;
+    FactorySimulationKernel.TimedAction clampAction;
+    FactoryItemSocket[] debugSlots;
+    bool showSlots;
+    string debugFeedback;
+    float debugUntil;
+    [SerializeField,Min(.05f)] float clampSeconds=.6f;
+    readonly FactoryCarryable[] inventory=new FactoryCarryable[4];
+    int selectedSlot;
+    bool InventoryFull=>Array.TrueForAll(inventory,item=>item);
+    bool HandsEmpty => !held && (selectedSlot<0 || !inventory[selectedSlot]);
+    float distance, requestedDistance, distanceVelocity, minDistance;
+    Vector3 grabOffset;
+    Vector3 followVelocity;
+    float turnSpeed;
+    const float PickupLift=.12f;
+    const float CartPushSpeed=1.5f;
+    FactoryCarryable pushCart;
+    Vector3 pushIntent;
+    float pushDistance;
+    FactoryCarryable movingCart;
+    FactoryCommandChannel.Receipt cartMotion;
+    float lastPushTime;
+    public bool IsHolding=>held;
+    public bool HasTarget=>target || placementTarget || held;
+    public bool IsTargetBlocked=>lookBlock!=null || (!held && target && !target.groundOnly && selectedSlot<0)
+        || (held && placementTarget && (!CanReachSocket() || !placementTarget.CanReceive(held)));
+
+    void Awake()=>walker=GetComponent<FirstPersonWalker>();
+    void Start()
+    {
+        warehouse=FindAnyObjectByType<FactoryWarehouseTransfer>();
+        palletTransfer=FindAnyObjectByType<FactoryPalletTransfer>();
+        line=FindAnyObjectByType<FactoryProductionLine>();
+    }
+
+    internal CollisionFlags MovePlayer(CharacterController controller,Vector3 displacement,Vector3 groundedWish)
+    {
+        if(clampAction!=null)return controller.Move(Vector3.up*displacement.y);
+        float pushTravel=Mathf.Clamp(Vector3.Dot(displacement,groundedWish),0f,CartPushSpeed*Time.deltaTime);
+        pushIntent=HandsEmpty?groundedWish*pushTravel:Vector3.zero;
+        var flags=controller.Move(displacement);
+        pushIntent=Vector3.zero;
+
+        if(pushCart && pushCart.CanBePushed)
+        {
+            var start=pushCart.transform.position;
+            var destination=ResolveMotion(pushCart,start+groundedWish*pushDistance);
+            if((destination-start).sqrMagnitude>.00000001f)
+            {
+                pushCart.MoveOnGround(destination);
+                Physics.SyncTransforms();
+                ReportCartMotion(pushCart,start,destination);
+            }
+        }
+        pushCart=null;
+        pushDistance=0f;
+        return flags;
+    }
+
+    void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if(!isActiveAndEnabled || pushIntent.sqrMagnitude<.00000001f || Mathf.Abs(hit.normal.y)>.5f)return;
+        var direction=Vector3.ProjectOnPlane(-hit.normal,Vector3.up).normalized;
+        float distance=Vector3.Dot(pushIntent,direction);
+        if(distance<=Mathf.Max(.0001f,pushDistance))return;
+
+        for(var parent=hit.collider.transform;parent;parent=parent.parent)
+        {
+            if(!parent.TryGetComponent<FactoryCarryable>(out var cart) || !cart.CanBePushed)continue;
+            pushCart=cart;
+            pushDistance=distance;
+            return;
+        }
+    }
+
+    public bool HandleInput(Ray ray, bool pressed)
+    {
+        if(clampAction!=null)return true;
+        var keyboard=Keyboard.current;
+        if(keyboard!=null)
+        {
+            if(warehouse && keyboard.oKey.wasPressedThisFrame && HandsEmpty)warehouse.TryRequestNextOutbound(transform.position);
+            if(palletTransfer && keyboard.f8Key.wasPressedThisFrame)palletTransfer.SetStepMode(!palletTransfer.StepMode);
+            if(palletTransfer && keyboard.f9Key.wasPressedThisFrame)palletTransfer.NextSegment();
+            if(Debug.isDebugBuild && keyboard.f6Key.wasPressedThisFrame)
+            {
+                showSlots=!showSlots;
+                if(showSlots)debugSlots=FindObjectsByType<FactoryItemSocket>(FindObjectsSortMode.None);
+            }
+            if(Debug.isDebugBuild && keyboard.f7Key.wasPressedThisFrame)RecoverToSocket(ray);
+            if(keyboard.digit0Key.isPressed || keyboard.numpad0Key.isPressed)SelectSlot(-1);
+            else if(keyboard.digit1Key.isPressed || keyboard.numpad1Key.isPressed)SelectSlot(0);
+            else if(keyboard.digit2Key.isPressed || keyboard.numpad2Key.isPressed)SelectSlot(1);
+            else if(keyboard.digit3Key.isPressed || keyboard.numpad3Key.isPressed)SelectSlot(2);
+            else if(keyboard.digit4Key.isPressed || keyboard.numpad4Key.isPressed)SelectSlot(3);
+        }
+        if(!held && !HandsEmpty && !TryEquip(ray))return true;
+
+        FactoryCarryable next=null;
+        placementTarget=null;
+        lookBlock=null;
+        var hit=LookTarget(ray);
+        if(hit)
+        {
+            var bench=hit.GetComponentInParent<FactoryFixtureBench>();
+            if(held && bench && bench.TraySocket && bench.TraySocket.Accepts(held))placementTarget=bench.TraySocket;
+            for(var parent=hit.transform;parent;parent=parent.parent)
+            {
+                if(!parent.TryGetComponent<FactoryCarryable>(out var candidate))continue;
+                if(held)
+                {
+                    if(!candidate.LoadSocket || !candidate.LoadSocket.Accepts(held))continue;
+                    placementTarget=candidate.LoadSocket;
+                    break;
+                }
+                if(!candidate.CanPickUp)
+                {
+                    lookBlock=candidate.Kind==FactoryCarryable.ItemKind.RawMaterial && candidate.MountedIn && candidate.MountedIn.Owner
+                        && candidate.MountedIn.Owner.IsLoadSealed?"原料已封存，成品须到装夹台卸夹":"物品正在转运或已锁定";
+                    break;
+                }
+                next=candidate;
+                break;
+            }
+        }
+        if(next!=target)
+        {
+            if(target)target.Highlight(false);
+            target=next;
+            if(target)target.Highlight(true);
+        }
+        if(!pressed)return held || target || lookBlock!=null;
+        if(!held && lookBlock!=null)
+        {
+            line?.Commands.Submit("PickUp","Player:E","Target",lookBlock);
+            return true;
+        }
+        if(held)
+        {
+            if(palletTransfer && palletTransfer.NearbyArea(held)>0)
+            {
+                if(palletTransfer.TryDock(held))ClearHand();
+                return true;
+            }
+            if(warehouse && warehouse.IsNearInbound(held))
+            {
+                if(warehouse.TryDeposit(held))
+                {
+                    ClearHand();
+                    warehouse.ShowInboundPreview(null);
+                }
+                return true;
+            }
+            if(placementTarget)
+            {
+                string reason=!CanReachSocket()?"物品距离挂接点过远":!placementTarget.CanReceive(held)?"挂接点已占用或不允许放置":null;
+                if(reason==null && held.Kind==FactoryCarryable.ItemKind.RawMaterial && placementTarget.Owner)
+                    reason=placementTarget.Owner.CheckOrderClamp(held);
+                var command=line?.Commands.Submit("Mount","Player:E",held.ItemId,reason);
+                if(reason!=null)return true;
+                if(line && held.Kind==FactoryCarryable.ItemKind.RawMaterial)
+                {
+                    StartCoroutine(ClampMaterial(held,placementTarget,command));
+                    return true;
+                }
+                bool mounted=placementTarget.TryMount(held);
+                line?.Commands.Complete(command,mounted && placementTarget.Occupant==held?placementTarget.AlignmentError(held):"落位回读失败");
+                if(mounted)ClearHand();
+                return true;
+            }
+            var release=line?.Commands.Submit("Release","Player:E",held.ItemId);
+            held.SetHeld(false);
+            line?.Commands.Complete(release,held.IsHeld?"物品仍在手中":null);
+            ClearHand();
+            return true;
+        }
+        if(!target)return false;
+        if(!target.groundOnly && selectedSlot<0)
+        {
+            line?.Commands.Submit("PickUp","Player:E",target.ItemId,InventoryFull?"物品栏已满":"请选择空槽位");
+            return true;
+        }
+        var item=target;
+        var pickup=line?.Commands.Submit("PickUp","Player:E",item.ItemId);
+        target.Highlight(false);
+        target=null;
+        if(line && item.Kind==FactoryCarryable.ItemKind.RawMaterial && item.MountedIn)
+            StartCoroutine(UnclampMaterial(item,item.MountedIn,ray,pickup));
+        else PickIntoHand(item,ray,pickup);
+        return true;
+    }
+
+    bool RecoverToSocket(Ray ray)
+    {
+        var item=held;
+        if(!item && Physics.Raycast(ray,out var hit,10f,~0,QueryTriggerInteraction.Ignore))
+            item=hit.collider.GetComponentInParent<FactoryCarryable>();
+        if(!item || item.groundOnly || (!item.IsHeld && (!item.CanPickUp || item.MountedIn)))
+        {
+            SetDebugFeedback("请指向一个卡住且未挂接的物品");
+            return false;
+        }
+        FactoryItemSocket best=null;
+        float distance=float.PositiveInfinity;
+        foreach(var slot in FindObjectsByType<FactoryItemSocket>(FindObjectsSortMode.None))
+        {
+            if(!slot.CanRecoverHere || !slot.CanReceive(item) || (slot.Owner && !slot.Owner.CanAccessLoad))continue;
+            float candidate=(slot.transform.position-item.transform.position).sqrMagnitude;
+            if(candidate>=distance)continue;
+            best=slot;
+            distance=candidate;
+        }
+        if(!best)
+        {
+            SetDebugFeedback("没有可用的同类空槽位");
+            return false;
+        }
+        var recovery=line?.Commands.Submit("RecoverToSlot","Debug:F7",item.ItemId);
+        bool fromHand=item==held;
+        if(!fromHand)item.SetHeld(true);
+        bool restored=best.TryMount(item);
+        if(restored && fromHand)ClearHand();
+        if(!restored && !fromHand)item.SetHeld(false);
+        line?.Commands.Complete(recovery,restored?best.AlignmentError(item):"槽位回读失败");
+        SetDebugFeedback(restored?"已恢复到 "+best.name:"恢复失败，物品仍可拾取");
+        return restored;
+    }
+
+    void SetDebugFeedback(string message)
+    {
+        debugFeedback=message;
+        debugUntil=Time.unscaledTime+3;
+    }
+
+    void PickIntoHand(FactoryCarryable item,Ray ray,FactoryCommandChannel.Receipt pickup)
+    {
+        if(!item.groundOnly)inventory[selectedSlot]=item;
+        Hold(item,ray);
+        item.RecordPlacement(item.groundOnly?"operator/cart":"operator/inventory/"+(selectedSlot+1),FactorySimulationKernel.LocationState.InPlace);
+        line?.Commands.Complete(pickup,item.IsHeld?null:"持有状态回读失败");
+    }
+
+    IEnumerator ClampMaterial(FactoryCarryable item,FactoryItemSocket socket,FactoryCommandChannel.Receipt receipt)
+    {
+        string assembly=socket.Owner.ItemId+" / "+socket.Owner.FixtureModel;
+        yield return WaitForClamp("Clamp / "+assembly,item.ItemId);
+        bool mounted=clampAction.State==FactorySimulationKernel.ActionState.Completed && item==held && socket
+            && socket.Owner && socket.Owner.CanAccessLoad && socket.TryMount(item);
+        clampAction=null;
+        line.Commands.Complete(receipt,mounted?socket.AlignmentError(item):"装夹中止或落位条件已变化");
+        if(mounted)ClearHand();
+    }
+
+    IEnumerator UnclampMaterial(FactoryCarryable item,FactoryItemSocket socket,Ray ray,FactoryCommandChannel.Receipt receipt)
+    {
+        string assembly=socket.Owner.ItemId+" / "+socket.Owner.FixtureModel;
+        yield return WaitForClamp("Unclamp / "+assembly,item.ItemId);
+        bool removable=clampAction.State==FactorySimulationKernel.ActionState.Completed && item && item.CanPickUp && item.MountedIn==socket;
+        clampAction=null;
+        if(removable)PickIntoHand(item,ray,receipt);
+        else line.Commands.Complete(receipt,"卸夹中止或夹具已锁定");
+    }
+
+    IEnumerator WaitForClamp(string action,string material)
+    {
+        clampAction=line.BeginTimedAction(action,material,clampSeconds,true);
+        while(clampAction.State==FactorySimulationKernel.ActionState.Running)yield return null;
+    }
+
+    Collider LookTarget(Ray ray)
+    {
+        if(!held)return Physics.Raycast(ray,out var closest,Reach,~0,QueryTriggerInteraction.Ignore)?closest.collider:null;
+        int count=Physics.RaycastNonAlloc(ray,hits,Reach,~0,QueryTriggerInteraction.Ignore);
+        var contacts=hits;
+        if(count==hits.Length)
+        {
+            contacts=Physics.RaycastAll(ray,Reach,~0,QueryTriggerInteraction.Ignore);
+            count=contacts.Length;
+        }
+        Collider result=null;
+        float distance=Reach;
+        for(int i=0;i<count;i++)
+        {
+            var hit=contacts[i];
+            if(hit.distance>=distance || hit.collider.transform.IsChildOf(held.transform))continue;
+            distance=hit.distance;
+            result=hit.collider;
+        }
+        return result;
+    }
+
+    bool CanReachSocket() => Vector3.Distance(held.transform.TransformPoint(held.LocalBounds.center),placementTarget.transform.position)<=1.35f;
+
+    void SelectSlot(int slot)
+    {
+        if(selectedSlot==slot)return;
+        Release();
+        selectedSlot=slot;
+    }
+
+    bool TryEquip(Ray ray)
+    {
+        var item=inventory[selectedSlot];
+        var range=Mathf.Max(.9f,Vector3.Scale(item.LocalBounds.extents,item.transform.lossyScale).magnitude+.42f);
+        var horizontal=Vector3.ProjectOnPlane(ray.direction,Vector3.up).normalized;
+        if(horizontal.sqrMagnitude<.01f)horizontal=walker.transform.forward;
+        var rotation=Quaternion.LookRotation(-horizontal,Vector3.up)*Quaternion.Inverse(Quaternion.LookRotation(item.frontLocal,item.upLocal));
+        var destination=ray.GetPoint(range);
+        if(Physics.Raycast(ray,range,~0,QueryTriggerInteraction.Ignore) || !CanReposition(item,destination,rotation,false))return false;
+        var offset=rotation*Vector3.Scale(item.LocalBounds.center,item.transform.lossyScale);
+        item.transform.SetPositionAndRotation(destination-offset,rotation);
+        item.gameObject.SetActive(true);
+        Hold(item,ray);
+        return true;
+    }
+
+    void Hold(FactoryCarryable item,Ray ray)
+    {
+        held=item;
+        held.SetHeld(true);
+        var bounds=held.LocalBounds;
+        var scale=held.transform.lossyScale;
+        var extents=Vector3.Scale(bounds.extents,new Vector3(Mathf.Abs(scale.x),Mathf.Abs(scale.y),Mathf.Abs(scale.z)));
+        minDistance=Mathf.Min(MaxDistance,Mathf.Max(.55f,extents.magnitude+.35f));
+        var center=held.transform.TransformPoint(bounds.center);
+        var direction=Direction(ray.direction);
+        var offset=center-ray.origin;
+        if(held.groundOnly)offset.y=0;
+        var projection=Vector3.Dot(offset,direction);
+        distance=requestedDistance=Mathf.Clamp(projection,minDistance,MaxDistance);
+        grabOffset=offset-direction*distance;
+        if(!held.groundOnly)grabOffset+=Vector3.up*PickupLift;
+        distanceVelocity=0;
+        followVelocity=Vector3.zero;
+        turnSpeed=0;
+    }
+
+    void ClearHand()
+    {
+        if(selectedSlot>=0 && inventory[selectedSlot]==held)inventory[selectedSlot]=null;
+        held=null;
+        placementTarget=null;
+    }
+
+    Vector3 Direction(Vector3 forward)
+    {
+        if(!held.groundOnly)return forward;
+        var horizontal=Vector3.ProjectOnPlane(forward,Vector3.up);
+        return horizontal.sqrMagnitude>.001f?horizontal.normalized:walker.transform.forward;
+    }
+
+    public Vector3 ViewCenter(Vector3 fromEye,Vector3 fromForward,Vector3 toEye,Vector3 toForward)
+    {
+        var delta=DesiredPosition(toEye,toForward,distance)-DesiredPosition(fromEye,fromForward,distance);
+        return held.transform.TransformPoint(held.LocalBounds.center)+Sweep(held,Vector3.zero,delta,out _);
+    }
+
+    public Vector3 LimitWalking(Vector3 displacement)
+    {
+        if(!held)return displacement;
+        var travel=ResolveMotion(held,held.transform.position+displacement)-held.transform.position;
+        if(held.groundOnly)travel.y=displacement.y;
+        return travel;
+    }
+
+    Vector3 DesiredPosition(Vector3 eye,Vector3 forward,float range)
+    {
+        var pose=held.transform;
+        var center=eye+Direction(forward)*range+grabOffset;
+        var position=center-pose.TransformVector(held.LocalBounds.center);
+        if(held.groundOnly)position.y=pose.position.y;
+        return position;
+    }
+
+    static void BoxShape(BoxCollider box,out Vector3 center,out Vector3 half,out Quaternion rotation)
+    {
+        var t=box.transform;
+        center=t.TransformPoint(box.center);
+        var scale=t.lossyScale;
+        half=Vector3.Scale(box.size*.5f,new Vector3(Mathf.Abs(scale.x),Mathf.Abs(scale.y),Mathf.Abs(scale.z)));
+        rotation=t.rotation;
+    }
+
+    Vector3 ResolveMotion(FactoryCarryable item,Vector3 position)
+    {
+        var pose=item.transform;
+        var delta=position-pose.position;
+        if(item.groundOnly)delta.y=0;
+        var travel=Vector3.zero;
+        var remaining=delta;
+        for(int i=0;i<3 && remaining.sqrMagnitude>.0000001f;i++)
+        {
+            var advance=Sweep(item,travel,remaining,out var normal);
+            travel+=advance;
+            remaining-=advance;
+            if(normal.sqrMagnitude<.1f || Vector3.Dot(remaining,normal)>=0f)break;
+            remaining=Vector3.ProjectOnPlane(remaining,normal);
+            if(item.groundOnly)remaining.y=0;
+        }
+        if(!item.groundOnly)return pose.position+travel;
+
+        var center=pose.TransformPoint(item.LocalBounds.center);
+        float lowest=float.PositiveInfinity;
+        foreach(var box in item.CollisionBoxes)
+        {
+            if(!box || !box.enabled)continue;
+            BoxShape(box,out var boxCenter,out var half,out var rotation);
+            var vertical=Quaternion.Inverse(rotation)*Vector3.up;
+            float radius=Mathf.Abs(vertical.x)*half.x+Mathf.Abs(vertical.y)*half.y+Mathf.Abs(vertical.z)*half.z;
+            lowest=Mathf.Min(lowest,boxCenter.y-radius);
+        }
+        if(float.IsPositiveInfinity(lowest))return pose.position;
+        var bottom=new Vector3(center.x,lowest,center.z);
+        if((delta-travel).sqrMagnitude>.0001f)
+        {
+            var lift=Sweep(item,Vector3.zero,Vector3.up*.08f,out _);
+            if(lift.y>=.075f)
+            {
+                var step=Sweep(item,lift,delta,out _);
+                if(step.sqrMagnitude>travel.sqrMagnitude && FindGround(item,bottom+step,out float surface))
+                {
+                    float rise=surface-bottom.y;
+                    if(rise>=-.07f && rise<=lift.y)
+                    {
+                        var settle=Vector3.up*(rise-lift.y);
+                        if((Sweep(item,lift+step,settle,out _)-settle).sqrMagnitude<.0001f)
+                            return pose.position+step+Vector3.up*rise;
+                    }
+                }
+            }
+        }
+        if(!FindGround(item,bottom+travel,out float height))return pose.position;
+        var adjustment=Vector3.up*(height-lowest);
+        var verticalTravel=Sweep(item,travel,adjustment,out _);
+        return (verticalTravel-adjustment).sqrMagnitude<.0001f?pose.position+travel+verticalTravel:pose.position;
+    }
+
+    Vector3 Sweep(FactoryCarryable item,Vector3 offset,Vector3 delta,out Vector3 normal)
+    {
+        normal=Vector3.zero;
+        float length=delta.magnitude;
+        if(length<.0001f)return Vector3.zero;
+        var direction=delta/length;
+        float allowed=length;
+        foreach(var box in item.CollisionBoxes)
+        {
+            if(!box || !box.enabled)continue;
+            BoxShape(box,out var center,out var half,out var rotation);
+            center+=offset;
+            half=Vector3.Max(half-Vector3.one*Margin,Vector3.one*.001f);
+            int count=Physics.BoxCastNonAlloc(center,half,direction,hits,rotation,allowed+Margin,~0,QueryTriggerInteraction.Ignore);
+            var contacts=hits;
+            if(count==hits.Length)
+            {
+                contacts=Physics.BoxCastAll(center,half,direction,rotation,allowed+Margin,~0,QueryTriggerInteraction.Ignore);
+                count=contacts.Length;
+            }
+            for(int i=0;i<count;i++)
+            {
+                var hit=contacts[i];
+                if(hit.collider.transform.IsChildOf(item.transform))continue;
+                var contactNormal=hit.normal;
+                if(hit.distance<=.0001f)
+                {
+                    if(!Physics.ComputePenetration(box,box.transform.position+offset,rotation,hit.collider,hit.collider.transform.position,hit.collider.transform.rotation,out contactNormal,out var depth) || depth<=Margin)
+                        continue;
+                }
+                if(Vector3.Dot(direction,contactNormal)>=-.015f)continue;
+                float clearance=Mathf.Max(0f,hit.distance-Margin);
+                if(clearance<=allowed)
+                {
+                    allowed=clearance;
+                    normal=contactNormal;
+                }
+            }
+        }
+        return direction*allowed;
+    }
+
+    bool FindGround(FactoryCarryable item,Vector3 bottom,out float height)
+    {
+        // Only accept a supporting surface near wheel level, so the cart cannot lift or cross a drop.
+        height=float.NegativeInfinity;
+        int count=Physics.RaycastNonAlloc(bottom+Vector3.up*.12f,Vector3.down,hits,.23f,~0,QueryTriggerInteraction.Ignore);
+        for(int i=0;i<count;i++)
+        {
+            var hit=hits[i];
+            if(!hit.collider.transform.IsChildOf(item.transform) && !hit.collider.transform.IsChildOf(walker.transform) && hit.normal.y>.75f)
+                height=Mathf.Max(height,hit.point.y);
+        }
+        return !float.IsNegativeInfinity(height);
+    }
+
+    void FacePlayer(Vector3 eye,Vector3 forward,float dt)
+    {
+        var pose=held.transform;
+        var center=pose.TransformPoint(held.LocalBounds.center);
+        var towardPlayer=Vector3.ProjectOnPlane(eye-center,Vector3.up);
+        if(towardPlayer.sqrMagnitude<.001f)towardPlayer=-Vector3.ProjectOnPlane(forward,Vector3.up);
+        var modelFrame=Quaternion.LookRotation(held.frontLocal,held.upLocal);
+        var desired=Quaternion.LookRotation(towardPlayer,Vector3.up)*Quaternion.Inverse(modelFrame);
+        var current=pose.rotation;
+        float desiredSpeed=Mathf.Min(155f,Quaternion.Angle(current,desired)*7f);
+        turnSpeed=Mathf.MoveTowards(turnSpeed,desiredSpeed,650f*dt);
+        var next=Quaternion.RotateTowards(current,desired,turnSpeed*dt);
+        int steps=Mathf.CeilToInt(Quaternion.Angle(current,next)/5f);
+        for(int step=1;step<=steps;step++)
+        {
+            var rotation=Quaternion.Slerp(current,next,(float)step/steps);
+            if(!CanReposition(held,center,rotation,true))
+            {
+                turnSpeed=0f;
+                return;
+            }
+            pose.rotation=rotation;
+            pose.position+=center-pose.TransformPoint(held.LocalBounds.center);
+        }
+    }
+
+    void FollowPosition(Vector3 goal,float dt)
+    {
+        var pose=held.transform;
+        var start=pose.position;
+        var candidate=Vector3.SmoothDamp(start,goal,ref followVelocity,.16f,4f,dt);
+        var resolved=ResolveMotion(held,candidate);
+        pose.position=resolved;
+        var blocked=candidate-resolved;
+        if(held.groundOnly)
+        {
+            blocked.y=0;
+            followVelocity.y=0;
+        }
+        // Keep momentum along the wall, but don't accumulate speed pushing into it.
+        if(blocked.sqrMagnitude>.00000001f)
+        {
+            var inward=Vector3.Dot(followVelocity,blocked);
+            if(inward>0f)followVelocity-=blocked*(inward/blocked.sqrMagnitude);
+        }
+    }
+
+    bool CanReposition(FactoryCarryable item,Vector3 pivot,Quaternion rotation,bool allowExistingOverlap)
+    {
+        var pose=item.transform;
+        var previousCenter=pose.TransformPoint(item.LocalBounds.center);
+        var change=rotation*Quaternion.Inverse(pose.rotation);
+        foreach(var box in item.CollisionBoxes)
+        {
+            if(!box || !box.enabled)continue;
+            BoxShape(box,out var center,out var half,out var orientation);
+            var nextCenter=pivot+change*(center-previousCenter);
+            var nextRotation=change*orientation;
+            var nextPosition=pivot+change*(box.transform.position-previousCenter);
+            int count=Physics.OverlapBoxNonAlloc(nextCenter,half,overlaps,nextRotation,~0,QueryTriggerInteraction.Ignore);
+            if(count==overlaps.Length)return false;
+            for(int i=0;i<count;i++)
+            {
+                var other=overlaps[i];
+                if(other.transform.IsChildOf(pose))continue;
+                if(!Physics.ComputePenetration(box,nextPosition,nextRotation,other,other.transform.position,other.transform.rotation,out _,out float depth) || depth<=Margin)continue;
+                if(!allowExistingOverlap || !Physics.ComputePenetration(box,box.transform.position,orientation,other,other.transform.position,other.transform.rotation,out _,out float previous) || depth>previous+.0005f)return false;
+            }
+        }
+        return true;
+    }
+
+    void LateUpdate()
+    {
+        if(movingCart && Time.unscaledTime-lastPushTime>=.25f)FinishCartMotion();
+        if(!walker.IsFirstPerson || walker.InteractionOpen || Cursor.lockState!=CursorLockMode.Locked)
+        {
+            Release();
+            return;
+        }
+        if(warehouse)warehouse.ShowInboundPreview(held);
+        if(palletTransfer)palletTransfer.ShowDockPreview(held);
+        if(clampAction!=null || !held || !walker.firstPersonCamera)return;
+        var mouse=Mouse.current;
+        if(mouse!=null)
+        {
+            float scroll=mouse.scroll.ReadValue().y;
+            if(Mathf.Abs(scroll)>.01f)
+            {
+                // Input System reports either wheel steps or platform-scaled deltas.
+                float steps=Mathf.Abs(scroll)>8f?scroll/120f:scroll;
+                requestedDistance=Mathf.Clamp(requestedDistance+Mathf.Clamp(steps,-3f,3f)*.18f,minDistance,MaxDistance);
+            }
+        }
+        var view=walker.firstPersonCamera.transform;
+        float dt=Time.unscaledDeltaTime;
+        if(dt<=0f)return;
+        var next=Mathf.SmoothDamp(distance,requestedDistance,ref distanceVelocity,.095f,4f,dt);
+        var pose=held.transform;
+        var previous=pose.position;
+        var follow=DesiredPosition(view.position,view.forward,distance);
+        FollowPosition(follow,dt);
+        var scrollDelta=Direction(view.forward)*(next-distance);
+        if(scrollDelta.sqrMagnitude>.00000001f)
+        {
+            var destination=pose.position+scrollDelta;
+            pose.position=ResolveMotion(held,destination);
+            if((pose.position-destination).sqrMagnitude<.003f*.003f)distance=next;
+            else{requestedDistance=distance;distanceVelocity=0;}
+        }
+        FacePlayer(view.position,view.forward,dt);
+        if(held.groundOnly)ReportCartMotion(held,previous,pose.position);
+    }
+
+    void ReportCartMotion(FactoryCarryable cart,Vector3 from,Vector3 to)
+    {
+        if(!line || Vector3.ProjectOnPlane(to-from,Vector3.up).sqrMagnitude<.000004f)return;
+        lastPushTime=Time.unscaledTime;
+        if(movingCart==cart)return;
+        FinishCartMotion();
+        movingCart=cart;
+        cartMotion=line.Commands.Submit("PushCart","Player:Movement",cart.ItemId);
+        cart.RecordPlacement("operator/cart",FactorySimulationKernel.LocationState.InTransit);
+        if(cart.HasCargo)cart.Cargo.RecordPlacement(cart.LoadSocket.SlotId,FactorySimulationKernel.LocationState.InTransit);
+        line.Record("CartPushStarted","Player",cart.ItemId,cart.HasCargo?cart.Cargo.ItemId:"空车");
+    }
+
+    void FinishCartMotion()
+    {
+        if(!movingCart)return;
+        var cart=movingCart;
+        movingCart=null;
+        if(!cart.IsTransferLocked)
+        {
+            cart.RecordPlacement("scene/"+cart.ItemId,FactorySimulationKernel.LocationState.InPlace);
+            if(cart.HasCargo)cart.Cargo.RecordPlacement(cart.LoadSocket.SlotId,FactorySimulationKernel.LocationState.InPlace);
+        }
+        if(line)
+        {
+            var error=!cart.IsTransferLocked && cart.HasCargo?cart.LoadSocket.AlignmentError(cart.Cargo):null;
+            line.Commands.Complete(cartMotion,error);
+            line.Record("CartPushEnded","Player",cart.ItemId,cart.HasCargo?cart.Cargo.ItemId:"空车");
+        }
+        cartMotion=null;
+    }
+
+    public void Release()
+    {
+        FinishCartMotion();
+        if(clampAction!=null && line && line.Simulation!=null)line.Simulation.Cancel(clampAction);
+        if(target)target.Highlight(false);
+        if(held)
+        {
+            if(held.groundOnly)held.SetHeld(false);
+            else held.StoreInInventory();
+        }
+        if(warehouse)warehouse.ShowInboundPreview(null);
+        if(palletTransfer)palletTransfer.ShowDockPreview(null);
+        target=null;
+        placementTarget=null;
+        lookBlock=null;
+        held=null;
+    }
+
+    void OnDisable()=>Release();
+
+    void OnGUI()
+    {
+        if(!walker.IsFirstPerson || walker.InteractionOpen)return;
+        DrawInventory();
+        if(showSlots && walker.firstPersonCamera)DrawSlots(walker.firstPersonCamera);
+        if(Time.unscaledTime<debugUntil)DrawHint(debugFeedback,.54f);
+        if(clampAction!=null)DrawHint("正在装卸原料 · "+Mathf.RoundToInt((float)clampAction.ProgressAt(line.Simulation.Now)*100)+"%",.59f);
+        if(warehouse && !string.IsNullOrEmpty(warehouse.Status))
+            DrawHint(warehouse.Status,.70f);
+        if(palletTransfer && !string.IsNullOrEmpty(palletTransfer.Status))
+            DrawHint(palletTransfer.Status,.76f);
+        if(!held && !HandsEmpty)
+        {
+            DrawHint("前方空间不足，退开后再取出物品",.64f);
+            return;
+        }
+        if(!held && lookBlock!=null){DrawHint(lookBlock,.64f);return;}
+        if(!held && !target)return;
+        int area=held && palletTransfer?palletTransfer.NearbyArea(held):0;
+        var message=held
+            ? (warehouse && warehouse.IsNearInbound(held)
+                ? (warehouse.CanStart?"[ E ] 对齐入库口":"入库口已占用")
+                : area>0
+                    ? (held.groundOnly?$"[ E ] 对齐{area}号工作区推车位":$"[ E ] 放到{area}号工作区原料位")
+                    : placementTarget?SocketHint():"[ E ] 放下   ·   滚轮调节距离")
+            : target.groundOnly?"靠近走动推车   ·   [ E ] 握住推车"
+                : selectedSlot<0?(InventoryFull?"物品栏已满，请先放下一个物品":"按 1–4 选择空槽后拾取")
+                    : target.Kind==FactoryCarryable.ItemKind.Tray?"[ E ] 拾取托盘":"[ E ] 拾取原料";
+        DrawHint(message,.64f);
+    }
+
+    void DrawSlots(Camera view)
+    {
+        foreach(var slot in debugSlots)
+        {
+            if(!slot || !slot.isActiveAndEnabled || (slot.transform.position-view.transform.position).sqrMagnitude>225)continue;
+            var point=view.WorldToScreenPoint(slot.transform.position);
+            if(point.z<=0 || point.x<0 || point.y<0 || point.x>Screen.width || point.y>Screen.height)continue;
+            var rect=new Rect(point.x-60,Screen.height-point.y-23,180,23);
+            FactoryGUI.Panel(rect);
+            GUI.Label(rect,slot.name+(slot.Occupant?" · 已占用":""));
+        }
+    }
+
+    string SocketHint()
+    {
+        if(placementTarget.Owner && placementTarget.Owner.IsLoadSealed)return "托盘已经入库封存";
+        if(placementTarget.Occupant)return "这个位置已有物品";
+        if(!CanReachSocket())return "将手中的物品移近落位点";
+        return held.Kind==FactoryCarryable.ItemKind.RawMaterial?"[ E ] 装夹原料"
+            :placementTarget.IsFixtureBench?"[ E ] 放到人工装夹台":"[ E ] 将托盘固定到推车";
+    }
+
+    void DrawInventory()
+    {
+        const float width=102f, gap=5f;
+        float left=(Screen.width-(inventory.Length*width+(inventory.Length-1)*gap))*.5f;
+        float top=Screen.height-68f;
+        var style=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter};
+        for(int i=0;i<inventory.Length;i++)
+        {
+            var rect=new Rect(left+i*(width+gap),top,width,39f);
+            FactoryGUI.Panel(rect);
+            var item=inventory[i];
+            string label=item?(item.Kind==FactoryCarryable.ItemKind.Tray?"托盘":"原料"):"空";
+            GUI.Label(rect,(i+1)+"  "+label,style);
+            if(i==selectedSlot)GUI.DrawTexture(new Rect(rect.x,rect.yMax-3f,width,3f),Texture2D.whiteTexture);
+        }
+        GUI.Label(new Rect(left,top+41f,423f,20f),selectedSlot<0?"空手   ·   1–4 切换槽位":"1–4 切换槽位   ·   0 空手",style);
+    }
+
+    static void DrawHint(string message,float height)
+    {
+        var rect=new Rect(Screen.width*.5f-220,Screen.height*height,440,32);
+        FactoryGUI.Panel(rect);
+        GUI.Label(rect,message,new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter});
+    }
+}

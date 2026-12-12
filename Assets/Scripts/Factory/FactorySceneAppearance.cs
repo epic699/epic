@@ -8,6 +8,8 @@ using UnityEngine.Rendering.Universal;
 public class FactorySceneAppearance : MonoBehaviour
 {
     readonly List<Transform> labels=new List<Transform>();
+    [SerializeField] bool baked;
+    [SerializeField] Transform[] placedLabels;
     Font labelFont;
     Mesh feedFenceMesh,rearFenceMesh;
     FirstPersonWalker walker;
@@ -21,8 +23,19 @@ public class FactorySceneAppearance : MonoBehaviour
     }
     void Start()
     {
-        gameObject.AddComponent<FactoryHallEnvironment>();
-        labelFont=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",32);
+        if(baked)
+        {
+            labels.AddRange(placedLabels);
+            walker=FindFirstObjectByType<FirstPersonWalker>();
+            return;
+        }
+        BuildAppearance();
+    }
+    void BuildAppearance()
+    {
+        if(!GetComponentInChildren<FactoryHallEnvironment>())
+            gameObject.AddComponent<FactoryHallEnvironment>();
+        labelFont=Application.isPlaying?Font.CreateDynamicFontFromOSFont("Microsoft YaHei",32):Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         foreach(var camera in FindObjectsByType<Camera>(FindObjectsInactive.Include,FindObjectsSortMode.None))
         {
             var data=camera.GetUniversalAdditionalCameraData();data.renderPostProcessing=true;data.antialiasing=AntialiasingMode.FastApproximateAntialiasing;
@@ -61,7 +74,7 @@ public class FactorySceneAppearance : MonoBehaviour
             material.shader=Resources.Load<Shader>("FactoryAppearance/SubtleFloor");
             material.mainTexture=texture;
             material.mainTextureScale=new Vector2(renderer.bounds.size.x/3,renderer.bounds.size.z/3);
-            renderer.material=material;
+            renderer.sharedMaterial=material;
         }
         // The calibrated loading height requires a real foundation below the machine feet.
         var foundationMaterial=Surface(new Color(.20f,.24f,.27f),.25f);
@@ -267,7 +280,9 @@ public class FactorySceneAppearance : MonoBehaviour
     {
         var item=GameObject.CreatePrimitive(PrimitiveType.Cube);item.name=name;
         item.transform.position=position;item.transform.localScale=size;item.transform.SetParent(parent,true);
-        Destroy(item.GetComponent<Collider>());item.GetComponent<Renderer>().sharedMaterial=material;
+        var collider=item.GetComponent<Collider>();
+        if(Application.isPlaying)Destroy(collider);else DestroyImmediate(collider);
+        item.GetComponent<Renderer>().sharedMaterial=material;
         return item.transform;
     }
     void LateUpdate()
@@ -282,6 +297,7 @@ public class FactorySceneAppearance : MonoBehaviour
     }
     void OnDestroy()
     {
+        if(baked)return;
         foreach(var label in labels)if(label)Destroy(label.gameObject);
         foreach(var material in materials)if(material)Destroy(material);
         if(feedFenceMesh)Destroy(feedFenceMesh);

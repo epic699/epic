@@ -46,7 +46,9 @@ public static class FactoryStockLayoutValidation
         if(report.totalStock<line.Target)report.issues.Add("Order exceeds physical stock.");
         foreach(var part in line.parts)
             if(line.StockVisuals.Contains(part.blank))report.reusedBlanks++;else report.issues.Add(part.Id+" did not reuse a staged blank.");
-        var fence=GameObject.Find("围网");var guards=fence.GetComponentsInChildren<Collider>();Physics.SyncTransforms();
+        var guards=FactoryLayoutMenu.FenceGroups(line.gameObject.scene)
+            .SelectMany(group=>group.GetComponentsInChildren<Collider>()).ToArray();
+        Physics.SyncTransforms();
         if(stand)foreach(var fixture in stand.GetComponentsInChildren<Collider>())foreach(var guard in guards)
             if(Physics.ComputePenetration(fixture,fixture.transform.position,fixture.transform.rotation,guard,guard.transform.position,guard.transform.rotation,out _,out float depth) && depth>.001f)
                 report.issues.Add(fixture.name+" / "+guard.name+" overlap="+depth.ToString("F4"));

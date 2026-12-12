@@ -1,0 +1,9 @@
+{
+    "passed": true,
+    "visibleSeconds": 2879.95489436388,
+    "headlessSeconds": 2879.95489436388,
+    "traceEvents": 1073,
+    "traceIdentical": true,
+    "visible": "FactoryRuns/20261211T164542906-3f5760deed7b47b88fe657aa5448bb7b",
+    "headless": "FactoryRuns/20261211T164555591-81414b1b53fb4cc2ba2263595a41661e"
+}

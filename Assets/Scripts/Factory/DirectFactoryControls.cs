@@ -18,6 +18,7 @@ public class DirectFactoryControls : MonoBehaviour
         if(walker && walker.IsFirstPerson){clickPending=false;return;}
         if(clickPending && Time.unscaledTime-lastRobotClick>.32f){clickPending=false;line.StartOrder("RobotClick");}
         var k=Keyboard.current;if(k!=null && k.pKey.wasPressedThisFrame)line.SetPaused(!line.Paused,"Keyboard:P");
+        if(k!=null && k.nKey.wasPressedThisFrame && line.Paused)line.StepSimulation("Keyboard:N");
     }
     public void RobotClick(Vector2 position)
     {
@@ -61,7 +62,7 @@ public class DirectFactoryControls : MonoBehaviour
         }
         GUI.enabled=!line.Running && !line.Finished && !line.Failed;
         if(GUI.Button(new Rect(980,bottom+65,130,32),line.Running?"运行中":"启动订单",FactoryGUI.Button(font,18,true)))line.StartOrder(Source);
-        GUI.enabled=line.Running;
+        GUI.enabled=line.CanPauseSimulation;
         if(GUI.Button(new Rect(1120,bottom+65,110,32),line.Paused?"继续":"暂停",FactoryGUI.Button(font,18)))line.SetPaused(!line.Paused,Source);
         GUI.enabled=true;
         if(GUI.Button(new Rect(1240,bottom+65,110,32),"重新开始",FactoryGUI.Button(font,17)))line.Restart(Source);

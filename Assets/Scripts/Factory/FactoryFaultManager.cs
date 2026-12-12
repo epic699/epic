@@ -17,8 +17,10 @@ public class FactoryFaultManager : MonoBehaviour
     public void ResetFaults(bool enabled)
     {
         enabledForOrder=enabled;alarms.Clear();wrongAnswers=firstCorrect=0;
-        emitted=new bool[3];var random=new System.Random(RandomSeed);
-        triggers=new[]{1+random.Next(2),4+random.Next(2),8+random.Next(2)};
+        emitted=new bool[3];
+        if(!line)line=GetComponent<FactoryProductionLine>();
+        var simulation=line.Simulation;
+        if(enabled && triggers==null)triggers=new[]{1+simulation.NextRandom(2),4+simulation.NextRandom(2),8+simulation.NextRandom(2)};
     }
     public FactoryAlarm Trigger(FactoryFaultKind kind,int serial,int station=-1)
     {

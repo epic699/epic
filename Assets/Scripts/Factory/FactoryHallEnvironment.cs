@@ -14,6 +14,11 @@ public class FactoryHallEnvironment : MonoBehaviour
     Font font;
     Transform architecture;
     float ground;
+    [SerializeField] bool baked;
+    [SerializeField] Vector3 bakedCenter;
+    [SerializeField] Vector2 bakedHalfSize;
+    [SerializeField] Renderer[] bakedCutaway;
+    [SerializeField] Renderer[] bakedPerimeter;
     Material Material(Color color,float smoothness=.3f)
     {
         var material=new Material(Shader.Find("Universal Render Pipeline/Lit"));
@@ -23,7 +28,12 @@ public class FactoryHallEnvironment : MonoBehaviour
     {
         var item=GameObject.CreatePrimitive(PrimitiveType.Cube);item.name=name;
         item.transform.SetParent(architecture,true);item.transform.position=position;item.transform.localScale=size;
-        if(!solid)Destroy(item.GetComponent<Collider>());
+        if(!solid)
+        {
+            var collider=item.GetComponent<Collider>();
+            if(Application.isPlaying)Destroy(collider);
+            else DestroyImmediate(collider);
+        }
         var renderer=item.GetComponent<MeshRenderer>();renderer.sharedMaterial=material;
         if(hideAbove)cutaway.Add(renderer);
         if(Mathf.Abs(position.x-hallCenter.x)>halfWidth-.7f || Mathf.Abs(position.z-hallCenter.z)>halfLength-.7f)perimeter.Add(renderer);
@@ -45,13 +55,28 @@ public class FactoryHallEnvironment : MonoBehaviour
     }
     void Start()
     {
+        if(baked)
+        {
+            hallCenter=transform.TransformPoint(bakedCenter);
+            halfWidth=bakedHalfSize.x;
+            halfLength=bakedHalfSize.y;
+            cutaway.AddRange(bakedCutaway);
+            perimeter.AddRange(bakedPerimeter);
+            walker=FindFirstObjectByType<FirstPersonWalker>();
+            return;
+        }
+        BuildArchitecture();
+    }
+    void BuildArchitecture()
+    {
         var floor=GameObject.Find("厂房地面").GetComponent<Renderer>().bounds;
         ground=floor.max.y;
         float left=floor.min.x+1,right=floor.max.x-1,front=floor.min.z+1,back=floor.max.z-1;
         float width=right-left,length=back-front,height=10;
         hallCenter=new Vector3((left+right)*.5f,ground,(front+back)*.5f);halfWidth=width*.5f;halfLength=length*.5f;
         architecture=new GameObject("Factory hall architecture").transform;architecture.SetParent(transform,false);
-        walker=FindFirstObjectByType<FirstPersonWalker>();font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",48);
+        walker=FindFirstObjectByType<FirstPersonWalker>();
+        font=Application.isPlaying?Font.CreateDynamicFontFromOSFont("Microsoft YaHei",48):Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         var steel=Material(new Color(.13f,.17f,.20f),.5f);
         var wall=Material(new Color(.71f,.77f,.79f));
         wall.shader=Resources.Load<Shader>("FactoryAppearance/SubtleFloor");
@@ -140,6 +165,6 @@ public class FactoryHallEnvironment : MonoBehaviour
     {
         if(architecture)Destroy(architecture.gameObject);
         foreach(var material in materials)if(material)Destroy(material);
-        if(font)Destroy(font);
+        if(font && Application.isPlaying)Destroy(font);
     }
 }

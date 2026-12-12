@@ -23,6 +23,9 @@ public static class MachineDoorSetup
         var probe=temporary.AddComponent<MeshCollider>();
         probe.sharedMesh=machine.door.GetComponent<MeshFilter>().sharedMesh;probe.convex=true;
         Vector3 previous=machine.door.position;
+        var guards=new System.Collections.Generic.List<Collider>();
+        foreach(var fence in FactoryLayoutMenu.FenceGroups(machine.gameObject.scene))
+            guards.AddRange(fence.GetComponentsInChildren<Collider>());
         try
         {
             for(int i=0;i<report.samples;i++)
@@ -34,8 +37,7 @@ public static class MachineDoorSetup
                 if(conveyor)obstacles.AddRange(conveyor.GetComponentsInChildren<Collider>());
                 var output=GameObject.Find("Finished Parts Table");
                 if(output)obstacles.AddRange(output.GetComponentsInChildren<Collider>());
-                var fence=GameObject.Find("围网");
-                if(fence)obstacles.AddRange(fence.GetComponentsInChildren<Collider>());
+                obstacles.AddRange(guards);
                 foreach(var obstacle in obstacles)
                 {
                     if(obstacle.transform.IsChildOf(machine.door))continue;

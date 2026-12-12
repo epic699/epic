@@ -44,6 +44,8 @@ public static class FactoryOrderValidation
     {
         if(EditorApplication.isPlayingOrWillChangePlaymode)return;
         EditorSceneManager.OpenScene("Assets/Scenes/FactoryLayout.unity");
+        var current=UnityEngine.Object.FindFirstObjectByType<FactoryProductionLine>();
+        if(current && current.UsesPalletOrder){FactoryPalletOrderValidation.Start(faults);return;}
         SessionState.SetBool(FaultKey,faults);SessionState.SetBool(Key,true);EditorApplication.isPlaying=true;
     }
     static void Tick()
