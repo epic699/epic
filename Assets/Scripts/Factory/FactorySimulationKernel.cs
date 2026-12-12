@@ -74,6 +74,9 @@ public sealed class FactorySimulationKernel
 
         public void Prepare(string id) => items.Add(id,Stage.Prepared);
 
+        public bool CanAccept(string id) => items.TryGetValue(id,out var stage)
+            && (stage==Stage.Prepared || stage==Stage.InProduction);
+
         public bool Accept(string id)
         {
             if(!items.TryGetValue(id,out var stage))return false;

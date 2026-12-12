@@ -84,7 +84,7 @@ public class FactoryMachinePanel : MonoBehaviour
                 var s=Stations[selected];Fill(new Rect(panel.x+10,y+4,Width-20,1),new Color(.35f,.4f,.44f));
                 GUI.Label(new Rect(panel.x+13,y+11,Width-26,24),"机床 "+(s.id+1).ToString("D2")+" · "+Status(s),heading);
                 GUI.Label(new Rect(panel.x+13,y+37,Width-26,24),"工件："+(s.Part?s.Part.Id:s.Pallet?s.Pallet.name:s.State==FactoryStationState.Loading?"等待到位":"无"),small);
-                GUI.Label(new Rect(panel.x+13,y+62,Width-26,24),"本批入库："+s.CompletedCount+" / 2 件",small);
+                GUI.Label(new Rect(panel.x+13,y+62,Width-26,24),line.UsesPalletOrder?"本批加工完成 "+s.CompletedCount+" 道":"本批入库："+s.CompletedCount+" / 2 件",small);
                 string remaining=s.State==FactoryStationState.Processing?"剩余约 "+Mathf.CeilToInt((1-s.progress)*s.processSeconds/WorkflowTiming.EffectiveSpeed)+" 秒":s.State==FactoryStationState.Ready?"加工完成，等待机械臂取件":"加工进度："+Mathf.RoundToInt(s.progress*100)+"%";
                 GUI.Label(new Rect(panel.x+13,y+87,Width-26,24),remaining,small);
                 GUI.Label(new Rect(panel.x+13,y+112,Width-26,24),s.HasFault?"报警：门到位异常":"报警：无",small);
@@ -93,7 +93,7 @@ public class FactoryMachinePanel : MonoBehaviour
             }
             Fill(new Rect(panel.x+10,y+4,Width-20,1),new Color(.35f,.4f,.44f));
             GUI.Label(new Rect(panel.x+13,y+13,Width-26,24),"待投 "+line.StockRemaining+"  ·  在制 "+line.WorkInProgress,small);
-            GUI.Label(new Rect(panel.x+13,y+38,Width-26,24),"已放置 "+line.PlacedOutput+"  ·  入库确认 "+line.DeliveredCount,small);
+            GUI.Label(new Rect(panel.x+13,y+38,Width-26,24),line.UsesPalletOrder?$"已领取 {line.DeliveredCount} / {line.Target} 件":"已放置 "+line.PlacedOutput+"  ·  入库确认 "+line.DeliveredCount,small);
         }
         GUI.matrix=oldMatrix;
     }

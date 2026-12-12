@@ -45,6 +45,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FactoryItemSocket
   accepts: 0
+  slotId: 
+  positionTolerance: 0.015
+  angleTolerance: 3
+  autoAlign: 1
+  canRecoverHere: 1
+  authoredItemOrigin: 0
 --- !u!1001 &143010756924517902
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -176,6 +182,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d6169544b866b564c9dc41f6f15567eb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3176357625329560614}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d6169544b866b564c9dc41f6f15567eb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3440061875530929410}
     - targetCorrespondingSourceObject: {fileID: 8700725330082129686, guid: d6169544b866b564c9dc41f6f15567eb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2157797042747272748}
@@ -207,6 +216,9 @@ MonoBehaviour:
   upLocal: {x: 0, y: 0, z: 1}
   kind: 0
   loadSocket: {fileID: 9105752083816763132}
+  itemId: 
+  fixtureModel: TP-JZ-01
+  palletInterface: TP-JZ-01
 --- !u!65 &9076668388366036947
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -266,7 +278,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.0017677164, y: 0.015944425, z: 0.0012593251}
   m_Center: {x: 0.0054106866, y: 0.0016797013, z: -0.007022784}
@@ -287,7 +299,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.0091276895, y: 0.00009810785, z: 0.0019450653}
   m_Center: {x: -0.000055860728, y: 0.006000759, z: -0.0086462125}
@@ -308,7 +320,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.0091276895, y: 0.000098108314, z: 0.0019450653}
   m_Center: {x: 0.00013801735, y: -0.00240243, z: -0.0086462125}
@@ -329,7 +341,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.0006485814, y: 0.003600644, z: 0.0020938367}
   m_Center: {x: 0.0064861984, y: 0.0074383225, z: -0.008951167}
@@ -350,7 +362,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.00047031697, y: 0.0025385953, z: 0.0024342537}
   m_Center: {x: 0.0065191207, y: 0.007448215, z: -0.011290636}
@@ -371,7 +383,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.0006485814, y: 0.003600644, z: 0.0020938367}
   m_Center: {x: 0.0066039884, y: -0.0030608792, z: -0.008951167}
@@ -392,7 +404,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.00047031697, y: 0.0025385949, z: 0.0024342537}
   m_Center: {x: 0.0066369106, y: -0.0030509864, z: -0.011290636}
@@ -413,7 +425,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.005901929, y: 0.000121389516, z: 0.0007682666}
   m_Center: {x: 0.0030054545, y: 0.009794382, z: -0.0074736765}
@@ -455,7 +467,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.0017706193, y: 0.015810782, z: 0.0012593251}
   m_Center: {x: -0.005336861, y: 0.0017194161, z: -0.007022784}
@@ -476,7 +488,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.0006485814, y: 0.003600644, z: 0.0020938376}
   m_Center: {x: -0.0064861984, y: 0.0074383225, z: -0.008951167}
@@ -497,7 +509,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.00047031697, y: 0.0025385953, z: 0.0024342537}
   m_Center: {x: -0.0065191207, y: 0.007448215, z: -0.011290636}
@@ -518,7 +530,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.0006485814, y: 0.003600644, z: 0.0020938376}
   m_Center: {x: -0.0063684084, y: -0.0030608792, z: -0.008951167}
@@ -539,7 +551,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.0004703165, y: 0.0025385949, z: 0.0024342537}
   m_Center: {x: -0.00640133, y: -0.0030509864, z: -0.011290636}
@@ -560,7 +572,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.005901929, y: 0.000121388584, z: 0.0007682666}
   m_Center: {x: -0.0031269477, y: 0.009794382, z: -0.0074736765}
@@ -581,7 +593,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.0029352587, y: 0.0002146028, z: 0.002028238}
   m_Center: {x: 0.0035972758, y: -0.006362212, z: -0.009425245}
@@ -602,7 +614,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.0029352596, y: 0.00021460326, z: 0.002028238}
   m_Center: {x: -0.0033212407, y: -0.006362212, z: -0.009425245}
@@ -690,6 +702,27 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.0019816067, y: 0.0038741892, z: 0.0038741902}
   m_Center: {x: -0.0051798467, y: -0.0030333376, z: -0.011756565}
+--- !u!65 &3440061875530929410
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 954053212057801567}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.006093789, y: 0.0005228149, z: 0.012458085}
+  m_Center: {x: 0.0003111866, y: -0.0078110537, z: -0.0022071998}
 --- !u!1 &8737893742759004440 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8700725330082129686, guid: d6169544b866b564c9dc41f6f15567eb, type: 3}

@@ -39,8 +39,19 @@ public class FactoryCarryable : MonoBehaviour
     public bool IsHeld { get; private set; }
     public bool IsTransferLocked { get; private set; }
     public bool HasCargo => Cargo;
+    public bool IsFinishedPart => Operation>0 && (!line || line.MayUnloadFinished(Kind==ItemKind.Tray?Cargo:this));
+    public string InventoryLabel
+    {
+        get
+        {
+            if(Kind==ItemKind.RawMaterial)return Operation>0?"成品":"原料";
+            if(!Cargo)return "空托盘";
+            if(Cargo.IsFinishedPart)return "托盘 · 待卸料";
+            return IsLoadSealed?"托盘 · 封存":"托盘 · 已装夹";
+        }
+    }
     public FactoryCarryable Cargo => loadSocket?loadSocket.Occupant:null;
-    public bool CanPickUp => !inInventory && !IsHeld && !IsTransferLocked
+    public bool CanPickUp => isActiveAndEnabled && !inInventory && !IsHeld && !IsTransferLocked
         && (!mountedIn || !mountedIn.Owner || mountedIn.Owner.CanReleaseLoad(this));
     internal bool CanAccessLoad => !inInventory && !IsHeld && !IsTransferLocked && !IsLoadSealed
         && (!mountedIn || !mountedIn.Owner || mountedIn.Owner.CanAccessLoad);
@@ -148,7 +159,7 @@ public class FactoryCarryable : MonoBehaviour
         SetTransferLocked(false);
     }
 
-    public void SealLoad() => IsLoadSealed=true;
+    public void SealLoad() => IsLoadSealed=HasCargo;
     internal void ClearSealAfterUnload() => IsLoadSealed=false;
     internal string CheckOrderClamp(FactoryCarryable material) => line?.CheckOrderClamp(this,material);
     internal void OrderClamped(FactoryCarryable material) => line?.OrderClamped(this,material);
@@ -215,9 +226,9 @@ public class FactoryCarryable : MonoBehaviour
 
     internal void RefreshCollisionGeometry()
     {
-        CollisionBoxes=GetComponentsInChildren<BoxCollider>();
+        CollisionBoxes=System.Array.FindAll(GetComponentsInChildren<BoxCollider>(true),box=>box.enabled && !box.isTrigger);
         bool first=true;
-        foreach(var filter in GetComponentsInChildren<MeshFilter>())
+        foreach(var filter in GetComponentsInChildren<MeshFilter>(true))
         {
             if(!filter.sharedMesh || filter.GetComponentInParent<FactoryCarryable>()!=this)continue;
             var bounds=filter.sharedMesh.bounds;

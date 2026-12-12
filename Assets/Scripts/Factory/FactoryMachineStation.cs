@@ -71,18 +71,26 @@ public class FactoryMachineStation : MonoBehaviour
         }
         if(!machine.TableIsLoading || !machine.DoorIsOpen || tray.transform.parent!=machine.carriage)
         {
-            machine.IsBusy=false;
-            Pallet=null;
-            line.Simulation.ReleaseMachine(id,tray.ItemId);
-            State=FactoryStationState.Idle;
+            ReleasePallet(tray);
             yield break;
         }
         var locating=line.BeginTimedAction("MachineClamp",tray.ItemId,palletClampSeconds,false);
         while(locating.State==FactorySimulationKernel.ActionState.Running)yield return null;
-        if(tray.transform.parent!=machine.carriage)yield break;
+        if(tray.transform.parent!=machine.carriage)
+        {
+            ReleasePallet(tray);
+            yield break;
+        }
+        progress=0;
+        StartedCount++;
         PalletClamped=true;
         yield return machine.Process(tray.transform);
-        if(!machine.IsProcessing || machine.DoorIsOpen || machine.DoorIsMoving)yield break;
+        if(!machine.IsProcessing || machine.DoorIsOpen || machine.DoorIsMoving)
+        {
+            yield return machine.ReturnTable();
+            ReleasePallet(tray);
+            yield break;
+        }
         var change=line.BeginTimedAction("ToolChange",tray.ItemId,toolChangeSeconds,false);
         while(change.State==FactorySimulationKernel.ActionState.Running)yield return null;
         var job=line.BeginTimedAction("PalletMachining",tray.ItemId,processSeconds,false);
@@ -101,13 +109,21 @@ public class FactoryMachineStation : MonoBehaviour
         yield return machine.ReturnTable();
         var releasing=line.BeginTimedAction("MachineUnclamp",tray.ItemId,palletClampSeconds,false);
         while(releasing.State==FactorySimulationKernel.ActionState.Running)yield return null;
+        ReleasePallet(tray);
+        if(machine.TableIsLoading && machine.DoorIsOpen && tray.AdvanceOperation())
+        {
+            progress=1;
+            CompletedCount++;
+        }
+    }
+
+    void ReleasePallet(FactoryCarryable tray)
+    {
         PalletClamped=false;
-        progress=1;
         State=FactoryStationState.Idle;
         machine.IsBusy=false;
         Pallet=null;
         line.Simulation.ReleaseMachine(id,tray.ItemId);
-        if(machine.TableIsLoading && machine.DoorIsOpen)tray.AdvanceOperation();
     }
     public void BeginProcessing()
     {

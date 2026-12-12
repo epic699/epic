@@ -26,6 +26,7 @@ public class FactoryPalletTransfer : MonoBehaviour
         public GameObject preview,trayPreview;
         public float railStop;
         public Vector3 pickupDirection;
+        [System.NonSerialized] internal FactoryPlacementPreview guidance;
         public FactoryItemSocket Infeed => rawSlot?rawSlot.GetComponent<FactoryItemSocket>():null;
     }
 
@@ -151,6 +152,16 @@ public class FactoryPalletTransfer : MonoBehaviour
         return area==null?0:area==area1?1:2;
     }
 
+    public GameObject CreateCartPreview(Transform dock)
+    {
+        if(area1==null || !area1.preview)return null;
+        var preview=Instantiate(area1.preview,dock.position,dock.rotation,area1.preview.transform.parent);
+        preview.name="出库口空车对齐投影";
+        preview.SetActive(false);
+        foreach(var collider in preview.GetComponentsInChildren<Collider>(true))collider.enabled=false;
+        return preview;
+    }
+
     public void ShowDockPreview(FactoryCarryable held)
     {
         var near=FindDock(held,3.6f);
@@ -161,69 +172,68 @@ public class FactoryPalletTransfer : MonoBehaviour
     void SetPreview(WorkArea area,WorkArea near,FactoryCarryable held)
     {
         if(area==null)return;
-        bool show=area==near && held && area!=activeArea && !waiting.Exists(job=>job.Area==area)
-            && area.Infeed && area.Infeed.CanReceive(held.groundOnly?held.Cargo:held);
-        bool showCart=show && held.groundOnly;
-        bool showTray=show && !held.groundOnly;
-        if(area.preview && area.preview.activeSelf!=showCart)area.preview.SetActive(showCart);
-        if(area.trayPreview && area.trayPreview.activeSelf!=showTray)area.trayPreview.SetActive(showTray);
+        if(area.guidance==null)
+        {
+            if(area.preview)area.preview.SetActive(false);
+            if(area.trayPreview)area.trayPreview.SetActive(false);
+            area.guidance=new FactoryPlacementPreview();
+        }
+        if(area!=near || !held)
+        {
+            area.guidance.Show(null,FactoryPlacementPreview.State.Hidden);
+            return;
+        }
+        string error=DeliveryError(area,held,out _,out _,out _,out bool queued);
+        var state=error!=null?FactoryPlacementPreview.State.Blocked
+            :queued || DockDistance(held,area)>DockRange?FactoryPlacementPreview.State.Approach:FactoryPlacementPreview.State.Ready;
+        area.guidance.Show(held.groundOnly?area.preview:area.trayPreview,state);
+    }
+
+    public string DockError(FactoryCarryable item)
+    {
+        var area=FindDock(item,DockRange);
+        return area==null?"请靠近工作区对接位":DeliveryError(area,item,out _,out _,out _,out _);
+    }
+
+    string DeliveryError(WorkArea area,FactoryCarryable item,out FactoryMachineStation machine,
+        out Arm processor,out bool passToThird,out bool delay)
+    {
+        machine=null;
+        processor=null;
+        passToThird=delay=false;
+        if(!item.IsHeld)return "请先按 E 握住推车或托盘";
+        if(area==activeArea || waiting.Exists(job=>job.Area==area))return "原料位已有预约，请等待归盘";
+        if(!line || (line.Running && !line.IsPalletOrder))return "设备正在执行其他任务";
+        var payload=item.groundOnly?item.Cargo:item;
+        var admission=line.AdmissionError(payload);
+        if(admission!=null)return admission;
+        bool second=area==area2;
+        var required=line.RequiredStation(payload);
+        machine=required?required:second?(selectedSecond?selectedSecond:arm3.station):(selectedFirst?selectedFirst:arm1.station);
+        processor=AssignedArm(StationSeat(machine));
+        if(processor==null || (second?processor==arm1:processor!=arm1))
+            return required?"请前往 "+required.name+" 所在工作区":"机床不在此工作区";
+        passToThird=second && processor==arm3;
+        delay=HasControl || !Ready(second?arm2:arm1) || (passToThird && !Ready(arm3));
+        if(!area.Infeed || !area.Infeed.CanReceive(payload))return "请先取走原料位的托盘";
+        if(passToThird && (!bridge2 || !bridge3))return "交接辊道配置不完整";
+        if(passToThird && (bridgeRail2>=bridgeRail3 || arm2.maxRail>=arm3.minRail))return "轨道二的服务区重叠";
+        return machine.PalletError(payload,delay);
     }
 
     public bool TryDock(FactoryCarryable item)
     {
         var area=FindDock(item,DockRange);
-        if(area==null || !item.IsHeld)
-        {
-            if(line && item)
-            {
-                float metres=Mathf.Min(DockDistance(item,area1),DockDistance(item,area2));
-                string dockError=!item.IsHeld?"托盘或推车未被操作者控制":$"距离对接点 {metres:F2} 米，允许 {DockRange:F2} 米";
-                line.Commands.Submit("DeliverPallet","Player:E",item.ItemId,dockError);
-            }
-            return false;
-        }
-        if(area==activeArea || waiting.Exists(job=>job.Area==area))
-        {
-            SetStatus("该原料位已有整盘预约");
-            return false;
-        }
-        bool relay=area==area2;
-        if(!line || (line.Running && !line.IsPalletOrder) || line.Paused || line.Failed)
-        {
-            SetStatus("整盘演示需要产线处于待机状态");
-            return false;
-        }
+        if(area==null)return false;
+        var error=DeliveryError(area,item,out var machine,out var processor,out var passToThird,out var delay);
         var payload=item.groundOnly?item.Cargo:item;
-        var required=line.RequiredStation(payload);
-        var machine=required?required:relay?(selectedSecond?selectedSecond:arm3.station):(selectedFirst?selectedFirst:arm1.station);
+        if(error!=null || !line.OrderAdmit(payload))
+        {
+            line?.Commands.Submit("DeliverPallet","Player:E",payload.ItemId,error??"订单登记失败");
+            SetStatus(error??"订单登记失败");
+            return false;
+        }
         var seat=StationSeat(machine);
-        var processor=AssignedArm(seat);
-        if(processor==null || (relay?processor==arm1:processor!=arm1))
-        {
-            SetStatus("机床不在此工作区的可达服务区");
-            return false;
-        }
-        bool passToThird=relay && processor==arm3;
-        bool delay=HasControl || !Ready(relay?arm2:arm1) || (passToThird && !Ready(arm3));
-        if(!area.Infeed || !area.Infeed.CanReceive(payload))
-        {
-            SetStatus("工作区原料位已占用或不可用");
-            return false;
-        }
-        if(!machine || !machine.machine || (passToThird && (!bridge2 || !bridge3)))
-        {
-            SetStatus("工作区转运点尚未配置完整");
-            return false;
-        }
-        var error=machine.PalletError(payload,delay);
-        if(passToThird && (bridgeRail2>=bridgeRail3 || arm2.maxRail>=arm3.minRail))error="轨道二的服务区重叠";
-        if(error==null && !line.OrderAdmit(payload))error="订单托盘未登记装夹，或该工件已加工完成";
-        if(error!=null)
-        {
-            line.Commands.Submit("DeliverPallet","Player:E",payload.ItemId,error);
-            SetStatus(error);
-            return false;
-        }
         var job=new Delivery{Area=area,Station=machine,Seat=seat,Arm=processor,Relay=passToThird,
             Cart=item.groundOnly?item:null,Tray=payload,Receipt=line.Commands.Submit("DeliverPallet","Player:E",payload.ItemId)};
         if(job.Cart)job.Cart.SetTransferLocked(true);
@@ -302,6 +312,7 @@ public class FactoryPalletTransfer : MonoBehaviour
         if(job.Tray)job.Tray.FinishTransfer();
         if(job.Cart)job.Cart.SetTransferLocked(false);
         if(line)line.Commands.Complete(job.Receipt,error);
+        SetStatus(error+"，请到原料位取回托盘");
     }
 
     bool PublishReady(WorkArea area,FactoryCarryable item)
@@ -338,7 +349,8 @@ public class FactoryPalletTransfer : MonoBehaviour
             if(NeedsSafeHold())
             {
                 line.Commands.Complete(delivery,Status);
-                SetPhase(TransferPhase.Fault,Status+"；保持托盘夹持或工作台定位");
+                recoveryReady=true;
+                SetPhase(TransferPhase.Fault,Status+" · 按 T 退盘");
                 yield break;
             }
             Phase=TransferPhase.Recovering;
@@ -356,6 +368,7 @@ public class FactoryPalletTransfer : MonoBehaviour
         var sender=relay?arm2:arm1;
         var pickupDirection=area.pickupDirection.sqrMagnitude>.1f?area.pickupDirection.normalized:(relay?Vector3.left:Vector3.right);
         yield return WaitForStep("取料");
+        if(failed)yield break;
         SetPhase(TransferPhase.ApproachingPickup,"机械臂正在前往原料位");
         yield return Face(sender,pickupDirection);
         yield return Travel(sender,area.railStop);
@@ -626,6 +639,7 @@ public class FactoryPalletTransfer : MonoBehaviour
         var sender=relay?arm2:arm1;
         if(sender!=null && sender.robot)sender.robot.SetWorkflowState(false,false);
         if(handoff && arm3!=null && arm3.robot)arm3.robot.SetWorkflowState(false,false);
+        recoveryReady=false;
         tray=null;
         cart=null;
         activeArea=null;
@@ -638,7 +652,8 @@ public class FactoryPalletTransfer : MonoBehaviour
 
     public bool SetStepMode(bool enabled)
     {
-        if(HasControl)return false;
+        if(HasControl && enabled)return false;
+        if(!enabled && !string.IsNullOrEmpty(WaitingForStep))advanceRequested=true;
         stepByStep=enabled;
         SetStatus(enabled?"已开启分段执行，使用 F9 执行等待中的步骤":"已恢复自动执行");
         return true;
@@ -656,7 +671,15 @@ public class FactoryPalletTransfer : MonoBehaviour
         if(!stepByStep)yield break;
         WaitingForStep=step;
         SetStatus("[ F9 ] 开始"+step);
-        while(!advanceRequested)yield return null;
+        while(!advanceRequested)
+        {
+            if(step=="取料" && line.Simulation.NextSignal(activeArea==area2?"Unit-2":"Unit-1")==null)
+            {
+                Stop("取料等待超时，请重新交接");
+                break;
+            }
+            yield return null;
+        }
         advanceRequested=false;
         WaitingForStep=null;
     }
@@ -668,11 +691,77 @@ public class FactoryPalletTransfer : MonoBehaviour
         SetStatus(message);
     }
 
+    public bool CanRecover=>failed && Phase==TransferPhase.Fault && tray && NeedsSafeHold() && recoveryReady;
+    bool recoveryReady;
+
+    public void Recover()
+    {
+        if(!CanRecover || line.Paused || line.Failed)return;
+        var arm=tray.transform.parent==arm1.robot.grip?arm1:tray.transform.parent==arm2.robot.grip?arm2:jobArm;
+        if(arm.robot.IsDamaged || (handoff && arm2.robot.IsDamaged) || jobStation.machine.IsProcessing || jobStation.machine.DoorIsMoving
+            || jobStation.PalletClamped || jobStation.HasFault)
+        {
+            SetStatus("请先解除报警并等待机床停止，再按 T 退盘");
+            return;
+        }
+        recoveryReady=false;
+        StartCoroutine(ReturnHeldTray(arm));
+    }
+
+    IEnumerator ReturnHeldTray(Arm arm)
+    {
+        bool second=activeArea==area2;
+        failed=false;
+        SetPhase(TransferPhase.Recovering,"正在将托盘退回原料位");
+        var side=second?Vector3.right:Vector3.left;
+        if(tray.transform.parent==jobStation.machine.carriage)
+        {
+            yield return jobStation.machine.OpenDoor();
+            if(!jobStation.machine.TableIsLoading || !jobStation.machine.DoorIsOpen)Stop("请检查工作台位置");
+            if(!failed)yield return Pick(arm,side);
+            if(!failed)yield return jobStation.machine.Finish();
+        }
+        if(!failed && arm==arm3)
+        {
+            yield return Travel(arm3,bridgeRail3);
+            yield return Face(arm3,Vector3.left);
+            yield return PutOn(arm3,bridge3,Vector3.left);
+            if(!failed)
+            {
+                yield return SlideTray(bridge2,1.45f);
+                yield return Travel(arm2,bridgeRail2);
+                yield return Face(arm2,Vector3.left);
+                yield return Pick(arm2,Vector3.left);
+                arm=arm2;
+            }
+        }
+        if(!failed)
+        {
+            var direction=activeArea.pickupDirection.normalized;
+            if(direction.sqrMagnitude<.1f)direction=-side;
+            yield return Travel(arm,activeArea.railStop);
+            yield return Face(arm,direction);
+            yield return PutOn(arm,activeArea.rawSlot,direction);
+        }
+        if(failed && NeedsSafeHold())
+        {
+            recoveryReady=true;
+            SetStatus("退盘未完成，请检查设备后按 T 重试");
+            yield break;
+        }
+        if(!failed && !activeArea.Infeed.TryMount(tray))Stop("退盘落位失败");
+        if(!failed)yield return Home(arm);
+        if(!failed && handoff)yield return Home(arm3);
+        var message=failed?"退盘中断，请从落盘处取回":"已退回原料位，请取走托盘";
+        FinishCycle(second);
+        SetStatus(message);
+    }
+
     void OnDisable()
     {
         while(waiting.Count>0)RejectQueued(waiting[0],"转运停用，预约中断");
-        if(!tray || activeArea==null)return;
         StopAllCoroutines();
+        if(!tray || activeArea==null)return;
         failed=true;
         SetStatus("转运停用，流程中断");
         if(NeedsSafeHold())

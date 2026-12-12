@@ -69,7 +69,7 @@ public class FactoryProductionLine : MonoBehaviour
         if(!GetComponent<FactorySceneAppearance>())gameObject.AddComponent<FactorySceneAppearance>();
         Application.targetFrameRate=60;QualitySettings.vSyncCount=0;
         palletStations=FindObjectsByType<FactoryMachineStation>(FindObjectsSortMode.None)
-            .Where(station=>station.gameObject.scene==gameObject.scene).ToArray();
+            .Where(station=>station.gameObject.scene==gameObject.scene).OrderBy(station=>station.id).ToArray();
         foreach(var station in palletStations)
         {
             station.line=this;
@@ -127,11 +127,11 @@ public class FactoryProductionLine : MonoBehaviour
         if(Running && !Paused)
         {
             Elapsed+=Time.deltaTime;WorkflowElapsed+=WorkflowTiming.DeltaTime;
-            int unavailable=stations.Count(s=>s.HasFault)+(mover.robot.IsDamaged || faults.Blocked(FactoryFaultKind.GripConfirmation)?1:0)+(faults.Blocked(FactoryFaultKind.FeedJam)?1:0);
+            int unavailable=AllStations.Count(s=>s.HasFault)+(mover.robot.IsDamaged || faults.Blocked(FactoryFaultKind.GripConfirmation)?1:0)+(faults.Blocked(FactoryFaultKind.FeedJam)?1:0);
             Downtime+=Time.deltaTime*unavailable;
             MaxParallelMachines=Mathf.Max(MaxParallelMachines,(IsPalletOrder?palletStations:stations).Count(s=>s.State==FactoryStationState.Processing));
         }
-        foreach(var station in stations)station.RefreshLamp();
+        foreach(var station in AllStations)station.RefreshLamp();
     }
     void LateUpdate()
     {
@@ -201,9 +201,17 @@ public class FactoryProductionLine : MonoBehaviour
         if(Target<=0 || palletStockTotal<Target)return Reply("StartOrder",source,false,"订单数量超过现有原料库存");
         if(palletOperations.Any(station=>!station || !station.machine || station.gameObject.scene!=gameObject.scene))
             return Reply("StartOrder",source,false,"工序配置包含无效机床");
-        if(FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None).Any(item=>item.gameObject.scene==gameObject.scene
+        if(FindObjectsByType<FactoryCarryable>(FindObjectsInactive.Include,FindObjectsSortMode.None).Any(item=>item.gameObject.scene==gameObject.scene
             && !item.groundOnly && item.Kind==FactoryCarryable.ItemKind.Tray && item.HasCargo))
             return Reply("StartOrder",source,false,"有已装夹的托盘，请从空盘状态启动订单");
+        if(FindObjectsByType<FactoryCarryable>(FindObjectsInactive.Include,FindObjectsSortMode.None)
+            .Any(item=>item.gameObject.scene==gameObject.scene && item.Kind==FactoryCarryable.ItemKind.RawMaterial && item.Operation>0))
+            return Reply("StartOrder",source,false,"演示已使用原料，请重新开始后启动正式订单");
+        foreach(var station in palletStations)
+        {
+            station.StartedCount=station.CompletedCount=0;
+            station.progress=0;
+        }
         Simulation.StartPalletOrder(Target,palletOrderCapacity);
         orderReceipt=Commands.Submit("StartOrder",source,"Line");
         Running=true;
@@ -227,8 +235,20 @@ public class FactoryProductionLine : MonoBehaviour
         Record("OrderClamped","Operator",material.ItemId,tray.ItemId+" / "+tray.FixtureModel);
     }
 
+    internal string AdmissionError(FactoryCarryable tray,bool warehouse=false)
+    {
+        if(Failed || Finished)return "本轮已结束，请从控制台重新开始";
+        if(Paused)return "仿真暂停中，按 P 继续";
+        if(!IsPalletOrder || !Running)return null;
+        if(!tray.HasCargo)return "请先在人工装夹台装夹原料";
+        if(Simulation.Order.IsFinished(tray.Cargo.ItemId))
+            return warehouse?null:"加工已完成，请到人工装夹台卸料";
+        return Simulation.Order.CanAccept(tray.Cargo.ItemId)?null:"请在人工装夹台重新装夹并登记原料";
+    }
+
     internal bool OrderAdmit(FactoryCarryable tray,bool warehouse=false)
     {
+        if(AdmissionError(tray,warehouse)!=null)return false;
         if(!IsPalletOrder || !Running)return true;
         if(!tray.HasCargo)return false;
         if(warehouse && Simulation.Order.IsFinished(tray.Cargo.ItemId))return true;
@@ -345,7 +365,7 @@ public class FactoryProductionLine : MonoBehaviour
         Failed=true;Running=false;Task="安全停止："+error;Time.timeScale=0;
         Commands.Complete(orderReceipt,error);
         StopAllCoroutines();mover.StopAllCoroutines();mover.robot.StopAllCoroutines();
-        foreach(var station in stations){station.StopAllCoroutines();station.machine.StopAllCoroutines();}
+        foreach(var station in AllStations){station.StopAllCoroutines();station.machine.StopAllCoroutines();}
         GetComponent<FactoryMachiningAudio>()?.Silence();Record("SafetyStop","System","Line",error,false);Log?.Export();Debug.LogError("[Factory] "+Task);
     }
     public FactoryWorkpiece CreatePart()
@@ -489,7 +509,13 @@ public class FactoryProductionLine : MonoBehaviour
     }
     public string CompletionError()
     {
-        if(IsPalletOrder)return Simulation.Order.Complete?StateConsistencyError():"整盘订单尚未完成全部工件领取";
+        if(IsPalletOrder)
+        {
+            if(!Simulation.Order.Complete)return "整盘订单尚未完成全部工件领取";
+            if(palletStations.Sum(s=>s.CompletedCount)!=Target*Math.Max(1,palletOperations.Length))
+                return "机床累计完成工序数与订单不一致";
+            return StateConsistencyError();
+        }
         if(CreatedCount!=Target || DeliveredCount!=Target)return "投料或入库计数未达到订单数量";
         if(parts.Count!=Target || parts.Any(p=>!p) || parts.Select(p=>p.Id).Any(string.IsNullOrEmpty) || parts.Select(p=>p.Id).Distinct().Count()!=Target)return "工件对象缺失或编号重复";
         if(parts.Any(p=>p.State!=FactoryPartState.Output || !p.gameObject.activeInHierarchy || !p.HasFinishedVisual || (p.blank && p.blank.activeInHierarchy)))return "存在未入库、隐藏或未完成加工的工件";

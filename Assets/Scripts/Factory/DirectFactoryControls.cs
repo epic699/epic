@@ -37,7 +37,7 @@ public class DirectFactoryControls : MonoBehaviour
         FactoryGUI.Fill(new Rect(44,bottom+21,6,6),line.Failed?new Color(.94f,.53f,.38f):FactoryGUI.Accent);
         GUI.Label(new Rect(62,bottom+10,310,30),"生产订单   /   "+state,FactoryGUI.Text(font,20));
         GUI.Label(new Rect(430,bottom+11,190,28),"投料  "+line.CreatedCount.ToString("D2")+" / "+line.Target,FactoryGUI.Text(font,19));
-        GUI.Label(new Rect(650,bottom+11,190,28),"入库  "+line.DeliveredCount.ToString("D2")+" / "+line.Target,FactoryGUI.Text(font,19));
+        GUI.Label(new Rect(650,bottom+11,190,28),(line.UsesPalletOrder?"领取  ":"入库  ")+line.DeliveredCount.ToString("D2")+" / "+line.Target,FactoryGUI.Text(font,19));
         GUI.Label(new Rect(875,bottom+12,260,26),"运行  "+Mathf.FloorToInt(line.Elapsed/60).ToString("D2")+":"+(Mathf.FloorToInt(line.Elapsed)%60).ToString("D2"),FactoryGUI.Text(font,17,true));
         if(GUI.Button(new Rect(1200,bottom+9,130,30),"导出运行记录",FactoryGUI.Button(font,16)))line.ExportRun(Source);
         GUI.enabled=!line.Running && !line.Finished && !line.Failed;

@@ -11,10 +11,10 @@ public class FactoryMachiningAudio : MonoBehaviour
     public float MixVolume { get; private set; }
     void Start()
     {
-        sources=new AudioSource[line.stations.Length];
+        sources=new AudioSource[line.AllStations.Count];
         for(int i=0;i<sources.Length;i++)
         {
-            var station=line.stations[i];
+            var station=line.AllStations[i];
             var emitter=new GameObject("机床加工声");
             emitter.transform.SetParent(station.machine.toolHead?station.machine.toolHead:station.machine.transform,false);
             var source=emitter.AddComponent<AudioSource>();
@@ -36,14 +36,14 @@ public class FactoryMachiningAudio : MonoBehaviour
     void Update()
     {
         if(sources==null)return;
-        bool stopped=line.Paused||line.Failed||!line.Running||Time.timeScale==0;
+        bool stopped=line.Paused||line.Failed||(!line.Running && !line.UsesPalletOrder)||Time.timeScale==0;
         int count=0;
-        for(int i=0;i<sources.Length;i++)if(!stopped&&line.stations[i].State==FactoryStationState.Processing&&line.stations[i].machine.IsProcessing)count++;
+        for(int i=0;i<sources.Length;i++)if(!stopped&&line.AllStations[i].State==FactoryStationState.Processing&&line.AllStations[i].machine.IsProcessing)count++;
         AudibleMachines=count;
         MixVolume=count>0?volume/Mathf.Sqrt(count):0;
         for(int i=0;i<sources.Length;i++)
         {
-            var source=sources[i];bool active=!stopped&&line.stations[i].State==FactoryStationState.Processing&&line.stations[i].machine.IsProcessing;
+            var source=sources[i];bool active=!stopped&&line.AllStations[i].State==FactoryStationState.Processing&&line.AllStations[i].machine.IsProcessing;
             if(stopped){source.volume=0;source.Pause();continue;}
             if(active)
             {

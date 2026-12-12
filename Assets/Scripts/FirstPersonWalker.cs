@@ -161,21 +161,23 @@ public class FirstPersonWalker : MonoBehaviour
             {
                 float screenEdge=carryScreenEdge;
                 float resistanceStart=Mathf.Min(carryResistanceStart,screenEdge-.01f);
-                float current=HeldScreenEdge(yaw,pitch);
-                float proposed=HeldScreenEdge(nextYaw,nextPitch);
+                float current=HeldScreenEdge(yaw,pitch,out _);
+                float proposed=HeldScreenEdge(nextYaw,nextPitch,out float obstruction);
                 if(proposed>current+.0001f)
                 {
                     float midpoint=(current+Mathf.Min(proposed,screenEdge))*.5f;
                     float remaining=1f-Mathf.InverseLerp(resistanceStart,screenEdge,midpoint);
                     float fraction=remaining*Mathf.Lerp(remaining,1f,carryTurnResponse);
+                    // Only damp motion away from the carried object. Turning back stays free.
+                    fraction*=1f-.45f*obstruction*Mathf.SmoothStep(0,1,Mathf.Clamp01(midpoint/.32f));
                     float limit=Mathf.Max(current,screenEdge);
-                    if(HeldScreenEdge(yaw+turn*fraction,pitch+tilt*fraction)>limit)
+                    if(HeldScreenEdge(yaw+turn*fraction,pitch+tilt*fraction,out _)>limit)
                     {
                         float low=0f,high=fraction;
                         for(int i=0;i<7;i++)
                         {
                             float middle=(low+high)*.5f;
-                            if(HeldScreenEdge(yaw+turn*middle,pitch+tilt*middle)<=limit)low=middle;
+                            if(HeldScreenEdge(yaw+turn*middle,pitch+tilt*middle,out _)<=limit)low=middle;
                             else high=middle;
                         }
                         fraction=low;
@@ -192,12 +194,12 @@ public class FirstPersonWalker : MonoBehaviour
         if (head != null) head.localRotation = Quaternion.Euler(pitch, 0f, 0f);
     }
 
-    float HeldScreenEdge(float candidateYaw,float candidatePitch)
+    float HeldScreenEdge(float candidateYaw,float candidatePitch,out float obstruction)
     {
         var body=Quaternion.Euler(0f,candidateYaw,0f);
         var view=body*Quaternion.Euler(Mathf.Clamp(candidatePitch,minPitch,maxPitch),0f,0f);
         var eye=transform.position+body*Vector3.Scale(head.localPosition,transform.lossyScale);
-        var center=carry.ViewCenter(head.position,head.forward,eye,view*Vector3.forward);
+        var center=carry.ViewCenter(head.position,head.forward,eye,view*Vector3.forward,out obstruction);
         var local=Quaternion.Inverse(view)*(center-eye);
         if(local.z<=.001f)return float.PositiveInfinity;
         float halfHeight=local.z*Mathf.Tan(firstPersonCamera.fieldOfView*.5f*Mathf.Deg2Rad);
@@ -350,7 +352,7 @@ public class FirstPersonWalker : MonoBehaviour
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
         if (font != null) GUI.skin.font = font;
 
-        float boxWidth = 740f;
+        float boxWidth = 575f;
         float boxHeight = 70f;
         float left = 20f;
         float top = Screen.height / scale - boxHeight - 20f;

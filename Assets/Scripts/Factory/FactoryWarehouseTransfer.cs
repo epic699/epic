@@ -32,14 +32,38 @@ public class FactoryWarehouseTransfer : MonoBehaviour
     FactoryCommandChannel.Receipt transfer;
     string status;
     bool loadingCart;
+    FactoryCarryable outlet;
+    FactoryCarryable returnedToInput;
+    FactoryPlacementPreview inputGuidance;
+    FactoryCarryable[] carts;
+    GameObject dockPreview;
+    FactoryCommandChannel.Receipt handoff;
+    public bool WaitingForPickup=>outlet && !loadingCart;
+    public string DockHint=>WaitingForPickup?"出库口有货 · E 直接取盘，或将空车推到绿色投影处按 E":"";
+    public bool CanPark(FactoryCarryable item)=>WaitingForPickup && item && item.groundOnly && !item.HasCargo
+        && !item.IsTransferLocked && item.LoadSocket && item.LoadSocket.CanReceive(outlet)
+        && Vector3.Distance(item.transform.position,cartDock.position)<=1.05f;
+
+    public bool Park(FactoryCarryable item)
+    {
+        if(!CanPark(item) || !item.IsHeld || line.Paused || line.Failed)return false;
+        StartCoroutine(LoadCart(item));
+        return true;
+    }
 
     public string Status => status;
-    public bool CanStart => isActiveAndEnabled && !fixture && inbound && fork && stackerTravel && stackerLift
-                            && forkCarrier && forkLoad && FreeSlot() && outputEntry && outputEnd && cartDock && cart && cart.LoadSocket;
+    bool InputOccupied=>returnedToInput && !returnedToInput.IsHeld && !returnedToInput.MountedIn
+        && returnedToInput.gameObject.activeInHierarchy && IsNearInbound(returnedToInput);
+    public bool CanStart => isActiveAndEnabled && !InputOccupied && !fixture && inbound && fork && stackerTravel && stackerLift
+                            && forkCarrier && forkLoad && FreeSlot() && outputEntry && outputEnd && cartDock && line && !line.Paused && !line.Failed;
 
     void Start()
     {
         line=FindAnyObjectByType<FactoryProductionLine>();
+        carts=System.Array.FindAll(FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None),
+            item=>item.isActiveAndEnabled && item.groundOnly && item.LoadSocket && item.gameObject.scene==gameObject.scene);
+        var work=FindAnyObjectByType<FactoryPalletTransfer>();
+        if(work && cartDock)dockPreview=work.CreateCartPreview(cartDock);
         if(line && stackerTravel)line.ReportResource("warehouse-stacker","Stacker",stackerTravel.position);
         if(storageSlots!=null && storageSlots.Length>0)return;
         var group=transform.Find("仓库槽位");
@@ -75,19 +99,32 @@ public class FactoryWarehouseTransfer : MonoBehaviour
     public void ShowInboundPreview(FactoryCarryable held)
     {
         if(!inboundPreview)return;
-        bool show=CanStart && IsNearInbound(held);
-        if(inboundPreview.activeSelf!=show)
-            inboundPreview.SetActive(show);
+        inputGuidance??=new FactoryPlacementPreview();
+        var state=!IsNearInbound(held)?FactoryPlacementPreview.State.Hidden
+            :DepositError(held)==null?FactoryPlacementPreview.State.Ready:FactoryPlacementPreview.State.Blocked;
+        inputGuidance.Show(inboundPreview,state);
+    }
+
+    public string DepositError(FactoryCarryable item)
+    {
+        if(!line || !item)return "入库设备未就绪";
+        if(line.Paused || line.Failed)return "产线已停止或暂停";
+        if(InputOccupied)return "请先从入库口取回上一次退回的托盘";
+        if(!FreeSlot())return "库位已满，请先在出库口按 O 出库";
+        if(!CanStart)return "堆垛机正在转运，请稍候";
+        var payload=item.groundOnly?item.Cargo:item;
+        if(!payload || !payload.HasCargo)return "空托盘不能入库，请先装夹原料";
+        return line.AdmissionError(payload,true);
     }
 
     public bool TryDeposit(FactoryCarryable item)
     {
-        if(!CanStart || !IsNearInbound(item) || !item.IsHeld)return false;
+        if(!IsNearInbound(item) || !item.IsHeld)return false;
         var payload=item.groundOnly?item.Cargo:item;
-        if(line && !line.OrderAdmit(payload,true))
+        var error=DepositError(item);
+        if(error!=null || !line.OrderAdmit(payload,true))
         {
-            line.Commands.Submit("WarehouseIn","Player:E",payload.ItemId,"托盘未登记订单装夹或工件已加工完成");
-            SetStatus("托盘未登记订单装夹或工件已加工完成");
+            line?.Commands.Submit("WarehouseIn","Player:E",payload.ItemId,error??"订单登记失败");
             return false;
         }
         inboundCart=item.groundOnly?item:null;
@@ -142,8 +179,7 @@ public class FactoryWarehouseTransfer : MonoBehaviour
         var storageError=storageSocket?storageSocket.AlignmentError(fixture):null;
         if(storageError!=null)
         {
-            line.Commands.Complete(transfer,storageError);
-            SetStatus("库位对齐失败，货叉保持托盘："+storageError);
+            yield return ReturnToInput(storageError);
             yield break;
         }
         fixture.transform.SetParent(null,true);
@@ -151,14 +187,13 @@ public class FactoryWarehouseTransfer : MonoBehaviour
         yield return MoveFork(forkCarrier,Vector3.right,fork.position,1f);
         if(!fixture.RecordPlacement(FactoryObjectIdentity.SlotFor(bookedSlot),FactorySimulationKernel.LocationState.InPlace))
         {
-            line?.Commands.Complete(transfer,"目标库位账本占用冲突");
-            SetStatus("入库失败：目标库位账本占用冲突");
+            yield return ReturnToInput("目标库位账本占用冲突");
             yield break;
         }
         stored.Add(bookedSlot,fixture);
         line?.Commands.Complete(transfer);
         SetStatus("已入库："+bookedSlot.name);
-        if(!autoDispatch)
+        if(!autoDispatch || outlet || loadingCart)
         {
             bookedSlot=null;
             fixture=null;
@@ -169,9 +204,33 @@ public class FactoryWarehouseTransfer : MonoBehaviour
         yield return TransferOut();
     }
 
+    IEnumerator ReturnToInput(string reason)
+    {
+        SetStatus("入库未完成，货叉退回入库口");
+        if(fixture.transform.parent!=forkCarrier)
+        {
+            yield return MoveFork(forkCarrier,Vector3.right,bookedSlot.position,1f);
+            yield return MoveFork(stackerLift,Vector3.up,bookedSlot.position,.3f);
+            fixture.transform.SetParent(forkCarrier,true);
+        }
+        yield return MoveFork(stackerLift,Vector3.up,bookedSlot.position+Vector3.up*ForkClearance,.3f);
+        yield return MoveFork(forkCarrier,Vector3.right,fork.position,1f);
+        yield return MoveFork(stackerTravel,Vector3.forward,fork.position,1.55f);
+        yield return MoveFork(stackerLift,Vector3.up,fork.position,1.1f);
+        fixture.transform.SetParent(null,true);
+        yield return MoveFixture(inbound,1.2f);
+        fixture.FinishTransfer();
+        fixture.RecordPlacement(FactoryObjectIdentity.SlotFor(inbound),FactorySimulationKernel.LocationState.InPlace);
+        line.Commands.Complete(transfer,reason);
+        returnedToInput=fixture;
+        fixture=null;
+        bookedSlot=null;
+        SetStatus(reason+"，请从入库口取回托盘");
+    }
+
     public bool TryRequestOutbound(string itemId,string source="API")
     {
-        if(!isActiveAndEnabled || fixture)return false;
+        if(!isActiveAndEnabled || fixture || outlet || loadingCart || !line || line.Paused || line.Failed)return false;
         foreach(var item in stored)
         {
             if(item.Value.ItemId!=itemId)continue;
@@ -187,7 +246,7 @@ public class FactoryWarehouseTransfer : MonoBehaviour
 
     public bool TryRequestNextOutbound(Vector3 operatorPosition)
     {
-        if(!outputEnd || Vector3.Distance(operatorPosition,outputEnd.position)>3f || fixture)return false;
+        if(!outputEnd || Vector3.Distance(operatorPosition,outputEnd.position)>3f || fixture || outlet || loadingCart)return false;
         foreach(var entry in stored)return TryRequestOutbound(entry.Value.ItemId,"Player:O");
         SetStatus("仓库当前没有可出库的托盘");
         return false;
@@ -216,40 +275,77 @@ public class FactoryWarehouseTransfer : MonoBehaviour
         var outputPose=FactoryItemSocket.Placement(fixture,outputEnd.position,outputEnd.rotation);
         yield return MovePose(fixture.transform,outputPose.position,outputPose.rotation,1.2f);
         fixture.RecordPlacement(FactoryObjectIdentity.SlotFor(outputEnd),FactorySimulationKernel.LocationState.InPlace);
-        SetStatus("出库口整盘就绪，等待推车对接");
-        yield return new WaitUntil(CartIsDocked);
+        // Free the stacker while the operator chooses a cart or takes the tray by hand.
+        outlet=fixture;
+        fixture=null;
+        outlet.FinishTransfer();
+        line.Commands.Complete(transfer);
+        status=null;
+        if(dockPreview)dockPreview.SetActive(true);
+    }
 
-        cart.SetTransferLocked(true);
+    void Update()
+    {
+        if(loadingCart || !line || line.Paused || line.Failed)return;
+        if(returnedToInput && !InputOccupied)
+        {
+            returnedToInput=null;
+            if(!fixture)status=null;
+        }
+        if(outlet && (outlet.IsHeld || outlet.MountedIn || !outlet.gameObject.activeInHierarchy || outlet.IsTransferLocked))
+            ClearOutlet();
+        if(!outlet)
+        {
+            if(dockPreview && dockPreview.activeSelf)dockPreview.SetActive(false);
+            if(autoDispatch && !fixture && stored.Count>0)
+                foreach(var entry in stored){TryRequestOutbound(entry.Value.ItemId,"AutoDispatch");break;}
+            return;
+        }
+        foreach(var candidate in carts)
+        {
+            if(!candidate || !candidate.isActiveAndEnabled || candidate.IsHeld || !CanPark(candidate))continue;
+            if(Vector3.Distance(candidate.transform.position,cartDock.position)>DockRadius
+                || Quaternion.Angle(candidate.transform.rotation,cartDock.rotation)>25f)continue;
+            StartCoroutine(LoadCart(candidate));
+            break;
+        }
+    }
+
+    void ClearOutlet()
+    {
+        outlet=null;
+        if(dockPreview)dockPreview.SetActive(false);
+    }
+
+    IEnumerator LoadCart(FactoryCarryable receiver)
+    {
+        cart=receiver;
         loadingCart=true;
-        SetStatus("推车正在对齐出库口");
+        handoff=line.Commands.Submit("LoadCart","Warehouse",outlet.ItemId);
+        if(dockPreview)dockPreview.SetActive(false);
+        cart.SetTransferLocked(true);
+        outlet.BeginTransfer();
         yield return MovePose(cart.transform,cartDock.position,cartDock.rotation,1f);
-        SetStatus("正在将整盘推滑到车上");
-        var loadPose=cart.LoadSocket.Placement(fixture);
-        yield return MovePose(fixture.transform,loadPose.position,loadPose.rotation,1f);
-        bool loaded=cart.LoadSocket && cart.LoadSocket.TryMount(fixture);
-        if(!loaded)fixture.FinishTransfer();
-        line?.Commands.Complete(transfer,loaded?cart.LoadSocket.AlignmentError(fixture):"推车挂接点不可用");
+        var loadPose=cart.LoadSocket.Placement(outlet);
+        yield return MovePose(outlet.transform,loadPose.position,loadPose.rotation,1f);
+        bool loaded=cart.LoadSocket.TryMount(outlet);
+        if(!loaded)
+        {
+            var pose=FactoryItemSocket.Placement(outlet,outputEnd.position,outputEnd.rotation);
+            yield return MovePose(outlet.transform,pose.position,pose.rotation,1f);
+            outlet.FinishTransfer();
+            if(dockPreview)dockPreview.SetActive(true);
+        }
+        line.Commands.Complete(handoff,loaded?cart.LoadSocket.AlignmentError(outlet):"挂接失败，托盘已退回出库口");
+        if(loaded)ClearOutlet();
         cart.SetTransferLocked(false);
         loadingCart=false;
-        SetStatus(loaded?"整盘已固定到推车":"推车挂接点不可用，托盘可手动取走");
-        yield return WaitForClock("WarehouseHandoffHold",2f);
-        status=null;
-        fixture=null;
     }
 
     IEnumerator WaitForClock(string kind,float seconds)
     {
         var action=line.BeginTimedAction(kind,fixture.ItemId,seconds*WorkflowTiming.SpeedMultiplier,true);
         while(action.State==FactorySimulationKernel.ActionState.Running)yield return null;
-    }
-
-    bool CartIsDocked()
-    {
-        if(!cart || !cart.gameObject.activeInHierarchy || cart.IsHeld || cart.IsTransferLocked
-            || !cart.LoadSocket || !cart.LoadSocket.CanReceive(fixture))return false;
-        // A reversed cart cannot receive the fixture even if its center is in the dock.
-        return Vector3.Distance(cart.transform.position,cartDock.position)<=DockRadius
-            && Quaternion.Angle(cart.transform.rotation,cartDock.rotation)<=25f;
     }
 
     IEnumerator MoveFixture(Transform point,float speed)
@@ -286,7 +382,13 @@ public class FactoryWarehouseTransfer : MonoBehaviour
 
     void OnDisable()
     {
-        if(loadingCart && cart)cart.SetTransferLocked(false);
+        if(loadingCart)
+        {
+            if(cart)cart.SetTransferLocked(false);
+            if(outlet)outlet.FinishTransfer();
+            line?.Commands.Complete(handoff,"出库交接中断");
+        }
+        if(dockPreview)dockPreview.SetActive(false);
         if(inboundCart)inboundCart.SetTransferLocked(false);
         inboundCart=null;
         if(fixture && fixture.IsTransferLocked)

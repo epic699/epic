@@ -103,9 +103,9 @@ public sealed class FactoryRunLog
     Configuration CaptureConfiguration()
     {
         var configuration=new Configuration{scene=line.gameObject.scene.path,unityVersion=Application.unityVersion,applicationVersion=Application.version,
-            target=line.Target,stationCount=line.stations.Length,outputCapacity=line.outputSlots.Length,stockTotal=line.StockTotal,faultSeed=line.SimulationSeed,palletOrder=line.UsesPalletOrder,
+            target=line.Target,stationCount=line.AllStations.Count,outputCapacity=line.outputSlots.Length,stockTotal=line.StockTotal,faultSeed=line.SimulationSeed,palletOrder=line.UsesPalletOrder,
             directStockPickup=line.directStockPickup,faultExercise=line.faultsEnabled,playbackSpeed=WorkflowTiming.PlaybackSpeed,tempoMultiplier=WorkflowTiming.SpeedMultiplier,
-            machiningSeconds=line.stations.Select(s=>s.processSeconds).ToArray()};
+            machiningSeconds=line.AllStations.Select(s=>s.processSeconds).ToArray()};
 #if UNITY_EDITOR
         configuration.validationStep=WorkflowTiming.ValidationStep;
 #endif

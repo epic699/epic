@@ -89,6 +89,31 @@ public sealed class FactoryItemSocket : MonoBehaviour
     }
 }
 
+// Shared by the warehouse and both work areas. Only touch renderers when the state changes.
+internal sealed class FactoryPlacementPreview
+{
+    public enum State { Hidden, Approach, Ready, Blocked }
+    GameObject current;
+    State state;
+    readonly MaterialPropertyBlock tint=new MaterialPropertyBlock();
+
+    public void Show(GameObject model,State next)
+    {
+        if(current==model && state==next && (!model || model.activeSelf==(next!=State.Hidden)))return;
+        if(current && current!=model)current.SetActive(false);
+        current=model;
+        state=next;
+        if(!model)return;
+        model.SetActive(next!=State.Hidden);
+        if(next==State.Hidden)return;
+        var color=next==State.Ready?new Color(.04f,1f,.32f,.27f):
+            next==State.Approach?new Color(1f,.68f,.04f,.28f):new Color(1f,.12f,.06f,.28f);
+        tint.SetColor("_BaseColor",color);
+        tint.SetColor("_Color",color);
+        foreach(var renderer in model.GetComponentsInChildren<Renderer>(true))renderer.SetPropertyBlock(tint);
+    }
+}
+
 internal static class FactoryObjectIdentity
 {
     public static string SlotFor(Transform anchor)

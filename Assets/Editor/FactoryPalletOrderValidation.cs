@@ -179,6 +179,7 @@ public static class FactoryPalletOrderValidation
         tray.SetHeld(false);
         if(++index<raw.Length){stage=0;return;}
         Require(line.Finished && line.CompletionError()==null,"订单数量未对账");
+        Require(machines.Sum(m=>m.CompletedCount)==line.Target && machines.All(m=>m.StartedCount==m.CompletedCount && m.CompletedCount>0),"机床独立加工计数与订单不一致");
         if(SessionState.GetBool(Faults,false))Require(correct>0 && wrong>0,"没有验证故障联锁与恢复");
         Finish(null);
     }
