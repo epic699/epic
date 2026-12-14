@@ -7,8 +7,16 @@ public class DirectFactoryControls : MonoBehaviour
     static readonly Rect alarmRect=new Rect(24,146,760,330);
     Font font;
     readonly FactoryOrderPanel orders=new FactoryOrderPanel();
-    bool showOrders;
-    public void ShowOrders(bool visible)=>showOrders=visible;
+    readonly FactoryWarehousePanel inventory=new FactoryWarehousePanel();
+    readonly FactoryMonitorPanel monitor=new FactoryMonitorPanel();
+    bool showMonitor;
+    public static bool MonitorVisible=>active && active.showMonitor &&
+        (!active.walker || !active.walker.IsFirstPerson || active.walker.InteractionOpen);
+    public void ShowMonitor(bool visible){showMonitor=visible;showOrders=showWarehouse=false;}
+    FactoryWarehouseTransfer warehouse;
+    bool showOrders,showWarehouse;
+    public void ShowOrders(bool visible){showOrders=visible;showMonitor=showWarehouse=false;}
+    void Start()=>warehouse=FindAnyObjectByType<FactoryWarehouseTransfer>();
     string Source=>walker && walker.IsFirstPerson?walker.GetComponent<FactoryPlayerInteraction>().CommandSource:"OverviewPanel";
     FirstPersonWalker walker;
     float lastRobotClick=-10;
@@ -34,21 +42,36 @@ public class DirectFactoryControls : MonoBehaviour
         if(walker && walker.IsFirstPerson && !walker.InteractionOpen)return;
         var previous=GUI.matrix;float scale=Screen.width/1920f;float bottom=Screen.height/scale-136;
         GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
-        DrawAlarm();
+        if(!showMonitor)DrawAlarm();
+        if(line.DeviceLink && line.Inspection)
+        {
+            int alerts=line.Inspection.Count+line.Commands.Failures.Count;
+            string title=line.Failed?"监测 · 停线":!line.DeviceLink.Ready?"监测 · 通信中断":alerts>0?"产线监测  /  "+alerts:"产线监测";
+            if(GUI.Button(new Rect(42,36,210,44),showMonitor?"收起监测":title,FactoryGUI.Button(font,19,showMonitor)))ShowMonitor(!showMonitor);
+            if(showMonitor)monitor.Draw(line,font,bottom,Source);
+        }
         if(line.Dispatch!=null && !line.faults.AnyActive)
         {
-            if(GUI.Button(new Rect(1370,36,218,44),showOrders?"收起订单管理":"订单管理  /  手动派工",FactoryGUI.Button(font,18,true)))showOrders=!showOrders;
-            if(showOrders)orders.Draw(line,font,bottom);
+            GUI.enabled=line.ControlError==null;
+            if(warehouse && GUI.Button(new Rect(1222,36,170,44),showWarehouse?"收起仓储管理":"仓储管理",FactoryGUI.Button(font,18,showWarehouse)))
+            {
+                showWarehouse=!showWarehouse;
+                showOrders=showMonitor=false;
+            }
+            if(GUI.Button(new Rect(1402,36,188,44),showOrders?"收起订单管理":"订单管理 / 派工",FactoryGUI.Button(font,18,showOrders)))ShowOrders(!showOrders);
+            if(showOrders && GUI.enabled)orders.Draw(line,font,bottom);
+            if(showWarehouse && warehouse && GUI.enabled)inventory.Draw(warehouse,line,font,bottom,Source);
+            GUI.enabled=true;
         }
         FactoryGUI.Panel(new Rect(24,bottom,1872,112));
-        string state=line.Failed?"安全停止":line.Finished?"订单完成":line.Paused?"已暂停":line.Running?"运行中":"待机";
+        string state=line.Failed?"安全停止":line.ControlError!=null?"通信中断":line.Finished?"订单完成":line.Paused?"已暂停":line.Running?"运行中":"待机";
         FactoryGUI.Fill(new Rect(44,bottom+21,6,6),line.Failed?new Color(.94f,.53f,.38f):FactoryGUI.Accent);
         GUI.Label(new Rect(62,bottom+10,310,30),"生产订单   /   "+state,FactoryGUI.Text(font,20));
         GUI.Label(new Rect(430,bottom+11,190,28),"投料  "+line.CreatedCount.ToString("D2")+" / "+line.Target,FactoryGUI.Text(font,19));
         GUI.Label(new Rect(650,bottom+11,190,28),(line.UsesPalletOrder?"领取  ":"入库  ")+line.DeliveredCount.ToString("D2")+" / "+line.Target,FactoryGUI.Text(font,19));
         GUI.Label(new Rect(875,bottom+12,260,26),"运行  "+Mathf.FloorToInt(line.Elapsed/60).ToString("D2")+":"+(Mathf.FloorToInt(line.Elapsed)%60).ToString("D2"),FactoryGUI.Text(font,17,true));
         if(GUI.Button(new Rect(1200,bottom+9,130,30),"导出运行记录",FactoryGUI.Button(font,16)))line.ExportRun(Source);
-        GUI.enabled=!line.Running && !line.Finished && !line.Failed;
+        GUI.enabled=!line.Running && !line.Finished && line.ControlError==null;
         var toggle=new GUIStyle(GUI.skin.toggle){font=font,fontSize=15,normal={textColor=FactoryGUI.Muted},onNormal={textColor=FactoryGUI.Accent},hover={textColor=Color.white},onHover={textColor=Color.white}};
         bool exercise=GUI.Toggle(new Rect(1340,bottom+11,96,26),line.faultsEnabled,"报警演练",toggle);
         if(exercise!=line.faultsEnabled)line.SetFaultExercise(exercise,Source);
@@ -62,21 +85,24 @@ public class DirectFactoryControls : MonoBehaviour
         if((hasReply && !line.LastCommandAccepted) || line.HasLogError)feedback.normal.textColor=new Color(.94f,.53f,.38f);
         string message=hasReply?line.LastCommandMessage:line.Failed?line.Task:line.mover.robot.IsDamaged?"机械臂故障 · 请复位后继续":line.Task;
         if(line.HasLogError)message="记录未保存，请修复后重试导出。 "+message;
+        if(line.ControlError!=null)message=line.Failed?line.Task:"设备通信中断，已冻结生产。请在左上角「产线监测」恢复通信并全量同步。";
         GUI.Label(new Rect(44,bottom+60,line.mover.robot.IsDamaged?710:900,44),message,feedback);
         if(line.mover.robot.IsDamaged)
         {
-            GUI.enabled=!line.Failed;
+            GUI.enabled=line.ControlError==null;
             if(GUI.Button(new Rect(770,bottom+65,190,32),"复位机械臂",FactoryGUI.Button(font,17)))line.ToggleRobotFault(Source);
         }
-        GUI.enabled=!line.Running && !line.Finished && !line.Failed;
+        GUI.enabled=!line.Running && !line.Finished && line.ControlError==null;
         if(GUI.Button(new Rect(980,bottom+65,130,32),line.Running?"运行中":"启动订单",FactoryGUI.Button(font,18,true)))line.StartOrder(Source);
         GUI.enabled=line.CanPauseSimulation;
         if(GUI.Button(new Rect(1120,bottom+65,110,32),line.Paused?"继续":"暂停",FactoryGUI.Button(font,18)))line.SetPaused(!line.Paused,Source);
         GUI.enabled=true;
         if(GUI.Button(new Rect(1240,bottom+65,110,32),"重新开始",FactoryGUI.Button(font,17)))line.Restart(Source);
+        GUI.enabled=line.ControlError==null;
         GUI.Label(new Rect(1390,bottom+69,64,24),"倍速",FactoryGUI.Text(font,16,true));
         for(int i=0;i<speeds.Length;i++)
             if(GUI.Button(new Rect(1460+i*84,bottom+65,76,32),speedNames[i],FactoryGUI.Button(font,17,Mathf.Approximately(WorkflowTiming.PlaybackSpeed,speeds[i]))))line.SetSpeed(speeds[i],Source);
+        GUI.enabled=true;
         GUI.matrix=previous;
     }
     public static bool PointerOverAlarm(Vector2 screen)
@@ -84,9 +110,10 @@ public class DirectFactoryControls : MonoBehaviour
         if(!active || (active.walker && active.walker.IsFirstPerson && !active.walker.InteractionOpen))return false;
         float scale=Screen.width/1920f;
         var point=new Vector2(screen.x/scale,(Screen.height-screen.y)/scale);
+        if(new Rect(42,36,210,44).Contains(point) || (active.showMonitor && new Rect(42,108,1532,726).Contains(point)))return true;
         if(active.line.faults.AnyActive)return alarmRect.Contains(point);
-        return active.line.Dispatch!=null && (new Rect(1370,36,218,44).Contains(point)
-            || (active.showOrders && new Rect(42,108,1532,726).Contains(point)));
+        return active.line.Dispatch!=null && (new Rect(1222,36,368,44).Contains(point)
+            || ((active.showOrders || active.showWarehouse) && new Rect(42,108,1532,726).Contains(point)));
     }
     void DrawAlarm()
     {

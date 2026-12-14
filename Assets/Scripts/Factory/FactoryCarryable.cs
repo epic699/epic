@@ -1,6 +1,8 @@
 using UnityEngine;
 
 // Marks an object that can be manipulated from the first-person view.
+// Resolve world-space socket followers after player/line motion and before inspection (900).
+[DefaultExecutionOrder(500)]
 public class FactoryCarryable : MonoBehaviour
 {
     public enum ItemKind { Tray, RawMaterial }
@@ -14,9 +16,7 @@ public class FactoryCarryable : MonoBehaviour
     [SerializeField] string fixtureModel="TP-JZ-01";
     [SerializeField] string palletInterface="TP-JZ-01";
     FactoryProductionLine line;
-    string location;
-    FactorySimulationKernel.LocationState locationState;
-    int operation;
+    FactorySimulationKernel.ItemState Entry=>line?line.Simulation?.Entry(itemId):null;
     Renderer[] renderers;
     MaterialPropertyBlock[] original;
     Bounds localBounds;
@@ -25,17 +25,19 @@ public class FactoryCarryable : MonoBehaviour
     Collider[] transferColliders;
     bool[] transferColliderStates;
     FactoryItemSocket mountedIn;
+    bool followSocketPose;
+    Pose lastFollowPose;
     bool inInventory;
     public bool IsLoadSealed { get; private set; }
     public ItemKind Kind => kind;
     public string ItemId=>itemId;
     public string FixtureModel=>fixtureModel;
     public string PalletInterface=>palletInterface;
-    public int Operation=>!groundOnly && Kind==ItemKind.Tray && Cargo?Cargo.Operation:operation;
+    public int Operation=>!groundOnly && Kind==ItemKind.Tray && Cargo?Cargo.Operation:(Entry?.operation??0);
     internal FactoryItemSocket MountedIn=>mountedIn;
     public FactoryItemSocket LoadSocket => loadSocket;
     public Bounds LocalBounds => localBounds;
-    public BoxCollider[] CollisionBoxes { get; private set; }
+    public Collider[] CollisionShapes { get; private set; }
     public bool IsHeld { get; private set; }
     public bool IsTransferLocked { get; private set; }
     public bool HasCargo => Cargo;
@@ -52,6 +54,7 @@ public class FactoryCarryable : MonoBehaviour
     }
     public FactoryCarryable Cargo => loadSocket?loadSocket.Occupant:null;
     public bool CanPickUp => isActiveAndEnabled && !inInventory && !IsHeld && !IsTransferLocked
+        && (!line || !line.Inspection || !line.Inspection.Blocked(this))
         && (!mountedIn || !mountedIn.Owner || mountedIn.Owner.CanReleaseLoad(this));
     internal bool CanAccessLoad => !inInventory && !IsHeld && !IsTransferLocked && !IsLoadSealed
         && (!mountedIn || !mountedIn.Owner || mountedIn.Owner.CanAccessLoad);
@@ -67,16 +70,31 @@ public class FactoryCarryable : MonoBehaviour
         transform.position=position;
     }
 
-    public void SetHeld(bool held)
+    internal void ReleaseMoving(Vector3 velocity)
+    {
+        SetHeld(false);
+        if(IsHeld || IsTransferLocked || !body)return;
+        if(groundOnly)MoveOnGround(transform.position);
+        else body.linearVelocity=Vector3.ClampMagnitude(velocity,1.65f);
+    }
+
+    public void SetHeld(bool held,string destination=null,double? handlingStart=null)
     {
         if(IsTransferLocked)return;
         if(held && !inInventory && !CanPickUp)return;
-        if(held)Unmount();
+        // The old socket must be released in the ledger before its removal
+        // callback can reconcile and export the last product of an order.
+        var target=held?(destination??"operator/held/"+ItemId):"scene/"+ItemId;
+        if(!RecordPlacement(target,held && !groundOnly?FactorySimulationKernel.LocationState.InTransit:FactorySimulationKernel.LocationState.InPlace))return;
         inInventory=false;
         IsHeld=held;
         if(!body)body=GetComponent<Rigidbody>();
         if(held)
         {
+            var owner=mountedIn?mountedIn.Owner:null;
+            if(owner && owner.groundOnly)line.Handling.Unloaded(this,"人工取盘",line.Simulation.Now);
+            if(owner && kind==ItemKind.RawMaterial)line.Handling.Bench(owner,false,handlingStart??line.Simulation.Now);
+            Unmount();
             gravityActive=false;
             if(body)body.isKinematic=true;
             return;
@@ -92,7 +110,6 @@ public class FactoryCarryable : MonoBehaviour
         body.linearVelocity=Vector3.zero;
         body.angularVelocity=Vector3.zero;
         gravityActive=true;
-        RecordPlacement(null,FactorySimulationKernel.LocationState.Unknown);
     }
 
     internal void StoreInInventory()
@@ -101,10 +118,14 @@ public class FactoryCarryable : MonoBehaviour
         inInventory=true;
         Highlight(false);
         gameObject.SetActive(false);
+        if(Entry!=null)RecordPlacement(Entry.location,FactorySimulationKernel.LocationState.InPlace);
     }
 
     public void SetTransferLocked(bool locked)
     {
+        if(groundOnly && locked!=IsTransferLocked)
+            RecordPlacement((locked?"transfer/":"scene/")+ItemId,locked?
+                FactorySimulationKernel.LocationState.InTransit:FactorySimulationKernel.LocationState.InPlace);
         IsTransferLocked=locked;
         if(!locked)return;
         IsHeld=false;
@@ -116,9 +137,9 @@ public class FactoryCarryable : MonoBehaviour
 
     public void BeginTransfer()
     {
+        if(!RecordPlacement("transfer/"+ItemId,FactorySimulationKernel.LocationState.InTransit))return;
         Unmount();
         SetTransferLocked(true);
-        RecordPlacement(location,FactorySimulationKernel.LocationState.InTransit);
         transferColliders=GetComponentsInChildren<Collider>();
         transferColliderStates=new bool[transferColliders.Length];
         for(int i=0;i<transferColliders.Length;i++)
@@ -133,18 +154,51 @@ public class FactoryCarryable : MonoBehaviour
         if(!mountedIn)return;
         var previous=mountedIn;
         transform.SetParent(null,true);
+        followSocketPose=false;
         mountedIn=null;
         previous.Remove(this);
     }
 
-    internal void Mount(FactoryItemSocket socket,Pose pose)
+    internal void Mount(FactoryItemSocket socket,Pose pose,double? handlingStart)
     {
+        bool byHand=IsHeld;
         Unmount();
         SetTransferLocked(true);
-        transform.SetParent(socket.transform,true);
+        followSocketPose=!socket.CanParentRigidLoad;
+        lastFollowPose=pose;
+        transform.SetParent(null,true);
         transform.SetPositionAndRotation(pose.position,pose.rotation);
+        if(!followSocketPose)transform.SetParent(socket.transform,true);
         mountedIn=socket;
         FinishTransfer();
+        if(byHand && socket.Owner)
+        {
+            if(socket.Owner.groundOnly)line.Handling.Loaded(this,"人工上车");
+            if(kind==ItemKind.RawMaterial)line.Handling.Bench(socket.Owner,true,handlingStart??line.Simulation.Now);
+        }
+    }
+
+    void LateUpdate()
+    {
+        if(!followSocketPose || !mountedIn)return;
+        // Unity does not order instances of the same script. A payload can be
+        // nested on a tray which is itself following a non-uniformly scaled cart.
+        var owner=mountedIn.Owner;
+        if(owner && owner.followSocketPose && owner.mountedIn)owner.FollowSocket();
+        FollowSocket();
+    }
+
+    void FollowSocket()
+    {
+        var pose=mountedIn.Placement(this);
+        // Follow the carrier, but do not silently erase an external displacement.
+        if((transform.position-lastFollowPose.position).sqrMagnitude>.000001f ||
+            Quaternion.Angle(transform.rotation,lastFollowPose.rotation)>.1f)
+        {
+            if(mountedIn.AlignmentError(this)!=null)return;
+        }
+        transform.SetPositionAndRotation(pose.position,pose.rotation);
+        lastFollowPose=pose;
     }
 
     public void FinishTransfer()
@@ -165,13 +219,9 @@ public class FactoryCarryable : MonoBehaviour
     internal void OrderClamped(FactoryCarryable material) => line?.OrderClamped(this,material);
     internal void OrderUnclamped(FactoryCarryable material) => line?.OrderUnclamped(material);
 
-    internal bool RecordPlacement(string target,FactorySimulationKernel.LocationState state)
-    {
-        if(!ApplyLedger(target,state,operation))return false;
-        location=target;
-        locationState=state;
-        return true;
-    }
+    internal bool RecordPlacement(string target,FactorySimulationKernel.LocationState state,
+        FactoryCarryable carrier=null,Vector3? position=null)
+        =>ApplyLedger(target,state,Entry?.operation??0,carrier?carrier.ItemId:"",position??transform.position);
 
     internal bool AdvanceOperation()
     {
@@ -181,9 +231,8 @@ public class FactoryCarryable : MonoBehaviour
             line?.OrderProcessed(Cargo);
             return true;
         }
-        if(!ApplyLedger(location,locationState,operation+1))return false;
-        operation++;
-        return true;
+        var row=Entry;
+        return row!=null && ApplyLedger(row.location,row.state,row.operation+1,row.carrier,transform.position);
     }
 
     public GameObject ProductVisual {get;private set;}
@@ -209,17 +258,21 @@ public class FactoryCarryable : MonoBehaviour
         original=new MaterialPropertyBlock[renderers.Length];
     }
 
-    internal void RefreshLedger() => ApplyLedger(location,locationState,operation);
-
-    bool ApplyLedger(string target,FactorySimulationKernel.LocationState state,int step)
+    internal bool RefreshLedger()
     {
-        if(!line || line.Simulation==null)return true;
-        string type=groundOnly?"Cart":Kind.ToString();
+        var row=Entry;
+        if(row==null)return RecordPlacement("scene/"+ItemId,FactorySimulationKernel.LocationState.InPlace);
+        return ApplyLedger(row.location,row.state,row.operation,row.carrier,transform.position);
+    }
+
+    bool ApplyLedger(string target,FactorySimulationKernel.LocationState state,int step,string carrier,Vector3 p)
+    {
+        if(!line || line.Simulation==null)return false;
+        string type=groundOnly?"Cart":kind==ItemKind.Tray?"Tray":"RawMaterial";
         bool tray=!groundOnly && Kind==ItemKind.Tray;
-        var p=transform.position;
         var error=line.Simulation.SetLocation(ItemId,type,target,state,step,tray?ItemId+"/"+FixtureModel:"",tray && Cargo?Cargo.ItemId:"",
-            true,p.x,p.y,p.z,gameObject.activeInHierarchy);
-        if(error!=null)line.Record("LedgerRejected","Logistics",ItemId,error,false);
+            true,p.x,p.y,p.z,gameObject.activeInHierarchy,carrier);
+        if(error!=null)line.Record("LedgerRejected","Logistics",ItemId,state+" / "+target+" / "+error,false);
         return error==null;
     }
 
@@ -228,6 +281,7 @@ public class FactoryCarryable : MonoBehaviour
         if(!gravityActive || !body || !body.IsSleeping())return;
         body.isKinematic=true;
         gravityActive=false;
+        RefreshLedger();
     }
 
     void Awake()
@@ -239,17 +293,23 @@ public class FactoryCarryable : MonoBehaviour
         RefreshCollisionGeometry();
     }
 
-    void Start()
+    // Only the initial inventory and explicit replenishments are admitted.
+    // A runtime clone must remain visible as an unregistered physical object.
+    internal void Register(FactoryProductionLine production,string suppliedId=null)
     {
-        if(!isActiveAndEnabled)return;
-        line=FindAnyObjectByType<FactoryProductionLine>();
-        if(location==null)RecordPlacement("scene/"+ItemId,FactorySimulationKernel.LocationState.InPlace);
-        else RefreshLedger();
+        if(!enabled || !production || line==production && Entry!=null)return;
+        if(!string.IsNullOrEmpty(suppliedId))itemId=suppliedId;
+        if(string.IsNullOrWhiteSpace(itemId))itemId=FactoryObjectIdentity.PathFor(transform);
+        if(!production.RegisterItem(this))return;
+        line=production;
+        RefreshLedger();
     }
 
     internal void RefreshCollisionGeometry()
     {
-        CollisionBoxes=System.Array.FindAll(GetComponentsInChildren<BoxCollider>(true),box=>box.enabled && !box.isTrigger);
+        CollisionShapes=System.Array.FindAll(GetComponentsInChildren<Collider>(true),shape=>
+            shape.enabled && !shape.isTrigger &&
+            (shape is BoxCollider || shape is MeshCollider mesh && mesh.convex && mesh.sharedMesh));
         bool first=true;
         foreach(var filter in GetComponentsInChildren<MeshFilter>(true))
         {
@@ -262,6 +322,15 @@ public class FactoryCarryable : MonoBehaviour
                 if(first){localBounds=new Bounds(point,Vector3.zero);first=false;}
                 else localBounds.Encapsulate(point);
             }
+        }
+        // Rotating the source mesh's bounding square overestimates the round plate.
+        if(TryGetComponent<FactoryTrayRim>(out var rim) && rim.lands?.Length==4)
+        {
+            var extents=localBounds.extents;
+            var radial=transform.InverseTransformPoint(rim.lands[0].position)-localBounds.center;
+            float radius=new Vector2(radial.x,radial.y).magnitude*(.36527f/.348f);
+            extents.x=extents.y=radius;
+            localBounds.extents=extents;
         }
         if(mountedIn && mountedIn.Owner)mountedIn.Owner.RefreshCollisionGeometry();
     }

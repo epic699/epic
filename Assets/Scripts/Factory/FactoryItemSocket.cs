@@ -19,6 +19,20 @@ public sealed class FactoryItemSocket : MonoBehaviour
     public float PositionTolerance=>positionTolerance;
     public float AngleTolerance=>angleTolerance;
     public bool AutoAlign=>autoAlign;
+    // A rotated load cannot be represented by a child TRS under non-uniform
+    // scale or shear. In that case the socket supplies a world pose only.
+    internal bool CanParentRigidLoad
+    {
+        get
+        {
+            var matrix=transform.localToWorldMatrix;
+            Vector3 x=matrix.GetColumn(0),y=matrix.GetColumn(1),z=matrix.GetColumn(2);
+            float scale=x.sqrMagnitude,tolerance=scale*.00001f;
+            return scale>0 && Mathf.Abs(scale-y.sqrMagnitude)<tolerance && Mathf.Abs(scale-z.sqrMagnitude)<tolerance
+                && Mathf.Abs(Vector3.Dot(x,y))<tolerance && Mathf.Abs(Vector3.Dot(x,z))<tolerance
+                && Mathf.Abs(Vector3.Dot(y,z))<tolerance && Vector3.Dot(Vector3.Cross(x,y),z)>0;
+        }
+    }
     public string SlotId => !string.IsNullOrWhiteSpace(slotId)?slotId:(generatedId??=FactoryObjectIdentity.PathFor(transform));
 
     void Awake() => generatedId=FactoryObjectIdentity.PathFor(transform);
@@ -47,7 +61,7 @@ public sealed class FactoryItemSocket : MonoBehaviour
         return new Pose(surface+up*height-offset,rotation);
     }
 
-    public bool TryMount(FactoryCarryable item)
+    public bool TryMount(FactoryCarryable item,double? handlingStart=null)
     {
         if(!CanReceive(item) || (!item.IsHeld && !item.IsTransferLocked))return false;
         var owner=Owner;
@@ -55,10 +69,9 @@ public sealed class FactoryItemSocket : MonoBehaviour
         if(clamp && owner.CheckOrderClamp(item)!=null)return false;
         var pose=Placement(item);
         if(!autoAlign && AlignmentError(item,pose)!=null)return false;
-        if(!item.RecordPlacement(SlotId,FactorySimulationKernel.LocationState.InPlace))return false;
-        item.Mount(this,pose);
+        if(!item.RecordPlacement(SlotId,FactorySimulationKernel.LocationState.InPlace,owner,pose.position))return false;
+        item.Mount(this,pose,handlingStart);
         Occupant=item;
-        item.RefreshLedger();
         if(owner)owner.RefreshCollisionGeometry();
         if(owner)owner.RefreshLedger();
         if(clamp)owner.OrderClamped(item);
@@ -80,6 +93,14 @@ public sealed class FactoryItemSocket : MonoBehaviour
         => item.Kind==FactoryCarryable.ItemKind.RawMaterial && item.Operation>0 && Owner.MountedIn && Owner.MountedIn.IsFixtureBench;
 
     public string AlignmentError(FactoryCarryable item) => AlignmentError(item,Placement(item));
+
+    internal string Readback(FactoryCarryable item,FactoryProductionLine line)
+    {
+        if(!item || !item.isActiveAndEnabled || !isActiveAndEnabled)return "物品或槽位不可用";
+        if(Occupant!=item || item.MountedIn!=this || item.IsHeld)return "实际挂接与目标槽位不一致";
+        if(line.Simulation.ExpectedAt(SlotId)!=item.ItemId)return "目标槽位登记与回读不一致";
+        return AlignmentError(item);
+    }
 
     string AlignmentError(FactoryCarryable item,Pose pose)
     {

@@ -51261,8 +51261,20 @@ MonoBehaviour:
   inboundCartDock: {fileID: 47530290}
   cart: {fileID: 1813823133}
   inboundPreview: {fileID: 323130825}
-  storageSlots: []
-  autoDispatch: 1
+  storageSlots:
+  - {fileID: 779911454}
+  - {fileID: 177949067}
+  - {fileID: 194439330}
+  - {fileID: 260480829}
+  - {fileID: 253065935}
+  - {fileID: 1495991542}
+  - {fileID: 79694496}
+  - {fileID: 1181278072}
+  - {fileID: 1925481860}
+  - {fileID: 1525741787}
+  - {fileID: 1935026067}
+  - {fileID: 1258282225}
+  autoDispatch: 0
 --- !u!4 &978899690
 Transform:
   m_ObjectHideFlags: 0

@@ -76,6 +76,8 @@ public static class FactoryDispatchValidation
         Check(bench.TryMount(t),"return bench");
         raw[i].SetHeld(true);
         Check(raw[i].IsHeld && line.Dispatch.Find(raw[i]).Claimed,"claim");
+        raw[i].transform.position=new Vector3(8+i*.2f,1,-6);
+        raw[i].SetHeld(false);
         t.SetHeld(true);
         t.transform.position=new Vector3(8+i*2,1,-5);
         t.SetHeld(false);
@@ -161,6 +163,9 @@ public static class FactoryDispatchValidation
                     Check(line.DeliveredCount==3 && line.CreatedCount==3 && cnc.Sum(c=>c.CompletedCount)==3,"counts");
                     Check(cnc.All(c=>c.State==FactoryStationState.Idle && !c.Pallet && !c.machine.IsBusy && c.progress==0),"not idle");
                     Check(line.StateConsistencyError()==null,line.StateConsistencyError());
+                    Check(line.Inspection.Detected==0 && line.Inspection.CommandFailures==0,"并行转运巡检出现误报");
+                    Check(line.Commands.PendingCount==0 && line.Commands.Failures.All(r=>r.Command=="DeliverPallet" &&
+                        r.Reason.Contains("加工中断")),"出现意外命令失败或未回读");
                     Finish("PASS");
                     return;
             }

@@ -27,6 +27,7 @@ public class FactoryPlayerInteraction : MonoBehaviour
         carry=GetComponent<FactoryCarryInteraction>();
         line=FindFirstObjectByType<FactoryProductionLine>();
         if(!line)return;
+        line.ReportResource("operator-01","Operator",transform);
         panel=line.GetComponent<FactoryMachinePanel>();
         var hall=FindFirstObjectByType<FactoryHallEnvironment>();
         if(hall)passages=System.Array.FindAll(hall.GetComponentsInChildren<Renderer>(),r=>r.name=="Pedestrian lane");
@@ -74,7 +75,7 @@ public class FactoryPlayerInteraction : MonoBehaviour
         if(Time.unscaledTime>=nextPositionReport)
         {
             nextPositionReport=Time.unscaledTime+positionReportInterval;
-            line.ReportResource("operator-01","Operator",point);
+            line.ReportResource("operator-01","Operator",transform);
             line.Record("OperatorPosition","Player","operator-01",FormattablePosition(point));
         }
         Renderer passage=null;

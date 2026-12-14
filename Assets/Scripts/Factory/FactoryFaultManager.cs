@@ -20,7 +20,9 @@ public class FactoryFaultManager : MonoBehaviour
         emitted=new bool[3];
         if(!line)line=GetComponent<FactoryProductionLine>();
         var simulation=line.Simulation;
-        if(enabled && triggers==null)triggers=new[]{1+simulation.NextRandom(2),4+simulation.NextRandom(2),8+simulation.NextRandom(2)};
+        // Unity may restore an uninitialized array as empty after a script reload.
+        if(enabled && (triggers==null || triggers.Length!=emitted.Length))
+            triggers=new[]{1+simulation.NextRandom(2),4+simulation.NextRandom(2),8+simulation.NextRandom(2)};
     }
     public FactoryAlarm Trigger(FactoryFaultKind kind,int serial,int station=-1)
     {

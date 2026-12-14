@@ -13,6 +13,14 @@ public static class FactoryPalletOrderValidation
     static FactoryWarehouseTransfer warehouse;
     static FactoryCarryable cart,tray;
     static FactoryCarryable[] raw,trays;
+    static FactoryCarryable[] tracked;
+    static System.Collections.Generic.Dictionary<string,Transform> resources;
+    static int ledgerChecks,transportChecks;
+    static float peakPositionError;
+    static double nextLedgerCheck;
+    static Vector3[] trayScales,materialScales;
+    static int checkedSlots;
+    static float peakScaleError;
     static FactoryMachineStation[] machines;
     static FactoryItemSocket bench;
     static Transform inbound,outbound,area1,area2;
@@ -25,6 +33,12 @@ public static class FactoryPalletOrderValidation
     {
         public bool passed,faultExercise,finalReadBack;
         public bool finishedReturnedToWarehouse;
+        public int slotsVerified;
+        public int trackedItems,ledgerSamples,movingWorkpieceSamples,ledgerRejectedWrites;
+        public int inspectionAlerts,clampReadbackFailures,fullScans;
+        public int clamps,unclamps,trips,returns,completedCommands,pendingCommands,failedCommands;
+        public float maximumLedgerPositionError;
+        public float maximumScaleError;
         public int started,produced,claimed,uniqueTrays,wrongResponses,resolvedAlarms,peakBound;
         public double seconds;
         public string scene,runDirectory,error;
@@ -59,6 +73,8 @@ public static class FactoryPalletOrderValidation
         try
         {
             if(line.Failed)throw new InvalidOperationException(line.Task);
+            Require(line.Inspection.Detected==0 && line.Inspection.CommandFailures==0,"正常转运期间出现巡检偏差或夹紧失败，请查看运行日志");
+            if(line.Simulation.Now>=nextLedgerCheck)VerifyLedger();
             if(EditorApplication.timeSinceStartup-started>600)throw new InvalidOperationException("超时：第 "+(index+1)+" 件，"+warehouse.Status+" / "+work.Status);
             var alarm=line.faults.alarms.FirstOrDefault(item=>item.active);
             if(alarm!=null)
@@ -69,10 +85,23 @@ public static class FactoryPalletOrderValidation
             }
             maxBound=Math.Max(maxBound,line.Simulation.Order.Bound);
             if(stage==0 && warehouse.CanStart)LoadInput();
+            if(tray && index<raw.Length)
+            {
+                VerifyScale(tray.transform,trayScales[index%trays.Length]);
+                VerifyScale(raw[index].transform,materialScales[index]);
+                if(raw[index].ProductVisual)VerifyScale(raw[index].ProductVisual.transform,materialScales[index]);
+            }
             if(stage==1 && !cart.IsTransferLocked && !cart.HasCargo)
             {
                 cart.transform.SetPositionAndRotation(outbound.position,outbound.rotation);
                 stage=2;
+            }
+            if((stage==2 || stage==5) && !warehouse.Busy && warehouse.StoredCount>0)
+            {
+                Require(warehouse.Stored(index)==tray && !tray.CanPickUp && tray.IsLoadSealed,"实际库位或封存状态不一致");
+                Require(warehouse.RequestSlot(index,"Validation"),"指定库位出库失败");
+                Require(!warehouse.RequestSlot(index,"Validation"),"重复出库请求被接受");
+                if(stage==2)checkedSlots++;
             }
             if(stage==2 && cart.Cargo==tray)StartProcessing();
             if(stage==3 && !work.HasControl)
@@ -90,6 +119,7 @@ public static class FactoryPalletOrderValidation
                     Require(cart.Cargo==tray && raw[index].Operation==1,"成品回库前状态不一致");
                     cart.SetHeld(true);
                     cart.transform.SetPositionAndRotation(inbound.position,inbound.rotation);
+                    Require(warehouse.SelectInbound(index,"Validation"),"成品回库选位失败");
                     Require(warehouse.TryDeposit(cart),"成品推车回库未受理");
                     stage=4;
                 }
@@ -120,14 +150,28 @@ public static class FactoryPalletOrderValidation
         bench=UnityEngine.Object.FindFirstObjectByType<FactoryFixtureBench>().TraySocket;
         var w=new SerializedObject(warehouse);
         var p=new SerializedObject(work);
+        resources=Enumerable.Range(1,3).Select(i=>(Transform)p.FindProperty("arm"+i+".carriage").objectReferenceValue)
+            .ToDictionary(carriage=>carriage.name);
+        resources.Add("warehouse-stacker",(Transform)w.FindProperty("forkLoad").objectReferenceValue);
+        resources.Add("operator-01",UnityEngine.Object.FindFirstObjectByType<FactoryPlayerInteraction>().transform);
         cart=(FactoryCarryable)w.FindProperty("cart").objectReferenceValue;
         inbound=(Transform)w.FindProperty("inboundCartDock").objectReferenceValue;
         outbound=(Transform)w.FindProperty("cartDock").objectReferenceValue;
         area1=(Transform)p.FindProperty("area1.dock").objectReferenceValue;
         area2=(Transform)p.FindProperty("area2.dock").objectReferenceValue;
-        var items=UnityEngine.Object.FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None).OrderBy(item=>item.ItemId,StringComparer.Ordinal);
+        var items=UnityEngine.Object.FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None)
+            .Where(item=>item.isActiveAndEnabled && item.gameObject.scene==line.gameObject.scene).OrderBy(item=>item.ItemId,StringComparer.Ordinal);
+        tracked=items.ToArray();
+        ledgerChecks=transportChecks=0;
+        peakPositionError=0;
+        VerifyLedger();
         raw=items.Where(item=>item.Kind==FactoryCarryable.ItemKind.RawMaterial).Take(line.Target).ToArray();
         trays=items.Where(item=>!item.groundOnly && item.Kind==FactoryCarryable.ItemKind.Tray && item.LoadSocket).Take(3).ToArray();
+        trayScales=trays.Select(t=>t.transform.lossyScale).ToArray();
+        materialScales=raw.Select(t=>t.transform.lossyScale).ToArray();
+        peakScaleError=0;
+        checkedSlots=0;
+        tray=null;
         machines=UnityEngine.Object.FindObjectsByType<FactoryMachineStation>(FindObjectsSortMode.None).OrderBy(station=>station.id).ToArray();
         Require(raw.Length==line.Target && trays.Length==3 && machines.Length==7,"库存、托盘或机床配置不完整");
         bool faults=SessionState.GetBool(Faults,false);
@@ -148,6 +192,7 @@ public static class FactoryPalletOrderValidation
 
     static void LoadInput()
     {
+        Require(warehouse.SelectInbound(index,"Validation"),"无法选择库位 "+(index+1));
         tray=trays[index%trays.Length];
         tray.SetHeld(true);
         Require(bench.TryMount(tray),"装夹台接盘失败");
@@ -186,10 +231,55 @@ public static class FactoryPalletOrderValidation
         tray.transform.position=new Vector3(6+(index%trays.Length)*1.3f,.4f,-7.5f);
         tray.SetHeld(false);
         if(++index<raw.Length){stage=0;return;}
-        Require(line.Finished && line.CompletionError()==null,"订单数量未对账");
+        VerifyLedger();
+        Require(transportChecks>0,"未观测到在途工件随托盘移动");
+        Require(line.Finished && line.CompletionError()==null,line.CompletionError()??"订单数量未对账");
+        Require(line.Commands.PendingCount==0 && line.Commands.FailedCount==0,"命令存在未回读或执行失败");
+        Require(line.Handling.clamps==line.Target && line.Handling.unclamps==line.Target &&
+            line.Handling.trips==3*line.Target+1 && line.Handling.returned==1 &&
+            line.Handling.cartWait<=line.Simulation.Now,"装卸次数、转运趟数或等待时间与实物流转不符");
         Require(machines.Sum(m=>m.CompletedCount)==line.Target && machines.All(m=>m.StartedCount==m.CompletedCount && m.CompletedCount>0),"机床独立加工计数与订单不一致");
         if(SessionState.GetBool(Faults,false))Require(correct>0 && wrong>0,"没有验证故障联锁与恢复");
         Finish(null);
+    }
+
+    static void VerifyLedger()
+    {
+        var error=line.LedgerConsistencyError();
+        Require(error==null,error);
+        var rows=line.Simulation.Snapshot().ToDictionary(row=>row.id);
+        foreach(var resource in resources)
+        {
+            Require(rows.TryGetValue(resource.Key,out var row) && row.hasPosition,"缺少资源位置："+resource.Key);
+            float errorMetres=Vector3.Distance(new Vector3(row.x,row.y,row.z),resource.Value.position);
+            peakPositionError=Mathf.Max(peakPositionError,errorMetres);
+            Require(errorMetres<.001f,"资源位置滞后："+resource.Key);
+        }
+        foreach(var item in tracked)
+        {
+            Require(rows.TryGetValue(item.ItemId,out var row),"缺失物品："+item.ItemId);
+            Require(row.hasPosition && !string.IsNullOrWhiteSpace(row.location),"缺少位置："+item.ItemId);
+            var current=new Vector3(row.x,row.y,row.z);
+            float distance=Vector3.Distance(current,item.transform.position);
+            peakPositionError=Mathf.Max(peakPositionError,distance);
+            Require(distance<.001f,"账本坐标滞后："+item.ItemId);
+            if(!item.Cargo)continue;
+            var load=rows[item.Cargo.ItemId];
+            Require(load.carrier==row.id && load.location==item.LoadSocket.SlotId &&
+                load.state==FactorySimulationKernel.LocationState.InPlace && load.worldState==row.worldState,"载荷未随承载物更新："+load.id);
+            if(!item.groundOnly && load.worldState==FactorySimulationKernel.LocationState.InTransit &&
+                Vector3.Distance(item.Cargo.transform.position,new Vector3(load.recordedX,load.recordedY,load.recordedZ))>.1f)
+                transportChecks++;
+        }
+        ledgerChecks++;
+        nextLedgerCheck=line.Simulation.Now+.5;
+    }
+
+    static void VerifyScale(Transform item,Vector3 original)
+    {
+        var s=item.lossyScale;
+        for(int i=0;i<3;i++)peakScaleError=Mathf.Max(peakScaleError,Mathf.Abs(s[i]/original[i]-1));
+        if(peakScaleError>.001f)throw new InvalidOperationException(item.name+" 尺寸漂移 "+s.ToString("F4"));
     }
 
     static void Require(bool okay,string error){if(!okay)throw new InvalidOperationException(error);}
@@ -202,6 +292,16 @@ public static class FactoryPalletOrderValidation
         var report=new Report{passed=error==null,finalReadBack=line && line.Finished && line.CompletionError()==null,
             faultExercise=fault,started=line?line.CreatedCount:0,claimed=line?line.DeliveredCount:0,
             finishedReturnedToWarehouse=returnedFirstProduct,
+            slotsVerified=checkedSlots,maximumScaleError=peakScaleError,
+            trackedItems=tracked?.Length??0,ledgerSamples=ledgerChecks,movingWorkpieceSamples=transportChecks,
+            inspectionAlerts=line && line.Inspection?line.Inspection.Detected:0,
+            clamps=line?line.Handling.clamps:0,unclamps=line?line.Handling.unclamps:0,
+            trips=line?line.Handling.trips:0,returns=line?line.Handling.returned:0,
+            completedCommands=line?line.Commands.CompletedCount:0,pendingCommands=line?line.Commands.PendingCount:0,
+            failedCommands=line?line.Commands.FailedCount:0,
+            fullScans=line && line.Inspection?line.Inspection.FullScans:0,
+            clampReadbackFailures=line && line.Inspection?line.Inspection.CommandFailures:0,
+            ledgerRejectedWrites=line?line.Simulation.RejectedWrites:0,maximumLedgerPositionError=peakPositionError,
             produced=raw==null?0:raw.Count(item=>item && item.Operation>0),uniqueTrays=trays?.Length??0,
             seconds=line && line.Simulation.Order!=null?line.Simulation.Now-line.Simulation.Order.StartedAt:0,
             scene=line?line.gameObject.scene.path:"",runDirectory=line?.Log?.DirectoryPath,

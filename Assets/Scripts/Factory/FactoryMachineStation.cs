@@ -28,6 +28,8 @@ public class FactoryMachineStation : MonoBehaviour
     public FactoryWorkpiece Part;
     public FactoryCarryable Pallet {get;private set;}
     public bool PalletClamped {get;private set;}
+    [Tooltip("模拟定位夹紧机构未闭合，测试命令回读")]
+    public bool clampBlocked;
     public int StartedCount,CompletedCount;
     public float progress,waitSince;
     public float processSeconds=30;
@@ -45,17 +47,24 @@ public class FactoryMachineStation : MonoBehaviour
     public bool Unavailable {get;private set;}
     internal bool ReturnUnfinished {get;private set;}
     public bool Supports(int step)=>supportedOperations.Contains(step);
+    public string Capabilities=>string.Join(" / ",supportedOperations.Select(step=>(step+1).ToString()));
     public bool HasFault=>Unavailable || line.faults.Blocked(FactoryFaultKind.DoorSensor,id);
 
-    public void SetUnavailable(bool offline)
+    public void SetUnavailable(bool offline)=>SetUnavailable(offline,"OriginalComputer");
+    internal void SetUnavailable(bool offline,string source)
     {
         if(offline==Unavailable)return;
+        var command=line.Commands.Submit(offline?"MachineOffline":"MachineRestored",source,name,
+            line.Finished?"订单已结束":null);
+        if(!command.Accepted)return;
         Unavailable=offline;
+        if(!offline)line.Experiment.Restored(this);
         if(offline && machine.IsBusy && (State==FactoryStationState.Loading || State==FactoryStationState.Processing))
             ReturnUnfinished=true;
         if(!machine.IsBusy)State=offline?FactoryStationState.Fault:FactoryStationState.Idle;
-        line.Record(offline?"MachineOffline":"MachineRestored","OriginalComputer",name,
-            offline?"人工停用，未完工任务需改派":"机床已恢复");
+        if(!line.Commands.Complete(command,Unavailable==offline && (!offline || HasFault)?null:"机床可用性回读不一致"))return;
+        line.Record(offline?"MachineOffline":"MachineRestored",source,name,
+            offline?(source=="OriginalComputer"?"人工停用":"模拟故障")+"，未完工任务需改派":"机床已恢复");
     }
 
     public string PalletError(FactoryCarryable tray,bool allowWaiting=false)
@@ -88,17 +97,23 @@ public class FactoryMachineStation : MonoBehaviour
             ReleasePallet(tray);
             yield break;
         }
+        var receipt=line.Commands.Submit("MachineClamp",name,tray.ItemId);
+        if(!receipt.Accepted){State=FactoryStationState.Ready;yield break;}
         var locating=line.BeginTimedAction("MachineClamp",tray.ItemId,palletClampSeconds,false);
         while(locating.State==FactorySimulationKernel.ActionState.Running)yield return null;
-        if(tray.transform.parent!=machine.carriage)
+        var seat=machine.carriage.GetComponentInChildren<FactoryItemSocket>();
+        PalletClamped=!clampBlocked && !ReturnUnfinished && tray && tray.gameObject.activeInHierarchy &&
+            tray.transform.parent==machine.carriage && seat && seat.AlignmentError(tray)==null &&
+            machine.TableIsLoading && machine.DoorIsOpen && (!line.Inspection || !line.Inspection.Blocked(tray));
+        string clampError=PalletClamped?null:ReturnUnfinished?"机床停用，中断夹紧":name+" 定位或夹紧未到位，退盘改派";
+        if(!line.Commands.Complete(receipt,clampError))
         {
-            ReleasePallet(tray);
+            PalletClamped=false;
+            State=FactoryStationState.Ready;
             yield break;
         }
-        if(ReturnUnfinished){State=FactoryStationState.Ready;yield break;}
         progress=0;
         StartedCount++;
-        PalletClamped=true;
         yield return machine.Process(tray.transform);
         if(!machine.IsProcessing || machine.DoorIsOpen || machine.DoorIsMoving)
         {
@@ -108,13 +123,13 @@ public class FactoryMachineStation : MonoBehaviour
         }
         var change=line.BeginTimedAction("ToolChange",tray.ItemId,toolChangeSeconds,false);
         while(change.State==FactorySimulationKernel.ActionState.Running)yield return null;
-        var job=line.BeginTimedAction("PalletMachining",tray.ItemId,processSeconds,true);
+        var job=line.Experiment.Begin(this,tray);
         State=FactoryStationState.Processing;
         var rest=spindle?spindle.localRotation:Quaternion.identity;
         double last=line.Simulation.Now;
         while(job.State==FactorySimulationKernel.ActionState.Running)
         {
-            if(ReturnUnfinished){line.Simulation.Cancel(job);break;}
+            if(ReturnUnfinished || (line.Inspection && line.Inspection.Blocked(tray))){line.Simulation.Cancel(job);break;}
             double now=line.Simulation.Now;
             if(spindle)spindle.Rotate(Vector3.up,(float)(480*(now-last)),Space.World);
             last=now;
@@ -123,11 +138,17 @@ public class FactoryMachineStation : MonoBehaviour
         }
         if(spindle)spindle.localRotation=rest;
         yield return machine.ReturnTable();
+        while(line.DeviceLink && !line.DeviceLink.Ready)yield return null;
+        var unload=line.Commands.Submit("MachineUnclamp",name,tray.ItemId);
+        if(!unload.Accepted)yield break;
         var releasing=line.BeginTimedAction("MachineUnclamp",tray.ItemId,palletClampSeconds,false);
         while(releasing.State==FactorySimulationKernel.ActionState.Running)yield return null;
         PalletClamped=false;
         State=FactoryStationState.Ready;
-        if(job.State==FactorySimulationKernel.ActionState.Completed && machine.TableIsLoading && machine.DoorIsOpen && tray.AdvanceOperation())
+        bool released=line.Commands.Complete(unload,!PalletClamped && machine.TableIsLoading && machine.DoorIsOpen &&
+            seat && tray && tray.transform.parent==machine.carriage && seat.AlignmentError(tray)==null?null:"松夹位置、工作台或仓门未到位");
+        if(released && job.State==FactorySimulationKernel.ActionState.Completed &&
+            (!line.Inspection || !line.Inspection.Blocked(tray)) && tray.AdvanceOperation())
         {
             progress=1;
             CompletedCount++;

@@ -60,6 +60,7 @@ public class FirstPersonWalker : MonoBehaviour
 
     CharacterController controller;
     Font font;
+    internal Font HudFont=>font;
 
     Vector3 horizontalVelocity;
     float verticalVelocity;
@@ -221,13 +222,17 @@ public class FirstPersonWalker : MonoBehaviour
         if (input.sqrMagnitude > 1f) input.Normalize();
 
         bool sprinting = kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
-        float speed = sprinting ? sprintSpeed : walkSpeed;
+        var tuning=carry && carry.UseFactoryHandling?FactoryHandlingSettings.Current:null;
+        float speed = sprinting ? (tuning?tuning.sprint:sprintSpeed) : walkSpeed;
+        if(carry)speed=Mathf.Min(speed,carry.WalkLimit);
 
         Vector3 wish = transform.right * input.x + transform.forward * input.y;
         Vector3 targetVelocity = wish * speed;
 
         bool onGround = controller.isGrounded || (lastFlags & CollisionFlags.Below) != 0;
         float accel = onGround ? acceleration : acceleration * airControl;
+        if(tuning && onGround)accel=input.sqrMagnitude<.001f?tuning.braking:
+            Vector3.Dot(horizontalVelocity,wish)<0f?tuning.turning:tuning.acceleration;
         horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, accel * Time.deltaTime);
 
         // 起跳：落地宽限 + 按键缓存，避免“明明按了却没跳”
@@ -347,12 +352,11 @@ public class FirstPersonWalker : MonoBehaviour
         GUI.color = Color.white;
 
         // 操作提示（左下角，跟随分辨率缩放）
-        float scale = Screen.width / 1920f;
+        float scale = FactoryCarryInteraction.Scale;
         Matrix4x4 previous = GUI.matrix;
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-        if (font != null) GUI.skin.font = font;
 
-        float boxWidth = 575f;
+        float boxWidth = 509f;
         float boxHeight = 70f;
         float left = 20f;
         float top = Screen.height / scale - boxHeight - 20f;

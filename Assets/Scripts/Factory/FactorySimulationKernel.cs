@@ -25,11 +25,16 @@ public sealed class FactorySimulationKernel
     [Serializable]
     public sealed class ItemState
     {
-        public string id, kind, location, fixture, workpiece;
-        public LocationState state;
+        public string id, kind, location, fixture, workpiece, carrier;
+        // state describes the immediate slot. A clamped workpiece can remain
+        // in that slot while the entire assembly is in transit.
+        public LocationState state,worldState;
+        public double stateSince,transitSince;
         public int operation;
         public float x,y,z;
         public bool hasPosition;
+        public float recordedX,recordedY,recordedZ;
+        public bool hadPosition;
     }
 
     public sealed class Signal
@@ -115,6 +120,11 @@ public sealed class FactorySimulationKernel
     }));
     readonly Dictionary<string,ItemState> ledger=new Dictionary<string,ItemState>(StringComparer.Ordinal);
     readonly Dictionary<string,string> occupants=new Dictionary<string,string>(StringComparer.Ordinal);
+    internal Action<ItemState> SampleWorldPosition;
+    internal event Action<string> LocationChanged;
+    internal string ExpectedAt(string slot)=>occupants.TryGetValue(slot,out var id)?id:null;
+    public int RejectedWrites {get;private set;}
+    public string FirstLedgerError {get;private set;}
     readonly Dictionary<int,MachineState> machines=new Dictionary<int,MachineState>();
     readonly LinkedList<Signal> signals=new LinkedList<Signal>();
     readonly Dictionary<string,LinkedListNode<Signal>> pendingSignals=new Dictionary<string,LinkedListNode<Signal>>(StringComparer.Ordinal);
@@ -175,27 +185,64 @@ public sealed class FactorySimulationKernel
         return true;
     }
 
-    public string SetLocation(string id,string kind,string location,LocationState state,int operation=0,string fixture="",string workpiece="",bool exclusive=true,
-        float x=0,float y=0,float z=0,bool hasPosition=false)
+    internal ItemState Entry(string id)=>id!=null && ledger.TryGetValue(id,out var row)?row:null;
+
+    internal string RejectWrite(string id,string reason)
     {
-        if(string.IsNullOrEmpty(id) || string.IsNullOrEmpty(kind) || operation<0 || (state==LocationState.InPlace && string.IsNullOrEmpty(location)))
-            return "对象、工序或位置无效";
+        RejectedWrites++;
+        FirstLedgerError??=id+" / "+reason;
+        return reason;
+    }
+
+    public string SetLocation(string id,string kind,string location,LocationState state,int operation=0,string fixture="",string workpiece="",bool exclusive=true,
+        float x=0,float y=0,float z=0,bool hasPosition=false,string carrier="")
+    {
+        if(string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(kind) || operation<0 ||
+            (state==LocationState.InPlace && string.IsNullOrWhiteSpace(location)))
+            return RejectWrite(id,"对象、工序或位置无效");
+        if(hasPosition && (!float.IsFinite(x) || !float.IsFinite(y) || !float.IsFinite(z)))
+            return RejectWrite(id,"坐标无效");
+        for(string parent=carrier;!string.IsNullOrEmpty(parent);parent=ledger[parent].carrier)
+            if(parent==id || !ledger.ContainsKey(parent))return RejectWrite(id,"承载关系循环或承载对象未登记");
         ledger.TryGetValue(id,out var previous);
-        if(previous!=null && (previous.kind!=kind || operation<previous.operation || operation>previous.operation+1))return "对象类型或工序顺序无效";
-        if(exclusive && state==LocationState.InPlace && occupants.TryGetValue(location,out var other) && other!=id)return "目标位置已占用："+other;
+        if(previous!=null && (previous.kind!=kind || operation<previous.operation || operation>previous.operation+1))return RejectWrite(id,"对象类型或工序顺序无效");
+        if(exclusive && state==LocationState.InPlace && occupants.TryGetValue(location,out var other) && other!=id)return RejectWrite(id,"目标位置已占用："+other);
         if(previous!=null && !string.IsNullOrEmpty(previous.location) && occupants.TryGetValue(previous.location,out var owner) && owner==id)occupants.Remove(previous.location);
         if(exclusive && state==LocationState.InPlace)occupants[location]=id;
-        ledger[id]=new ItemState{id=id,kind=kind,location=location,state=state,operation=operation,fixture=fixture,workpiece=workpiece,
+        bool unchanged=previous!=null && previous.state==state && previous.location==location && previous.carrier==carrier;
+        ledger[id]=new ItemState{id=id,kind=kind,location=location,state=state,operation=operation,fixture=fixture,workpiece=workpiece,carrier=carrier,
+            stateSince=unchanged?previous.stateSince:Now,
+            transitSince=state!=LocationState.InTransit?0:previous?.state==LocationState.InTransit?previous.transitSince:Now,
             x=x,y=y,z=z,hasPosition=hasPosition};
+        if(!unchanged && exclusive)
+        {
+            if(previous!=null)LocationChanged?.Invoke(previous.location);
+            LocationChanged?.Invoke(location);
+        }
         return null;
     }
 
-    public ItemState[] Snapshot() => ledger.Values.OrderBy(i=>i.id,StringComparer.Ordinal).Select(i=>new ItemState{
-        id=i.id,kind=i.kind,location=i.location,state=i.state,operation=i.operation,fixture=i.fixture,workpiece=i.workpiece,
-        x=i.x,y=i.y,z=i.z,hasPosition=i.hasPosition
-    }).ToArray();
+    ItemState CopyForSnapshot(ItemState i)
+    {
+        var copy=new ItemState{
+            id=i.id,kind=i.kind,location=i.location,state=i.state,worldState=i.state,stateSince=i.stateSince,transitSince=i.transitSince,
+            carrier=i.carrier,operation=i.operation,fixture=i.fixture,workpiece=i.workpiece,
+            recordedX=i.x,recordedY=i.y,recordedZ=i.z,hadPosition=i.hasPosition,
+            x=i.x,y=i.y,z=i.z,hasPosition=i.hasPosition
+        };
+        for(var parent=Entry(i.carrier);parent!=null;parent=Entry(parent.carrier))
+            if(parent.state==LocationState.Unknown || copy.worldState==LocationState.InPlace)
+                copy.worldState=parent.state;
+        // Sample only the exported copy. A displaced object cannot overwrite its
+        // expected location, bindings or recorded position by moving in Unity.
+        SampleWorldPosition?.Invoke(copy);
+        return copy;
+    }
+
+    public ItemState[] Snapshot()=>ledger.Values.OrderBy(i=>i.id,StringComparer.Ordinal).Select(CopyForSnapshot).ToArray();
 
     public int MachinePhase(int id,int fallback) => machines.TryGetValue(id,out var machine)?machine.phase:fallback;
+    internal string MachinePallet(int id) => machines.TryGetValue(id,out var machine)?machine.pallet:null;
 
     public void SetMachinePhase(int id,int phase) => Machine(id).phase=phase;
 

@@ -13,6 +13,7 @@ public static class FactoryPalletScenarioValidation
     const string ScenePath="Assets/Scenes/FactoryLayout.unity";
     static FactoryProductionLine line;
     static FactoryPalletTransfer transfer;
+    static FactoryWarehouseTransfer warehouse;
     static FactoryCarryable tray,material,cart;
     static FactoryItemSocket infeed;
     static MachineOperationController machine;
@@ -51,7 +52,12 @@ public static class FactoryPalletScenarioValidation
             EditorApplication.QueuePlayerLoopUpdate();
             if(!busy){Begin();return;}
             if(EditorApplication.timeSinceStartup-wallStart>180)throw new InvalidOperationException("流程等待超时："+transfer.Status);
-            if(stage==0 && cart.Cargo==tray)
+            if(stage==0 && !warehouse.Busy && warehouse.StoredCount>0)
+            {
+                Require(warehouse.TryRequestOutbound(tray.ItemId,"Validation"),"指定托盘出库失败");
+                stage=2;
+            }
+            if(stage==2 && cart.Cargo==tray)
             {
                 Require(tray.IsLoadSealed && !material.CanPickUp,"出库后原料未保持封存");
                 tray.SetHeld(true);
@@ -76,7 +82,7 @@ public static class FactoryPalletScenarioValidation
         line=UnityEngine.Object.FindFirstObjectByType<FactoryProductionLine>();
         if(!line || line.Log==null)return;
         transfer=UnityEngine.Object.FindFirstObjectByType<FactoryPalletTransfer>();
-        var warehouse=UnityEngine.Object.FindFirstObjectByType<FactoryWarehouseTransfer>();
+        warehouse=UnityEngine.Object.FindFirstObjectByType<FactoryWarehouseTransfer>();
         Require(transfer && warehouse,"场景未绑定整盘转运或仓储");
         var w=new SerializedObject(warehouse);
         var work=new SerializedObject(transfer);

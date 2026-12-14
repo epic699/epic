@@ -15,8 +15,7 @@ public partial class FactoryPalletTransfer : MonoBehaviour
         public Transform serviceEnd;
         [System.NonSerialized] public float minRail,maxRail;
         [System.NonSerialized] public Vector3 home;
-        [System.NonSerialized] public Quaternion homeRotation;
-        [System.NonSerialized] public float homeSide;
+        [System.NonSerialized] public float homeSide,heading;
     }
 
     [System.Serializable]
@@ -33,6 +32,11 @@ public partial class FactoryPalletTransfer : MonoBehaviour
     [SerializeField] FactoryProductionLine line;
     [SerializeField] Arm arm1,arm2,arm3;
     [SerializeField] WorkArea area1,area2;
+    internal Transform GuidePoint(int number,bool cart)
+    {
+        var area=number==1?area1:number==2?area2:null;
+        return cart?area?.dock:area?.rawSlot;
+    }
     [SerializeField] Transform bridge2,bridge3,machine1Slot,machine3Slot;
     [SerializeField] float bridgeRail2,bridgeRail3;
     [SerializeField,Min(1)] float signalTimeout=360;
@@ -55,7 +59,6 @@ public partial class FactoryPalletTransfer : MonoBehaviour
         {
             if(arm==null || !arm.carriage || !arm.robot)continue;
             arm.home=arm.carriage.position;
-            arm.homeRotation=arm.robot.transform.rotation;
             arm.homeSide=Mathf.Sign(arm.robot.grip.forward.x);
         }
         if(area1!=null && arm1!=null && machine1Slot)
@@ -76,7 +79,7 @@ public partial class FactoryPalletTransfer : MonoBehaviour
     {
         if(!line)return;
         foreach(var arm in new[]{arm1,arm2,arm3})
-            if(arm!=null && arm.carriage)line.ReportResource(arm.carriage.name,"Robot",arm.carriage.position);
+            if(arm!=null && arm.carriage)line.ReportResource(arm.carriage.name,"Robot",arm.carriage);
     }
 
     public bool TrySelectStation(FactoryMachineStation station,string source="MachinePanel")
@@ -96,10 +99,10 @@ public partial class FactoryPalletTransfer : MonoBehaviour
             return true;
         }
         var receipt=line.Commands.Submit("SelectPalletStation",source,station?station.name:"",error);
-        if(error!=null){SetStatus(error);return false;}
+        if(!receipt.Accepted){SetStatus(receipt.Reason);return false;}
         if(arm==arm1)selectedFirst=station;
         else selectedSecond=station;
-        line.Commands.Complete(receipt);
+        if(!line.Commands.Complete(receipt,(arm==arm1?selectedFirst:selectedSecond)==station?null:"目标机床回读失败"))return false;
         SetStatus((arm==arm1?"1":"2")+"号工作区下一盘派往 "+station.name);
         return true;
     }
@@ -245,9 +248,14 @@ public partial class FactoryPalletTransfer : MonoBehaviour
         var error=DeliveryError(area,item,out var machine,out var processor,out var relay,out _);
         bool collect=item.groundOnly && !item.HasCargo;
         var payload=collect?area.Infeed.Occupant:item.groundOnly?item.Cargo:item;
-        if(error==null && !collect && !line.OrderAdmit(payload))error="订单登记失败";
-        var receipt=line.Commands.Submit(collect?"CollectPallet":"DeliverPallet","Player:E",payload?payload.ItemId:item.ItemId,error);
-        if(error!=null){SetStatus(error);return false;}
+        var receipt=line.Commands.Submit(collect?"CollectPallet":"DeliverPallet","Player:E",payload?payload.ItemId:item.ItemId,error,900);
+        if(!receipt.Accepted){SetStatus(receipt.Reason);return false;}
+        if(!collect && !line.OrderAdmit(payload))
+        {
+            line.Commands.Complete(receipt,"订单登记失败");
+            SetStatus("订单登记失败");
+            return false;
+        }
         var job=new Delivery(this,area,item.groundOnly?item:null,payload,machine,processor,relay,receipt);
         jobs.Add(job);
         if(item.groundOnly)item.SetTransferLocked(true);
@@ -266,17 +274,20 @@ public partial class FactoryPalletTransfer : MonoBehaviour
 
     public bool SetStepMode(bool enabled)
     {
-        if(HasControl && enabled)return false;
+        var receipt=line.Commands.Submit("SetStepMode","Keyboard:F8","Line",HasControl && enabled?"正在交接，暂不能进入分段执行":null);
+        if(!receipt.Accepted)return false;
         stepByStep=enabled;
+        if(!line.Commands.Complete(receipt,StepMode==enabled?null:"分段执行设置失败"))return false;
         SetStatus(enabled?"已开启分段执行，使用 F9 执行等待中的步骤":"已恢复自动执行");
         return true;
     }
     public bool NextSegment()
     {
         var job=jobs.Find(j=>j.WaitingForStep!=null && !j.advanceRequested);
-        if(job==null)return false;
+        var receipt=line.Commands.Submit("NextSegment","Keyboard:F9","Line",job==null?"没有等待执行的步骤":null);
+        if(!receipt.Accepted)return false;
         job.advanceRequested=true;
-        return true;
+        return line.Commands.Complete(receipt,job.advanceRequested?null:"未收到推进信号");
     }
     public bool CanRecover=>jobs.Exists(j=>j.CanRecover);
     public void Recover()=>jobs.Find(j=>j.CanRecover)?.Recover();

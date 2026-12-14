@@ -31,7 +31,8 @@ public partial class FactoryPalletTransfer
         public bool ownsStation;
         public TransferPhase Phase {get;private set;}
         public string WaitingForStep {get;private set;}
-        float gripRadius,trayHalfHeight;
+        float trayHalfHeight;
+        FactoryTrayRim rim=>tray.GetComponent<FactoryTrayRim>();
         string Status;
         string Unit=>activeArea==area2?"Unit-2":"Unit-1";
         Arm Sender=>activeArea==area2?arm2:arm1;
@@ -75,7 +76,6 @@ public partial class FactoryPalletTransfer
         {
             if(!cart)return;
             cart.SetTransferLocked(false);
-            cart.RecordPlacement("scene/"+cart.ItemId,FactorySimulationKernel.LocationState.InPlace);
             cart=null;
         }
         void ReleaseStation()
@@ -88,7 +88,10 @@ public partial class FactoryPalletTransfer
         public IEnumerator Collect()
         {
             SetStatus("空车正在对齐接盘");
+            double dockStart=line.Simulation.Now;
             yield return Slide(cart.transform,activeArea.dock.position,activeArea.dock.rotation,1.35f);
+            line.Handling.Dock(dockStart);
+            double loading=line.Simulation.Now;
             tray.BeginTransfer();
             var pose=cart.LoadSocket.Placement(tray);
             yield return Slide(tray.transform,pose.position,pose.rotation,1.15f);
@@ -98,25 +101,37 @@ public partial class FactoryPalletTransfer
                 activeArea.Infeed.TryMount(tray);
                 Stop("挂接失败，请从平台取回");
             }
-            else SetStatus("接盘完成，按 E 握住推车");
+            else
+            {
+                line.Handling.Slide(loading);
+                line.Handling.Loaded(tray,activeArea.Infeed.SlotId);
+                SetStatus("接盘完成，按 E 握住推车");
+            }
             FinishCycle();
         }
 
         public IEnumerator Execute()
         {
             SetPhase(TransferPhase.Aligning,"对齐交接平台");
+            double dockStart=line.Simulation.Now;
             if(cart)
             {
                 yield return Slide(cart.transform,activeArea.dock.position,activeArea.dock.rotation,1.35f);
+                line.Handling.Dock(dockStart);
                 tray.BeginTransfer();
             }
+            double unloading=line.Simulation.Now;
             var extents=Vector3.Scale(tray.LocalBounds.extents,tray.transform.lossyScale);
             trayHalfHeight=Mathf.Abs(extents.z);
-            gripRadius=Mathf.Max(Mathf.Abs(extents.x),Mathf.Abs(extents.y))-.055f;
             var input=activeArea.Infeed;
             var pose=input.Placement(tray);
             yield return Slide(tray.transform,pose.position,pose.rotation,1.15f);
             if(!input.TryMount(tray)){Stop("平台落位失败");FinishCycle();yield break;}
+            if(cart)
+            {
+                line.Handling.Slide(unloading);
+                line.Handling.Unloaded(tray,input.SlotId,dockStart);
+            }
             tray.SetTransferLocked(true);
             ReleaseCart();
             SetStatus("托盘已交接，空车可推走");
@@ -173,13 +188,16 @@ public partial class FactoryPalletTransfer
 
         void FinishCycle()
         {
+            var destination=cart && !jobStation?cart.LoadSocket:activeArea.Infeed;
             ReleaseStation();
             ReleaseCart();
             ReleaseArms();
             if(tray)tray.FinishTransfer();
             if(entry!=null)entry.Committed=false;
             owner.jobs.Remove(this);
-            line?.Commands.Complete(delivery,failed || interrupted?Status:null);
+            var error=failed || interrupted?Status??"交接中断":destination?destination.Readback(tray,line):"交接目标丢失";
+            line?.Commands.Complete(delivery,error);
+            if(error!=null && !failed && !interrupted)SetStatus("交接回读失败："+error);
         }
 
         public void Interrupt()
@@ -203,8 +221,18 @@ public partial class FactoryPalletTransfer
             if(failed)yield break;
             SetPhase(TransferPhase.ApproachingPickup,"机械臂正在前往原料位");
             yield return Face(sender,pickupDirection);
-            yield return Travel(sender,area.railStop);
+            yield return Travel(sender,PickupRail(sender,area));
             if(failed)yield break;
+            if(line.Inspection)
+            {
+                line.Inspection.ScanNow();
+                if(line.Inspection.Blocked(tray) || line.Inspection.SlotBlocked(area.Infeed.SlotId))
+                {
+                    if(entry!=null)entry.Station=null;
+                    Stop("巡检挂起，复位后请重新派工");
+                    yield break;
+                }
+            }
             string unit=relay?"Unit-2":"Unit-1";
             var signal=line.Simulation.Consume(unit,area.Infeed.SlotId);
             if(signal==null || signal.Item!=tray.ItemId){Stop("原料位取盘信号失效");yield break;}
@@ -224,6 +252,7 @@ public partial class FactoryPalletTransfer
                 yield return Face(arm2,Vector3.left);
                 yield return PutOn(arm2,bridge2,Vector3.left);
                 if(failed)yield break;
+                yield return arm2.robot.PalletHome(arm2.heading);
                 yield return SlideTray(bridge3,1.45f);
                 yield return Face(arm3,Vector3.left);
                 yield return Travel(arm3,bridgeRail3);
@@ -237,6 +266,11 @@ public partial class FactoryPalletTransfer
                 yield return PutOn(arm3,bridge3,Vector3.left);
                 if(failed)yield break;
                 yield return SlideTray(bridge2,1.45f);
+                // While arm 3's machine was processing, arm 2 was free to
+                // service another CNC. Return to the relay before reaching.
+                yield return Travel(arm2,bridgeRail2);
+                yield return Face(arm2,Vector3.left);
+                if(failed)yield break;
                 SetStatus("2号机械臂接回托盘");
                 yield return Pick(arm2,Vector3.left);
                 if(failed)yield break;
@@ -247,7 +281,7 @@ public partial class FactoryPalletTransfer
                 if(failed)yield break;
             }
 
-            yield return Travel(sender,area.railStop);
+            yield return Travel(sender,PickupRail(sender,area));
             yield return Face(sender,pickupDirection);
             SetStatus("托盘回到固定原料位");
             yield return PutOn(sender,area.rawSlot,pickupDirection);
@@ -265,11 +299,12 @@ public partial class FactoryPalletTransfer
             var machine=jobStation.machine;
             string error=jobStation.PalletError(tray,true);
             if(error!=null){Stop(error);yield break;}
-            float turn=arm.station==jobStation?arm.turnRail:Mathf.Clamp(seat.position.z-2f,arm.minRail,arm.maxRail);
-            yield return Travel(arm,turn);
             var direction=Vector3.right*side;
-            yield return Face(arm,direction);
-            yield return Travel(arm,seat.position.z);
+            // Keep the load away from closed doors and adjacent control panels on the rail.
+            // The pendant is upstream of arm 2's door. Approach from beyond it
+            // and slide back to the table centre during the quarter turn.
+            float approach=arm==arm2?Mathf.Min(arm.maxRail,seat.position.z+.90f):seat.position.z;
+            yield return Travel(arm,approach);
             if(failed)yield break;
             yield return WaitForStep("装夹");
             if(jobStation.ReturnUnfinished)
@@ -282,11 +317,15 @@ public partial class FactoryPalletTransfer
             SetStatus(label+"机械臂向 "+jobStation.name+" 上料");
             yield return machine.OpenDoor();
             if(!machine.DoorIsOpen || !machine.TableIsLoading){Stop("机床门或工作台尚未到位");yield break;}
+            yield return Face(arm,direction,seat.position.z);
             yield return PutOn(arm,seat,direction,machine.carriage);
             if(failed)yield break;
             if(tray.transform.parent!=machine.carriage){Stop("工作台挂接回读失败");yield break;}
             if(tray.HasCargo)
             {
+                // Park before releasing the robot so a new delivery never competes
+                // with the previous job's return-to-idle animation.
+                yield return arm.robot.PalletHome(arm.heading);
                 yield return WaitForStep("加工");
                 SetPhase(TransferPhase.Machining,label+"机械臂已撤离，机床开始加工");
                 int operation=tray.Operation;
@@ -313,10 +352,11 @@ public partial class FactoryPalletTransfer
             SetStatus(label+"机械臂从 "+jobStation.name+" 取盘");
             yield return Pick(arm,direction);
             if(failed)yield break;
+            // Direct jobs return to the infeed. Only arm 3 turns back to the bridge.
+            yield return Face(arm,handoff || activeArea.pickupDirection.sqrMagnitude<.1f
+                ? -direction : activeArea.pickupDirection.normalized,approach);
             yield return machine.Finish();
             ReleaseStation();
-            yield return Travel(arm,turn);
-            yield return Face(arm,-direction);
         }
 
         Vector3 TrayCenter=>tray.transform.TransformPoint(tray.LocalBounds.center);
@@ -324,30 +364,63 @@ public partial class FactoryPalletTransfer
         static Quaternion GripRotation(Vector3 direction)
             => Quaternion.LookRotation(direction,Vector3.Cross(direction,Vector3.up));
 
-        Vector3 GripAt(Vector3 center,Vector3 direction)
-            => center-direction*gripRadius-Vector3.up*(trayHalfHeight-.011f);
+        // Low infeed platforms sit at the ends of the Z rails. Leave room for
+        // the wrist to pitch down without folding the flange into the fork.
+        static float PickupRail(Arm arm,WorkArea area)
+        {
+            float facing=area.pickupDirection.normalized.z;
+            if(Mathf.Abs(facing)<.99f)return area.railStop;
+            float reach=(area.rawSlot.position.z-area.railStop)*facing;
+            if(reach>=1.92f)return area.railStop;
+            return Mathf.Clamp(area.rawSlot.position.z-facing*1.92f,arm.minRail,arm.maxRail);
+        }
 
         static Vector3 Inside(Arm arm,Vector3 center,Vector3 direction)
-            => center+direction*(1.06f-Vector3.Dot(center-arm.carriage.position,direction));
+        {
+            float reach=Vector3.Dot(center-arm.carriage.position,direction);
+            // Lift clear before retracting from a low seat. Keep the horizontal
+            // approach to the CNC and the bridge unchanged.
+            float low=Mathf.InverseLerp(.50f,.75f,arm.robot.joints[1].position.y-center.y);
+            float approach=Mathf.Lerp(1.26f,1.82f,low);
+            return center-direction*Mathf.Max(0f,reach-approach)+Vector3.up*(.24f*low);
+        }
 
         IEnumerator Pick(Arm arm,Vector3 direction)
         {
+            while(line.Inspection && line.Inspection.Blocked(tray))yield return null;
             var center=TrayCenter;
             var lifted=center+Vector3.up*Lift;
             var rotation=GripRotation(direction);
+            var land=rim?rim.Facing(direction):null;
+            if(!land || arm.robot.palletContacts?.Length!=2){Stop("缺少对正的夹持耳或夹爪接触点");yield break;}
+            var target=land.position-rotation*arm.robot.palletGripOffset;
+            var clear=target-direction*rim.releaseTravel;
             yield return arm.robot.WorkflowFingers(true);
-            yield return GripMove(arm,GripAt(Inside(arm,lifted,direction),direction),rotation,"取盘进站");
-            yield return GripMove(arm,GripAt(lifted,direction),rotation,"对准托盘边缘");
-            yield return GripMove(arm,GripAt(center,direction),rotation,"托盘夹持位置");
+            yield return GripMove(arm,clear+(Inside(arm,lifted,direction)-center),rotation,"取盘进站");
+            yield return GripMove(arm,clear,rotation,"对准夹持耳");
+            yield return GripMove(arm,target,rotation,"托盘夹持位置");
             if(failed)yield break;
             yield return arm.robot.WorkflowFingers(false);
+            float gap=rim.ContactError(arm.robot,land);
+            bool contact=gap<=FactoryTrayRim.Tolerance;
+            line.Record("GripContact","Robot",tray.ItemId,arm.carriage.name+" / "+(gap*1000f).ToString("F3")+" mm",contact);
+            if(!contact)
+            {
+                yield return arm.robot.WorkflowFingers(true);
+                yield return GripMove(arm,clear,rotation,"夹持未确认，退出");
+                Stop("指垫未接触夹持耳，请检查托盘对位");
+                yield break;
+            }
             tray.transform.SetParent(arm.robot.grip,true);
             SetPhase(TransferPhase.Carrying,arm.carriage.name+"已夹持整盘");
-            tray.RecordPlacement(FactoryObjectIdentity.PathFor(arm.robot.grip),FactorySimulationKernel.LocationState.InTransit);
+            if(!tray.RecordPlacement(FactoryObjectIdentity.PathFor(arm.robot.grip),FactorySimulationKernel.LocationState.InTransit))
+            {Stop("夹爪接盘登记失败");yield break;}
             arm.robot.SetWorkflowState(true,true);
             yield return CarryTo(arm,lifted,"抬盘");
             yield return CarryTo(arm,Inside(arm,lifted,direction),"带盘撤离");
-            var stowed=arm.carriage.position+direction*.88f+(Mathf.Abs(direction.x)>.5f?Vector3.forward:Vector3.right)*.40f;
+            // Keep the wrist ahead of the shoulder during the turn, on the
+            // same side of the base for both pickup and the reverse route.
+            var stowed=arm.carriage.position+direction*1.15f;
             stowed.y=1.78f;
             yield return CarryTo(arm,stowed,"收臂转运");
         }
@@ -362,17 +435,29 @@ public partial class FactoryPalletTransfer
             yield return CarryTo(arm,lifted,"伸盘");
             yield return CarryTo(arm,center,"托盘落位");
             if(failed)yield break;
+            var clear=arm.robot.grip.position-direction*rim.releaseTravel;
             tray.transform.SetParent(support,true);
-            if(!tray.RecordPlacement(FactoryObjectIdentity.SlotFor(seat),FactorySimulationKernel.LocationState.InPlace))
+            // The seat is still reserved by this job. Do not publish InPlace
+            // before the fingers clear and the actual slot pose has been reached.
+            if(!tray.RecordPlacement("transfer/"+tray.ItemId,FactorySimulationKernel.LocationState.InTransit))
             {
-                Stop("目标槽位已占用");
+                Stop("落盘登记失败");
                 yield break;
             }
             arm.robot.SetWorkflowState(true,false);
             yield return arm.robot.WorkflowFingers(true);
             var rotation=GripRotation(direction);
-            yield return GripMove(arm,GripAt(lifted,direction),rotation,"松爪撤离");
-            yield return GripMove(arm,GripAt(Inside(arm,lifted,direction),direction),rotation,"退出工位");
+            yield return GripMove(arm,clear,rotation,"松爪撤离");
+            yield return GripMove(arm,clear+(Inside(arm,lifted,direction)-center),rotation,"退出工位");
+            if(failed)yield break;
+            var socket=seat.GetComponent<FactoryItemSocket>();
+            if(socket && socket.AutoAlign && socket.AlignmentError(tray)!=null)
+            {
+                var pose=socket.Placement(tray);
+                yield return Slide(tray.transform,pose.position,pose.rotation,1.15f);
+            }
+            if(!tray.RecordPlacement(FactoryObjectIdentity.SlotFor(seat),FactorySimulationKernel.LocationState.InPlace))
+                Stop("目标槽位已占用");
         }
 
         IEnumerator CarryTo(Arm arm,Vector3 center,string phase)
@@ -381,23 +466,41 @@ public partial class FactoryPalletTransfer
         IEnumerator GripMove(Arm arm,Vector3 point,Quaternion rotation,string phase)
         {
             if(failed)yield break;
-            arm.robot.SetGripOrientation(rotation);
-            yield return arm.robot.WorkflowMove(point,Mathf.Max(.45f,Vector3.Distance(arm.robot.grip.position,point)/.85f));
+            yield return arm.robot.PalletMove(point,rotation);
             if(!arm.robot.Reached(point))
                 Stop(arm.carriage.name+" "+phase+"未到位，目标 "+point.ToString("F2")+" 实际 "+arm.robot.grip.position.ToString("F2"));
         }
 
         IEnumerator Home(Arm arm)
         {
-            yield return arm.robot.WorkflowHome();
-            yield return Face(arm,Vector3.right*arm.homeSide);
             yield return Travel(arm,arm.home.z);
+            yield return arm.robot.PalletHome();
+            arm.heading=0f;
             arm.robot.SetWorkflowState(false,false);
         }
 
-        IEnumerator Face(Arm arm,Vector3 direction)
-            => Slide(arm.robot.transform,arm.robot.transform.position,
-                Quaternion.AngleAxis(Vector3.SignedAngle(Vector3.right*arm.homeSide,direction,Vector3.up),Vector3.up)*arm.homeRotation,1f);
+        IEnumerator Face(Arm arm,Vector3 direction,float? rail=null)
+        {
+            if(failed)yield break;
+            float heading=Vector3.SignedAngle(Vector3.right*arm.homeSide,direction,Vector3.up);
+            float turn=heading-arm.heading;
+            if(Mathf.Abs(turn)>180f)turn=Mathf.DeltaAngle(arm.heading,heading);
+            var start=arm.carriage.position;
+            if(rail.HasValue && Mathf.Abs(rail.Value-start.z)>.001f)
+            {
+                if(rail.Value<arm.minRail || rail.Value>arm.maxRail){Stop("转向目标超出服务区");yield break;}
+                if(Mathf.Abs(turn)<.01f)yield return Travel(arm,rail.Value);
+                else
+                {
+                    var end=new Vector3(start.x,start.y,rail.Value);
+                    line.ReportResource(arm.carriage.name,"Robot",arm.carriage,true);
+                    yield return arm.robot.PalletTurn(turn,t=>arm.carriage.position=Vector3.Lerp(start,end,t));
+                    line.ReportResource(arm.carriage.name,"Robot",arm.carriage);
+                }
+            }
+            else yield return arm.robot.PalletTurn(turn);
+            arm.heading=heading;
+        }
 
         IEnumerator Travel(Arm arm,float rail)
         {
@@ -408,21 +511,39 @@ public partial class FactoryPalletTransfer
                 yield break;
             }
             var start=arm.carriage.position;
-            line.ReportResource(arm.carriage.name,"Robot",start,true);
+            if(Mathf.Abs(start.z-rail)<.001f)yield break;
+            var robot=arm.robot;
+            bool loaded=robot.IsHolding && tray.transform.parent==robot.grip && robot.loadedPose?.Length==6;
+            var approach=robot.grip.position-start;
+            if(loaded)
+            {
+                yield return GripMove(arm,robot.LoadedGripPoint(arm.heading),robot.grip.rotation,"负载转运姿势");
+                if(failed)yield break;
+            }
+            else if(!robot.IsHolding)yield return robot.PalletEmpty(arm.heading);
+            line.ReportResource(arm.carriage.name,"Robot",arm.carriage,true);
             yield return Slide(arm.carriage,new Vector3(start.x,start.y,rail),arm.carriage.rotation,1.65f);
-            line.ReportResource(arm.carriage.name,"Robot",arm.carriage.position);
+            line.ReportResource(arm.carriage.name,"Robot",arm.carriage);
+            if(loaded)yield return GripMove(arm,arm.carriage.position+approach,robot.grip.rotation,"转向前收臂");
         }
 
         IEnumerator SlideTray(Transform seat,float speed)
         {
             var pose=FactoryItemSocket.Placement(tray,seat.position,seat.rotation);
-            return Slide(tray.transform,pose.position,pose.rotation,speed);
+            if(!tray.RecordPlacement("transfer/"+tray.ItemId,FactorySimulationKernel.LocationState.InTransit))
+            {Stop("移载登记失败");yield break;}
+            yield return Slide(tray.transform,pose.position,pose.rotation,speed);
+            if(!tray.RecordPlacement(FactoryObjectIdentity.SlotFor(seat),FactorySimulationKernel.LocationState.InPlace))
+                Stop("移载落位登记失败");
         }
 
         IEnumerator Slide(Transform item,Vector3 position,Quaternion rotation,float speed)
         {
             var start=item.position;
             var facing=item.rotation;
+            var offset=tray && item==tray.transform?Vector3.Scale(tray.LocalBounds.center,item.lossyScale):Vector3.zero;
+            start+=facing*offset;
+            position+=rotation*offset;
             float length=Vector3.Distance(start,position);
             float angle=Quaternion.Angle(facing,rotation);
             if(length<.0001f && angle<.01f)yield break;
@@ -432,7 +553,8 @@ public partial class FactoryPalletTransfer
             {
                 yield return null;
                 float t=Mathf.SmoothStep(0f,1f,(float)action.ProgressAt(line.Simulation.Now));
-                item.SetPositionAndRotation(Vector3.Lerp(start,position,t),Quaternion.Slerp(facing,rotation,t));
+                var turn=Quaternion.Slerp(facing,rotation,t);
+                item.SetPositionAndRotation(Vector3.Lerp(start,position,t)-turn*offset,turn);
             }
         }
 
@@ -525,7 +647,7 @@ public partial class FactoryPalletTransfer
             {
                 var direction=activeArea.pickupDirection.normalized;
                 if(direction.sqrMagnitude<.1f)direction=-side;
-                yield return Travel(arm,activeArea.railStop);
+                yield return Travel(arm,PickupRail(arm,activeArea));
                 yield return Face(arm,direction);
                 yield return PutOn(arm,activeArea.rawSlot,direction);
             }

@@ -32,7 +32,7 @@ public sealed class FactoryRunLog
     }
     [Serializable] public sealed class Slot
     {
-        public string id,name,item;
+        public string id,name,item,socketItem;
         public float metres,degrees;
         public bool autoAlign;
         public Vector3 position;
@@ -66,7 +66,17 @@ public sealed class FactoryRunLog
     {
         public FactorySimulationKernel.ItemState[] logistics;
         public FactorySimulationKernel.MachineState[] machineLedger;
+        public FactoryCycleExperiment.Cycle[] machiningCycles;
+        public int cycleRiskPercent;
         public Slot[] slots;
+        public int ledgerRejectedWrites;
+        public string ledgerError;
+        public FactoryInspection.Finding[] deviations;
+        public int inspectionDetected,inspectionCorrected,clampReadbackFailures;
+        public FactoryDeviceLink.Sample equipment;
+        public FactoryHandlingMetrics handling;
+        public string channelStatus;
+        public int synchronizations,pendingCommands,failedCommands,unacknowledgedFailures;
         public double simulationSeconds;
         public string runId,clock="simulationSeconds is the event clock. runningSeconds and workflowSeconds are the legacy order measurements.",state;
         public int created,delivered,target;public float runningSeconds,workflowSeconds,playbackSpeed;
@@ -170,6 +180,14 @@ public sealed class FactoryRunLog
         var snapshot=new Snapshot{context=context,runId=runId,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,target=line.Target,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed,playbackSpeed=WorkflowTiming.PlaybackSpeed,robotFault=line.mover.robot.IsDamaged,carriagePosition=line.mover.carriage.position,
             scene=line.gameObject.scene.path,unityVersion=Application.unityVersion,task=line.Task,consistencyError=line.StateConsistencyError()??"",heldPart=line.mover.Held?line.mover.Held.Id:"",directStockPickup=line.directStockPickup,faultExercise=line.faultsEnabled,faultSeed=line.SimulationSeed,
             logistics=line.Simulation.Snapshot(),machineLedger=line.Simulation.MachineSnapshot(),simulationSeconds=line.Simulation.Now,
+            machiningCycles=line.Experiment.History.ToArray(),cycleRiskPercent=line.Experiment.Probability,
+            ledgerRejectedWrites=line.Simulation.RejectedWrites,ledgerError=line.LedgerConsistencyError()??"",
+            deviations=line.Inspection?line.Inspection.Findings:Array.Empty<FactoryInspection.Finding>(),
+            equipment=line.DeviceLink?line.DeviceLink.Latest:null,handling=line.Handling,
+            channelStatus=line.DeviceLink?line.DeviceLink.Status:"",synchronizations=line.DeviceLink?line.DeviceLink.SyncCount:0,
+            pendingCommands=line.Commands.PendingCount,failedCommands=line.Commands.FailedCount,unacknowledgedFailures=line.Commands.Failures.Count,
+            inspectionDetected=line.Inspection?line.Inspection.Detected:0,inspectionCorrected=line.Inspection?line.Inspection.Corrected:0,
+            clampReadbackFailures=line.Inspection?line.Inspection.CommandFailures:0,
             stockTotal=line.StockTotal,stockRemaining=line.StockRemaining,workInProgress=line.WorkInProgress,placedOutput=line.PlacedOutput,completionVerified=line.Finished && line.CompletionError()==null,
             score=line.Score,alarmCount=line.faults.alarms.Count,firstCorrect=line.faults.firstCorrect,wrongAnswers=line.faults.wrongAnswers,
             workpieces=line.parts.Where(p=>p).Select(p=>new Workpiece{id=p.Id,state=p.State.ToString(),station=p.StationId,active=p.gameObject.activeInHierarchy,finishedVisible=p.HasFinishedVisual,position=p.transform.position}).ToArray(),
@@ -180,7 +198,8 @@ public sealed class FactoryRunLog
         snapshot.slots=line.gameObject.scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<FactoryItemSocket>(true))
             .Where(socket=>socket.isActiveAndEnabled).OrderBy(socket=>socket.SlotId,StringComparer.Ordinal)
             .Select(socket=>new Slot{id=socket.SlotId,name=socket.name,position=socket.transform.position,metres=socket.PositionTolerance,
-                degrees=socket.AngleTolerance,autoAlign=socket.AutoAlign,item=socket.Occupant?socket.Occupant.ItemId:placed[socket.SlotId].FirstOrDefault()?.id}).ToArray();
+                degrees=socket.AngleTolerance,autoAlign=socket.AutoAlign,item=placed[socket.SlotId].FirstOrDefault()?.id,
+                socketItem=socket.Occupant?socket.Occupant.ItemId:""}).ToArray();
         // Rebuild missed appends from memory before claiming a complete checkpoint.
         if(!SaveContext() || !Write("events.jsonl",string.Concat(events.Select(e=>JsonUtility.ToJson(e)+Environment.NewLine)),false) || !Write("snapshot.json",JsonUtility.ToJson(snapshot,true),false))return false;
         LastError=null;return true;

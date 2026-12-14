@@ -59,7 +59,17 @@ public class FactoryMachinePanel : MonoBehaviour
     {
         if(!line||line.stations==null)return;
         var oldMatrix=GUI.matrix;float scale=Screen.width/1920f;GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));Styles();
-        var panel=PanelRect;FactoryGUI.Panel(panel);
+        var panel=PanelRect;
+        if(line.ControlError!=null)
+        {
+            panel.height=84;
+            FactoryGUI.Panel(panel);
+            GUI.Label(new Rect(panel.x+14,panel.y+10,238,26),line.Failed?"设备  /  已停线":"设备  /  通信中断",heading);
+            GUI.Label(new Rect(panel.x+14,panel.y+43,242,28),"状态不可用，请查看产线监测",small);
+            GUI.matrix=oldMatrix;
+            return;
+        }
+        FactoryGUI.Panel(panel);
         GUI.Label(new Rect(panel.x+16,panel.y+10,180,26),"设备  /  "+Stations.Length.ToString("D2"),heading);
         if(GUI.Button(new Rect(panel.xMax-44,panel.y+9,30,25),collapsed?"＋":"－")){collapsed=!collapsed;}
         if(!collapsed)

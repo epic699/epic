@@ -8,8 +8,12 @@ public class RobotGrabController : MonoBehaviour
     public System.Action WorkflowPoseSample;
     public Transform[] joints;
     public Vector3[] axes;
+    // Baked by the pose workbench. The authored joint transforms are the idle pose.
+    [HideInInspector] public Quaternion[] poseOrigin,emptyPose,loadedPose;
     public Transform grip;
     public Transform[] fingers;
+    public Transform[] palletContacts;
+    public Vector3 palletGripOffset=new Vector3(-.059f,0,.067f);
     public Vector3[] fingerSlideAxes;
     public Rigidbody item;
     public string itemDisplayName = "圆柱体";
@@ -47,7 +51,7 @@ public class RobotGrabController : MonoBehaviour
         for (int i = 0; i < fingers.Length; i++)
         {
             fingerHome[i] = fingers[i].localPosition;
-            fingerOpen[i] = fingerHome[i] + fingerSlideAxes[i] * .035f;
+            fingerOpen[i] = fingerHome[i] + fingerSlideAxes[i] * (palletContacts?.Length==2?.006f:.035f);
         }
         if (item)
         {
@@ -153,6 +157,115 @@ public class RobotGrabController : MonoBehaviour
         }
     }
     public IEnumerator WorkflowHome() { yield return ReturnHome(); }
+
+    // Pallet paths are timed in simulation seconds, including accelerated playback.
+    const float PalletJointSpeed=80f;
+    const float PalletStep=.02f;
+    readonly Quaternion[] previousPose=new Quaternion[6];
+
+    public IEnumerator PalletMove(Vector3 target,Quaternion orientation)
+    {
+        Vector3 start=grip.position;
+        Quaternion from=grip.rotation;
+        float duration=Mathf.Max(.45f,Vector3.Distance(start,target)/.85f,Quaternion.Angle(from,orientation)/65f);
+        yield return PalletMotion(duration,phase=>
+        {
+            gripOrientation=Quaternion.Slerp(from,orientation,phase);
+            Solve(Vector3.Lerp(start,target,phase));
+        });
+        gripOrientation=orientation;
+    }
+
+    public IEnumerator PalletTurn(float degrees,System.Action<float> moveRail=null)
+    {
+        if(Mathf.Abs(degrees)<.01f)yield break;
+        var swing=joints[0];
+        var start=swing.localRotation;
+        // SmoothStep peaks at 1.5 times the average velocity. The pedestal stays fixed.
+        float duration=Mathf.Max(.35f,1.5f*Mathf.Abs(degrees)/PalletJointSpeed);
+        yield return PalletMotion(duration,phase=>
+        {
+            swing.localRotation=start*Quaternion.AngleAxis(degrees*phase,axes[0]);
+            moveRail?.Invoke(phase);
+        });
+    }
+
+    public Quaternion PoseOrigin(int i) =>
+        poseOrigin?.Length==6 ? poseOrigin[i] : joints[i].localRotation;
+
+    public IEnumerator PalletHome(float heading=0f)=>BlendJoints(home,heading);
+
+    public IEnumerator PalletEmpty(float heading)
+    {
+        if(emptyPose?.Length==6)yield return BlendJoints(emptyPose,heading);
+    }
+
+    // Reconstruct the saved wrist centre without changing live transforms.
+    // The pickup fixes the tool orientation, so IK can level the last three
+    // joints without rolling the attached pallet over during transit.
+    public Vector3 LoadedGripPoint(float heading)
+    {
+        Matrix4x4 chain=joints[0].parent.localToWorldMatrix;
+        for(int i=0;i<4;i++)
+        {
+            var q=loadedPose[i];
+            if(i==0)q*=Quaternion.AngleAxis(heading,axes[0]);
+            chain*=Matrix4x4.TRS(joints[i].localPosition,q,joints[i].localScale);
+        }
+        return chain.MultiplyPoint3x4(joints[4].localPosition)+(grip.position-joints[4].position);
+    }
+
+    IEnumerator BlendJoints(Quaternion[] pose,float heading)
+    {
+        var start=new Quaternion[joints.Length];
+        var target=(Quaternion[])pose.Clone();
+        target[0]*=Quaternion.AngleAxis(heading,axes[0]);
+        float duration=0f;
+        for(int i=0;i<joints.Length;i++)
+        {
+            start[i]=joints[i].localRotation;
+            duration=Mathf.Max(duration,1.5f*Quaternion.Angle(start[i],target[i])/PalletJointSpeed);
+        }
+        yield return PalletMotion(duration,phase=>
+        {
+            for(int i=0;i<joints.Length;i++)joints[i].localRotation=Quaternion.Slerp(start[i],target[i],phase);
+        });
+    }
+
+    IEnumerator PalletMotion(float duration,System.Action<float> applyPose)
+    {
+        // Bound retries on an unreachable pose. GripMove checks the actual endpoint.
+        float progress=0f,spent=0f;
+        while(progress<duration && spent<duration+5f)
+        {
+            while(IsDamaged || Time.timeScale==0)yield return null;
+            float remaining=WorkflowTiming.DeltaTime;
+            while(remaining>.000001f && progress<duration)
+            {
+                float dt=Mathf.Min(PalletStep,remaining);
+                float next=Mathf.Min(duration,progress+dt);
+                float phase=Mathf.SmoothStep(0,1,next/duration);
+                for(int i=0;i<6;i++)previousPose[i]=joints[i].localRotation;
+                applyPose(phase);
+                float largest=0f;
+                for(int i=0;i<6;i++)
+                    largest=Mathf.Max(largest,Quaternion.Angle(previousPose[i],joints[i].localRotation));
+                // Scale all six axes together to preserve the tool pose through a bend.
+                float fraction=largest>dt*PalletJointSpeed?dt*PalletJointSpeed/largest:1f;
+                if(fraction<1f)
+                    for(int i=0;i<6;i++)
+                        joints[i].localRotation=Quaternion.Slerp(previousPose[i],joints[i].localRotation,fraction);
+                // Slow the path clock too, otherwise the target races ahead at tight bends.
+                progress=Mathf.Lerp(progress,next,fraction);
+                spent+=dt;
+                remaining-=dt;
+                WorkflowPoseSample?.Invoke();
+                if(IsDamaged || Time.timeScale==0)break;
+            }
+            yield return null;
+        }
+        while(IsDamaged || Time.timeScale==0)yield return null;
+    }
 
     public void ToggleDamage()
     {

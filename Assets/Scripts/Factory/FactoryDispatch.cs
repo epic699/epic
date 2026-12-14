@@ -29,8 +29,9 @@ public sealed class FactoryDispatch
         public bool Committed {get;internal set;}
         public bool Finished {get;internal set;}
         public bool Claimed {get;internal set;}
-        public bool Editable=>!Committed && !Finished && !Claimed;
-        public string State=>Claimed?"已领取":Finished?"已加工 · 待领取":
+        public bool Suspended {get;internal set;}
+        public bool Editable=>!Suspended && !Committed && !Finished && !Claimed;
+        public string State=>Suspended?"巡检挂起":Claimed?"已领取":Finished?"已加工 · 待领取":
             Committed?(!Station || Station.HasFault?"故障 · 等待退盘":Station.State==FactoryStationState.Processing?"加工中":"转运中"):
             Station && Station.HasFault?"故障 · 请改派":!Station?"待指定机床":Material?"已装夹 · 待送料":"待装夹";
     }
@@ -68,11 +69,16 @@ public sealed class FactoryDispatch
 
     public Ticket Add(int quantity,bool urgent)
     {
-        if(quantity<1 || quantity>100 || line.Failed || line.Finished || !line.UsesPalletOrder)return null;
+        var receipt=line.Commands.Submit("AddOrder","OriginalComputer","Line",
+            quantity<1 || quantity>100 || line.Finished || !line.UsesPalletOrder?"订单数量或当前状态不允许追加":null);
+        if(!receipt.Accepted)return null;
+        int target=line.Target+quantity;
         var ticket=new Ticket(tickets.Count+1,quantity,line.Simulation.Now,urgent);
         tickets.Add(ticket);
         line.Target+=quantity;
         line.Simulation.Order?.Append(quantity);
+        if(!line.Commands.Complete(receipt,tickets.Contains(ticket) && ticket.Jobs.Count==quantity && line.Target==target &&
+            (!line.IsPalletOrder || line.Simulation.Order.Target==target)?null:"追加后订单数量不一致"))return null;
         line.Record("OrderAdded","OriginalComputer",ticket.Number,(urgent?"加急 ":"普通 ")+quantity+" 件");
         return ticket;
     }
@@ -82,12 +88,15 @@ public sealed class FactoryDispatch
 
     public bool Assign(Job job,FactoryMachineStation station,string source="OriginalComputer")
     {
-        if(job==null || !job.Editable || line.Failed || line.Finished || !station || station.HasFault
+        bool rejected=job==null || !job.Editable || line.Finished || !station || station.HasFault
             || !line.AllStations.Contains(station) || !station.Supports(job.Material?job.Material.Operation:0)
-            || !tickets.Any(t=>t.Jobs.Contains(job)))return false;
-        if(job.Tray && station.PalletError(job.Tray,true)!=null)return false;
+            || !tickets.Any(t=>t.Jobs.Contains(job));
+        string reason=rejected?"工单不可派工或机床不可用":job.Tray?station.PalletError(job.Tray,true):null;
+        var receipt=line.Commands.Submit("AssignOperation",source,job?.Code??"Line",reason);
+        if(!receipt.Accepted)return false;
         var before=job.Station?job.Station.name:"未分配";
         job.Station=station;
+        if(!line.Commands.Complete(receipt,job.Station==station && !job.Station.HasFault?null:"派工回读不一致"))return false;
         line.Record("AssignOperation",source,job.Code,before+" → "+station.name);
         return true;
     }

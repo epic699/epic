@@ -80,7 +80,14 @@ public sealed class FactoryOrderPanel
         }
         if(Button(330,576,122,"上一页",false,start>0))partIndex=start-10;
         if(Button(462,576,122,"下一页",false,start+10<ticket.Jobs.Count))partIndex=start+10;
-        Label(612,578,372,"选中工件，再点击右侧机床派工",true);
+        int risk=line.Experiment.Probability;
+        if(Button(612,576,202,"每次加工故障 "+(risk==0?"关":risk+"%"),risk!=0,!line.Finished && !line.Failed))
+        {
+            int percent=risk==0?5:risk==5?15:0;
+            feedback=!line.Experiment.Configure(percent)?"档位变更失败":percent==0?"新加工恢复固定时长，关闭随机故障。已有维修继续。":
+                $"新加工每次有 {percent}% 概率中断，工时浮动 ±10%，维修 30–90 秒。退盘后手动改派。";
+        }
+        Label(828,578,162,"种子 "+line.SimulationSeed,true);
         var selected=ticket.Jobs[partIndex];
         Label(1022,80,476,"为 "+selected.Code+" 指定机床");
         int row=0;
@@ -88,7 +95,7 @@ public sealed class FactoryOrderPanel
         {
             float y=120+row++*48;
             int area=transfer?transfer.AreaOf(m):0;
-            string state=m.HasFault?"故障":m.State==FactoryStationState.Idle?"空闲":
+            string state=m.HasFault?line.Experiment.Remaining(m)??"故障":m.State==FactoryStationState.Idle?"空闲":
                 m.State==FactoryStationState.Processing?"加工中":m.State==FactoryStationState.Ready?"待取盘":"转运中";
             bool available=!m.HasFault && area>0 && !line.Failed && !line.Finished;
             if(Button(1022,y,322,$"{m.name}     /     {area} 号区     /     {state}",selected.Station==m,available && selected.Editable))
