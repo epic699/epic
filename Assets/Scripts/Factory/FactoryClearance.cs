@@ -75,7 +75,7 @@ public class FactoryClearance : MonoBehaviour
             // The mounting face is a designed touching surface, never a deep overlap.
             if(mesh.gameObject==line.mover.robot.gameObject && depth<.002f)continue;
             var station=obstacle.GetComponentInParent<FactoryMachineStation>();
-            Record(mesh.name+" / "+(station?"CNC"+station.id+"/":"")+obstacle.name+" depth="+depth.ToString("F4")+" task="+line.Task);
+            Record(mesh.name+" / "+(station?station.name+"/":"")+obstacle.name+" depth="+depth.ToString("F4")+" task="+line.Task);
         }
     }
     void Record(string key){if(Contacts.Add(key))Debug.LogWarning("[Factory CONTACT] "+key);}

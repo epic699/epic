@@ -13,7 +13,8 @@ public sealed class FactoryItemSocket : MonoBehaviour
     string generatedId;
 
     public FactoryCarryable Occupant { get; private set; }
-    public FactoryCarryable Owner => GetComponentInParent<FactoryCarryable>();
+    // Stowing a tray hides its GameObject but does not detach the clamped part.
+    public FactoryCarryable Owner => GetComponentInParent<FactoryCarryable>(true);
     public bool IsFixtureBench=>GetComponentInParent<FactoryFixtureBench>()!=null;
     public bool CanRecoverHere=>canRecoverHere;
     public float PositionTolerance=>positionTolerance;

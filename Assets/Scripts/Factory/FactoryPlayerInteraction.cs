@@ -8,6 +8,7 @@ public class FactoryPlayerInteraction : MonoBehaviour
     FactoryCarryInteraction carry;
     FactoryProductionLine line;
     FactoryMachinePanel panel;
+    DirectFactoryControls console;
     Transform terminal;
     FactoryMachineStation target;
     bool terminalTarget, open;
@@ -29,6 +30,7 @@ public class FactoryPlayerInteraction : MonoBehaviour
         if(!line)return;
         line.ReportResource("operator-01","Operator",transform);
         panel=line.GetComponent<FactoryMachinePanel>();
+        console=line.GetComponent<DirectFactoryControls>();
         var hall=FindFirstObjectByType<FactoryHallEnvironment>();
         if(hall)passages=System.Array.FindAll(hall.GetComponentsInChildren<Renderer>(),r=>r.name=="Pedestrian lane");
         font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",22);
@@ -137,7 +139,10 @@ public class FactoryPlayerInteraction : MonoBehaviour
         else if(terminalTarget || target)
         {
             FactoryGUI.Panel(new Rect(710,Screen.height/scale*.64f,500,44));
-            GUI.Label(new Rect(710,Screen.height/scale*.64f,500,44),terminalTarget?"[ E ] 使用电脑管理流水产线":"[ E ] 查看机床状态及产线控制",style);
+            int count=terminalTarget && console?console.NoticeCount:0;
+            string hint=terminalTarget?"[ E ] 使用电脑管理流水产线":"[ E ] 查看机床状态及产线控制";
+            GUI.Label(new Rect(710,Screen.height/scale*.64f,500,44),count>0?hint+"   ·   "+count+" 条待办":hint,style);
+            if(count>0)FactoryGUI.Notice(1198,Screen.height/scale*.64f+9);
         }
         GUI.matrix=matrix;
     }

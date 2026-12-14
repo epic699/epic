@@ -188,7 +188,7 @@ public class FactoryMachineStation : MonoBehaviour
         while(line.Paused)yield return null;
         if(machine.DoorIsOpen || machine.DoorIsMoving || !ArmClear){line.Halt("门未关好，禁止加工");yield break;}
         State=FactoryStationState.Processing;Part.State=FactoryPartState.Machining;
-        line.Record("MachiningStarted","Device",Part.Id,"CNC "+(id+1));
+        line.Record("MachiningStarted","Device",Part.Id,name);
         Quaternion rest=spindle?spindle.localRotation:Quaternion.identity;
         var machining=line.BeginTimedAction("Machining",Part.Id,processSeconds,false);
         while(machining.State==FactorySimulationKernel.ActionState.Running || line.Paused)
@@ -205,7 +205,7 @@ public class FactoryMachineStation : MonoBehaviour
         Part.transform.SetParent(line.partsRoot,true);
         Part.State=FactoryPartState.Ready;
         State=FactoryStationState.Ready;waitSince=line.Elapsed;progress=1;
-        line.Record("MachiningCompleted","Device",Part.Id,"CNC "+(id+1));
+        line.Record("MachiningCompleted","Device",Part.Id,name);
     }
     public void RefreshLamp()
     {

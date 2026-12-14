@@ -123,7 +123,7 @@ public class FactorySceneAppearance : MonoBehaviour
             if(renderers.Length==0)continue;
             var bounds=renderers[0].bounds;
             foreach(var renderer in renderers)bounds.Encapsulate(renderer.bounds);
-            var label=new GameObject("Machine identifier "+station.id);
+            var label=new GameObject("Machine identifier "+(station.id+1).ToString("D2"));
             label.transform.SetParent(transform,true);
             label.transform.position=new Vector3(bounds.center.x,bounds.max.y+.22f,bounds.center.z);
             var text=label.AddComponent<TextMesh>();text.font=labelFont;text.fontSize=32;text.characterSize=.16f;

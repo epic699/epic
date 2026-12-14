@@ -28,6 +28,9 @@ public class FactoryCarryable : MonoBehaviour
     bool followSocketPose;
     Pose lastFollowPose;
     bool inInventory;
+    internal bool IsStowed=>inInventory && !gameObject.activeSelf;
+    internal bool ReturnedToStock {get;private set;}
+    internal void ConfirmStorage()=>ReturnedToStock=IsFinishedPart;
     public bool IsLoadSealed { get; private set; }
     public ItemKind Kind => kind;
     public string ItemId=>itemId;
@@ -214,7 +217,11 @@ public class FactoryCarryable : MonoBehaviour
     }
 
     public void SealLoad() => IsLoadSealed=HasCargo;
-    internal void ClearSealAfterUnload() => IsLoadSealed=false;
+    internal void ClearSealAfterUnload()
+    {
+        IsLoadSealed=false;
+        ReturnedToStock=false;
+    }
     internal string CheckOrderClamp(FactoryCarryable material) => material.IsFinishedPart?"成品不能重新装夹":line?.CheckOrderClamp(this,material);
     internal void OrderClamped(FactoryCarryable material) => line?.OrderClamped(this,material);
     internal void OrderUnclamped(FactoryCarryable material) => line?.OrderUnclamped(material);

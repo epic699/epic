@@ -370,15 +370,17 @@ public partial class FactoryCarryInteraction : MonoBehaviour
 
     void SelectSlot(int slot)
     {
-        if(selectedSlot==slot)return;
+        if(slot < -1 || slot>=inventory.Length || selectedSlot==slot || clampAction!=null)return;
         if(held && held.groundOnly)DropHeld("Player:Slot");
         if(held && held.groundOnly)return;
         ReleaseHand();
         selectedSlot=slot;
+        nextGuide=0;
     }
 
     bool TryEquip(Ray ray)
     {
+        if(selectedSlot<0 || selectedSlot>=inventory.Length || !inventory[selectedSlot])return false;
         var item=inventory[selectedSlot];
         var range=Mathf.Max(.9f,Vector3.Scale(item.LocalBounds.extents,item.transform.lossyScale).magnitude+.42f);
         var horizontal=Vector3.ProjectOnPlane(ray.direction,Vector3.up).normalized;
@@ -946,14 +948,16 @@ public partial class FactoryCarryInteraction : MonoBehaviour
     void DrawTask()
     {
         if(!line || !line.UsesPalletOrder)return;
-        var rect=new Rect(20,20,546,100);
+        bool showRoute=guideMode!=2;
+        var rect=new Rect(20,20,578,showRoute?142:100);
         FactoryGUI.Panel(rect);
         string title=line.IsPalletOrder?$"生产订单    已投料 {line.CreatedCount}    已领取 {line.DeliveredCount} / {line.Target}"
             :freePlay?"自由演示 · 本轮操作不计入订单":"选择生产模式";
-        Label(new Rect(36,29,520,26),title,18);
+        Label(new Rect(36,29,410,26),title,18);
+        if(showRoute)DrawRoute();
         bool urgent=line.Failed || line.Paused || line.Finished || line.faults.AnyActive || (palletTransfer && palletTransfer.CanRecover);
-        Label(new Rect(36,57,520,27),urgent || guideMode==2 || string.IsNullOrEmpty(stepHint)?TaskHint():stepHint,18,false,urgent?alert:mint);
-        Label(new Rect(36,87,520,23),"H   "+(guideMode==0?"直送引导":guideMode==1?"仓储引导":"引导关闭")+"    ·    F   全景管理    ·    F3   画质 "+FactoryRenderProfile.Label,15,false,FactoryGUI.Muted);
+        Label(new Rect(36,showRoute?99:57,550,27),urgent || !showRoute || string.IsNullOrEmpty(stepHint)?TaskHint():stepHint,18,false,urgent?alert:mint);
+        Label(new Rect(36,showRoute?129:87,550,23),"H   "+(guideMode==0?"完整流程":guideMode==1?"直送引导":"引导关闭")+"    ·    F   全景管理    ·    F3   画质 "+FactoryRenderProfile.Label,15,false,FactoryGUI.Muted);
     }
     string TaskHint()
     {

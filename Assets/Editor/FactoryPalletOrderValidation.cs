@@ -174,6 +174,19 @@ public static class FactoryPalletOrderValidation
         tray=null;
         machines=UnityEngine.Object.FindObjectsByType<FactoryMachineStation>(FindObjectsSortMode.None).OrderBy(station=>station.id).ToArray();
         Require(raw.Length==line.Target && trays.Length==3 && machines.Length==7,"库存、托盘或机床配置不完整");
+        var signs=new SerializedObject(line.GetComponent<FactorySceneAppearance>()).FindProperty("placedLabels");
+        Require(signs.arraySize==machines.Length,"全景机床标牌数量不符");
+        for(int i=0;i<machines.Length;i++)
+        {
+            var m=machines[i];
+            string number=(i+1).ToString("D2");
+            var sign=(Transform)signs.GetArrayElementAtIndex(i).objectReferenceValue;
+            var seat=m.machine.carriage.GetComponentInChildren<FactoryItemSocket>();
+            Require(m.id==i && m.name=="CNC "+number && sign && sign.GetComponent<TextMesh>().text==m.name &&
+                seat && seat.SlotId=="CNC-"+number+"-SEAT" &&
+                Vector3.ProjectOnPlane(sign.position-m.machine.carriage.position,Vector3.up).magnitude<2,
+                "机床标牌、编号或工作台不一致 "+number);
+        }
         bool faults=SessionState.GetBool(Faults,false);
         Require(line.SetFaultExercise(faults,"Validation") && line.StartOrder("Validation"),line.LastCommandMessage);
         Time.captureDeltaTime=.05f;

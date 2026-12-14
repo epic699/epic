@@ -76,11 +76,14 @@ public sealed class FactoryInspection : MonoBehaviour
     void Discover()
     {
         slots.Clear();
-        foreach(var socket in FindObjectsByType<FactoryItemSocket>())
+        foreach(var socket in FindObjectsByType<FactoryItemSocket>(FindObjectsInactive.Include,FindObjectsSortMode.None))
         {
-            if(!socket.isActiveAndEnabled || socket.gameObject.scene!=line.gameObject.scene)continue;
+            if(socket.gameObject.scene!=line.gameObject.scene)continue;
             var parent=socket.Owner;
             if(parent && !Registered(parent))continue;
+            // Keep stowed tray sockets in the scan set so the next slot change
+            // resumes inspection immediately, even after a full inventory scan.
+            if(!socket.isActiveAndEnabled && !(parent && parent.IsStowed))continue;
             if(!slots.TryAdd(socket.SlotId,socket))throw new InvalidOperationException("重复槽位 "+socket.SlotId);
             if(!parent)fixedSlots.Add(socket.SlotId);
         }
@@ -118,7 +121,7 @@ public sealed class FactoryInspection : MonoBehaviour
                 var socket=pair.Value;
                 if(!socket)throw new InvalidOperationException("槽位已丢失 "+id);
                 var owner=socket.Owner;
-                if(owner && !owner.gameObject.activeInHierarchy)continue;
+                if(owner && owner.IsStowed && socket.enabled && socket.gameObject.activeSelf)continue;
                 if(!socket.isActiveAndEnabled)throw new InvalidOperationException("槽位已停用 "+id);
                 CheckSlot(socket,physical);
             }

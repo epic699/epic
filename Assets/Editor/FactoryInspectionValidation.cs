@@ -88,7 +88,7 @@ public static class FactoryInspectionValidation
                     sparePose=new Pose(spare.transform.position,spare.transform.rotation);
                     part=items.First(t=>t.Kind==FactoryCarryable.ItemKind.RawMaterial);
                     cart=items.First(t=>t.groundOnly && t.LoadSocket);
-                    machine=line.AllStations[3];
+                    machine=line.AllStations.First(station=>work.AreaOf(station)==1);
                     Require(line.SetFaultExercise(false) && line.StartOrder("InspectionTest"),line.LastCommandMessage);
                     tray.SetHeld(true);
                     Require(bench.TryMount(tray),"装夹台挂接失败");

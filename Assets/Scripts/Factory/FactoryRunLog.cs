@@ -23,7 +23,7 @@ public sealed class FactoryRunLog
     }
     [Serializable] public sealed class Station
     {
-        public int id,started,completed;public string state,part;public float progress;public bool fault,doorOpen,doorMoving,processing,armClear;
+        public int id,started,completed;public string code,state,part;public float progress;public bool fault,doorOpen,doorMoving,processing,armClear;
         public Vector3 position;
     }
     [Serializable] public sealed class Workpiece
@@ -191,7 +191,7 @@ public sealed class FactoryRunLog
             stockTotal=line.StockTotal,stockRemaining=line.StockRemaining,workInProgress=line.WorkInProgress,placedOutput=line.PlacedOutput,completionVerified=line.Finished && line.CompletionError()==null,
             score=line.Score,alarmCount=line.faults.alarms.Count,firstCorrect=line.faults.firstCorrect,wrongAnswers=line.faults.wrongAnswers,
             workpieces=line.parts.Where(p=>p).Select(p=>new Workpiece{id=p.Id,state=p.State.ToString(),station=p.StationId,active=p.gameObject.activeInHierarchy,finishedVisible=p.HasFinishedVisual,position=p.transform.position}).ToArray(),
-            stations=(line.UsesPalletOrder?line.AllStations:line.stations).OrderBy(s=>s.id).Select(s=>new Station{id=s.id,started=s.StartedCount,completed=s.CompletedCount,state=s.State.ToString(),part=s.Part?s.Part.Id:s.Pallet?s.Pallet.ItemId:"",progress=s.progress,fault=s.HasFault,doorOpen=s.machine.DoorIsOpen,doorMoving=s.machine.DoorIsMoving,processing=s.machine.IsProcessing,armClear=s.ArmClear,position=s.machine.carriage.position}).ToArray(),
+            stations=(line.UsesPalletOrder?line.AllStations:line.stations).OrderBy(s=>s.id).Select(s=>new Station{id=s.id,code=s.name,started=s.StartedCount,completed=s.CompletedCount,state=s.State.ToString(),part=s.Part?s.Part.Id:s.Pallet?s.Pallet.ItemId:"",progress=s.progress,fault=s.HasFault,doorOpen=s.machine.DoorIsOpen,doorMoving=s.machine.DoorIsMoving,processing=s.machine.IsProcessing,armClear=s.ArmClear,position=s.machine.carriage.position}).ToArray(),
             activeAlarms=line.faults.alarms.Where(a=>a.active).Select(a=>a.Title).ToArray(),events=events.ToArray(),
             alarms=line.faults.alarms.Select(a=>new Alarm{id=a.Id,kind=a.kind.ToString(),title=a.Title,feedback=a.feedback,station=a.station,active=a.active,firstTry=a.firstTry}).ToArray()};
         var placed=snapshot.logistics.Where(item=>item.state==FactorySimulationKernel.LocationState.InPlace).ToLookup(item=>item.location);

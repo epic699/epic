@@ -9,6 +9,13 @@ public sealed class FactoryOrderPanel
     string feedback;
     FactoryMachineStation confirm;
     FactoryPalletTransfer transfer;
+    public int TicketIndex=>ticketIndex;
+    public void Focus(FactoryConsoleNotices.Entry entry)
+    {
+        if(entry.index>=0){ticketIndex=entry.index;partIndex=entry.part;}
+        confirm=null;
+        feedback=null;
+    }
     Font font;
     bool Button(float x,float y,float width,string label,bool selected=false,bool enabled=true)
     {
@@ -21,7 +28,7 @@ public sealed class FactoryOrderPanel
     void Label(float x,float y,float width,string text,bool muted=false,int size=17)
         =>GUI.Label(new Rect(x,y,width,30),text,FactoryGUI.Text(font,size,muted));
 
-    public void Draw(FactoryProductionLine line,Font face,float bottom)
+    public void Draw(FactoryProductionLine line,Font face,float bottom,FactoryConsoleNotices notices)
     {
         var book=line.Dispatch;
         if(book==null)return;
@@ -41,13 +48,16 @@ public sealed class FactoryOrderPanel
             feedback=n>0?"已向原库存空位补入 "+n+" 件原料":"暂无空位，请先取走原料";
         }
         FactoryGUI.Fill(new Rect(26,65,1476,1),FactoryGUI.Muted);
+        if(line.SupplyDue>0 && !line.Finished)FactoryGUI.Notice(1490,23);
         Label(28,80,268,"订单   /   "+book.Tickets.Count+" 单");
         int start=ticketIndex/7*7;
         for(int i=start;i<Mathf.Min(start+7,book.Tickets.Count);i++)
         {
             var t=book.Tickets[i];
-            if(Button(26,120+42*(i-start),268,$"{t.Number}   {(t.Urgent?"加急":"普通")}   {t.Delivered} / {t.Jobs.Count}",i==ticketIndex))
+            string prefix=notices.Unread(t)?"新 · ":"";
+            if(Button(26,120+42*(i-start),268,$"{prefix}{t.Number}   {(t.Urgent?"加急":"普通")}   {t.Delivered} / {t.Jobs.Count}",i==ticketIndex))
             {ticketIndex=i;partIndex=0;feedback=null;confirm=null;}
+            if(notices.Ticket(i))FactoryGUI.Notice(282,129+42*(i-start));
         }
         if(Button(26,424,128,"上一页",false,start>0)){ticketIndex=start-7;partIndex=0;}
         if(Button(164,424,130,"下一页",false,start+7<book.Tickets.Count)){ticketIndex=start+7;partIndex=0;}
@@ -77,6 +87,7 @@ public sealed class FactoryOrderPanel
             var pallet=job.Tray?job.Tray.name:"—";
             if(Button(330,120+(i-start)*42,652,$"{job.Code}     /     {target}     /     {job.State}     /     {pallet}",partIndex==i))
             {partIndex=i;feedback=null;confirm=null;}
+            if(notices.Job(job))FactoryGUI.Notice(969,129+(i-start)*42);
         }
         if(Button(330,576,122,"上一页",false,start>0))partIndex=start-10;
         if(Button(462,576,122,"下一页",false,start+10<ticket.Jobs.Count))partIndex=start+10;
@@ -113,6 +124,7 @@ public sealed class FactoryOrderPanel
                     feedback=m.name+(m.Unavailable?" 已停用，请改派未完成工件":" 已恢复");
                 }
             }
+            if(m.Unavailable && line.Experiment.Remaining(m)==null)FactoryGUI.Notice(1486,y+8);
         }
         Label(1022,480,476,"批量派工",false,19);
         Label(1022,519,476,"仅分配本单尚未指定机床的工件",true);

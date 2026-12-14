@@ -100,7 +100,10 @@ public static class FactoryDispatchValidation
                     var so=new SerializedObject(work);
                     platforms=new[]{1,2}.Select(i=>((Transform)so.FindProperty("area"+i+".rawSlot").objectReferenceValue).GetComponent<FactoryItemSocket>()).ToArray();
                     docks=new[]{1,2}.Select(i=>(Transform)so.FindProperty("area"+i+".dock").objectReferenceValue).ToArray();
-                    cnc=line.AllStations.ToArray();
+                    // Exercise both work areas and the far relay independent of display numbers.
+                    cnc=line.AllStations.OrderBy(work.AreaOf).ThenBy(s=>s.machine.carriage.position.z).ToArray();
+                    Check(cnc.Length==7 && cnc.Take(3).All(s=>work.AreaOf(s)==1) &&
+                        cnc.Skip(3).All(s=>work.AreaOf(s)==2),"unexpected station layout");
                     line.SetFaultExercise(false);
                     Check(line.StartOrder("DispatchTest"),line.LastCommandMessage);
                     Prepare(0,cnc[6]);
@@ -109,7 +112,7 @@ public static class FactoryDispatchValidation
                     cart.transform.SetPositionAndRotation(docks[1].position,docks[1].rotation);
                     Check(work.TryDock(cart),work.Status);
                     Check(!line.Dispatch.Assign(line.Dispatch.Find(raw[0]),cnc[5]),"committed reroute");
-                    Prepare(1,cnc[1]);
+                    Prepare(1,cnc[0]);
                     Check(line.Dispatch.Assign(line.Dispatch.Next,cnc[5]),"preassign normal order");
                     Check(line.Dispatch.Add(2,true)!=null && line.Simulation.Order.Target==14,"dynamic order");
                     break;
@@ -125,7 +128,7 @@ public static class FactoryDispatchValidation
                 case 2:
                     if(cnc[6].State!=FactoryStationState.Processing)return;
                     Send(1,0);
-                    Prepare(2,cnc[0]);
+                    Prepare(2,cnc[3]);
                     Check(line.Dispatch.Find(raw[2]).Code=="MO-002-01","urgent order priority");
                     Send(2,1);
                     break;
@@ -148,7 +151,7 @@ public static class FactoryDispatchValidation
                     if(platforms[1].Occupant!=trays[0] || !trays[0].CanPickUp)return;
                     var job=line.Dispatch.Find(raw[0]);
                     Check(raw[0].Operation==0 && !job.Finished && !job.Station && !raw[0].ProductVisual,"fault credited");
-                    Check(!line.Dispatch.Assign(job,cnc[6]) && line.Dispatch.Assign(job,cnc[3]),"manual reroute");
+                    Check(!line.Dispatch.Assign(job,cnc[6]) && line.Dispatch.Assign(job,cnc[1]),"manual reroute");
                     cnc[6].SetUnavailable(false);
                     trays[0].SetHeld(true);
                     Send(0,0);

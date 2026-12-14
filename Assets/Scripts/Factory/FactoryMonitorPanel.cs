@@ -6,6 +6,13 @@ public sealed class FactoryMonitorPanel
 {
     int tab,page;
     bool disconnectConfirm;
+    public void Focus(int index)
+    {
+        tab=index;
+        page=0;
+        failuresOnly=index==2;
+        disconnectConfirm=false;
+    }
     readonly Color warning=new Color(1,.67f,.43f),divider=new Color(.18f,.24f,.27f);
     Font font;
     void Text(float x,float y,float width,string value,int size=17,bool dim=false,Color? color=null)
@@ -61,6 +68,9 @@ public sealed class FactoryMonitorPanel
         string[] tabs={"现场总览","偏差处置","命令回读","人工与转运"};
         for(int i=0;i<tabs.Length;i++)
             if(Button(252+156*i,17,146,tabs[i],tab==i)){tab=i;page=0;}
+        if(audit.Count>0)FactoryGUI.Notice(546,23);
+        if(line.Commands.Failures.Count>0)FactoryGUI.Notice(702,23);
+        if(!link.Ready && !line.Failed)FactoryGUI.Notice(1485,23);
         Text(912,20,260,"设备通道   "+link.Status,18,false,link.Ready && !line.Failed?FactoryGUI.Accent:warning);
         if(!line.Failed)
         {
@@ -110,7 +120,7 @@ public sealed class FactoryMonitorPanel
         {
             float y=233+row++*48;
             FactoryGUI.Fill(new Rect(32,y-5,1462,1),divider);
-            Text(36,y,180,"CNC "+(m.id+1).ToString("D2"),19);
+            Text(36,y,180,m.code,19);
             Text(222,y,164,State(m),18,false,m.available?FactoryGUI.Accent:m.state=="故障"?warning:null);
             Text(415,y,177,m.operations);
             Text(608,y,310,Short(m.pallet));
@@ -167,8 +177,11 @@ public sealed class FactoryMonitorPanel
             Text(505,y,255,Caption(Short(row.Subject)));
             Text(767,y,106,row.Status,17,false,row.Succeeded?FactoryGUI.Accent:warning);
             Text(878,y,469,row.Reason??Caption(row.Source),16,true);
-            if(row.Accepted && row.Finished && !row.Succeeded && !row.Acknowledged && Button(1356,y-2,134,"确认已读"))
-            {commands.Acknowledge(row,source);break;}
+            if(row.Accepted && row.Finished && !row.Succeeded && !row.Acknowledged)
+            {
+                if(Button(1356,y-2,134,"确认已读")){commands.Acknowledge(row,source);break;}
+                FactoryGUI.Notice(1482,y+5);
+            }
         }
     }
 

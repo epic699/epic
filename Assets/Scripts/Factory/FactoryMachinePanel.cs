@@ -25,9 +25,7 @@ public class FactoryMachinePanel : MonoBehaviour
     void Start()
     {
         if(!line)return;
-        var other=FindObjectsByType<FactoryMachineStation>(FindObjectsSortMode.None)
-            .Where(station=>station && station.gameObject.scene==line.gameObject.scene && !line.stations.Contains(station)).OrderBy(station=>station.id);
-        sceneStations=line.stations.Concat(other).ToArray();
+        sceneStations=line.AllStations.ToArray();
         palletTransfer=FindAnyObjectByType<FactoryPalletTransfer>();
     }
     void OnDestroy(){if(pixel)Destroy(pixel);if(font)Destroy(font);}
@@ -82,7 +80,7 @@ public class FactoryMachinePanel : MonoBehaviour
                 if(GUI.Button(row,"",rowButton))selected=selected==i?-1:i;
                 if(selected==i)Fill(new Rect(row.x,row.y,3,row.height),FactoryGUI.Accent);
                 Fill(new Rect(row.x+10,row.y+13,5,5),Tint(station));
-                GUI.Label(new Rect(row.x+27,row.y+6,63,24),"CNC "+(station.id+1).ToString("D2"),text);
+                GUI.Label(new Rect(row.x+27,row.y+6,63,24),station.name,text);
                 GUI.Label(new Rect(row.x+99,row.y+6,90,24),Status(station),small);
                 GUI.Label(new Rect(row.xMax-54,row.y+6,50,24),Mathf.RoundToInt(station.progress*100)+"%",small);
                 Fill(new Rect(row.x+25,row.yMax-4,row.width-32,2),new Color(.19f,.23f,.25f));

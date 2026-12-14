@@ -10,7 +10,7 @@ public sealed class FactoryDeviceLink : MonoBehaviour
     [Serializable] public sealed class Machine
     {
         public int id;
-        public string state,operations,pallet;
+        public string code,state,operations,pallet;
         public bool available,clamped;
         public float progress;
     }
@@ -59,7 +59,7 @@ public sealed class FactoryDeviceLink : MonoBehaviour
         var data=new Sample{
             criticalAt=now,inProgress=line.WorkInProgress,
             machines=line.AllStations.Select(s=>new Machine{
-                id=s.id,state=s.HasFault?"故障":s.State.ToString(),available=!s.HasFault && s.State==FactoryStationState.Idle && !s.machine.IsBusy,
+                id=s.id,code=s.name,state=s.HasFault?"故障":s.State.ToString(),available=!s.HasFault && s.State==FactoryStationState.Idle && !s.machine.IsBusy,
                 progress=s.progress,operations=s.Capabilities,pallet=s.Pallet?s.Pallet.ItemId:"",clamped=s.PalletClamped}).ToArray(),
             loads=line.RegisteredItems.Values.Where(t=>t && !t.groundOnly && t.Kind==FactoryCarryable.ItemKind.Tray)
                 .Select(t=>t.ItemId+" | "+t.FixtureModel+" | "+line.Simulation.Entry(t.ItemId)?.workpiece).ToArray()

@@ -9,6 +9,10 @@ public class DirectFactoryControls : MonoBehaviour
     readonly FactoryOrderPanel orders=new FactoryOrderPanel();
     readonly FactoryWarehousePanel inventory=new FactoryWarehousePanel();
     readonly FactoryMonitorPanel monitor=new FactoryMonitorPanel();
+    readonly FactoryConsoleNotices notices=new FactoryConsoleNotices();
+    FactoryPalletTransfer transfer;
+    float nextNoticeScan;
+    public int NoticeCount=>notices.Count;
     bool showMonitor;
     public static bool MonitorVisible=>active && active.showMonitor &&
         (!active.walker || !active.walker.IsFirstPerson || active.walker.InteractionOpen);
@@ -16,7 +20,11 @@ public class DirectFactoryControls : MonoBehaviour
     FactoryWarehouseTransfer warehouse;
     bool showOrders,showWarehouse;
     public void ShowOrders(bool visible){showOrders=visible;showMonitor=showWarehouse=false;}
-    void Start()=>warehouse=FindAnyObjectByType<FactoryWarehouseTransfer>();
+    void Start()
+    {
+        warehouse=FindAnyObjectByType<FactoryWarehouseTransfer>();
+        transfer=FindAnyObjectByType<FactoryPalletTransfer>();
+    }
     string Source=>walker && walker.IsFirstPerson?walker.GetComponent<FactoryPlayerInteraction>().CommandSource:"OverviewPanel";
     FirstPersonWalker walker;
     float lastRobotClick=-10;
@@ -26,6 +34,17 @@ public class DirectFactoryControls : MonoBehaviour
     void Awake(){active=this;walker=FindFirstObjectByType<FirstPersonWalker>();font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",21);var panel=GetComponent<FactoryMachinePanel>();if(!panel)panel=gameObject.AddComponent<FactoryMachinePanel>();panel.line=line;}
     void Update()
     {
+        bool visible=!walker || !walker.IsFirstPerson || walker.InteractionOpen;
+        if(line && line.Dispatch!=null)
+        {
+            bool reading=visible && showOrders && line.ControlError==null && !line.faults.AnyActive;
+            notices.Observe(reading?line.Dispatch.Tickets[orders.TicketIndex]:null,Time.unscaledTime);
+            if(Time.unscaledTime>=nextNoticeScan)
+            {
+                notices.Refresh(line,warehouse,transfer);
+                nextNoticeScan=Time.unscaledTime+(visible?.16f:.5f);
+            }
+        }
         if(walker && walker.IsFirstPerson){clickPending=false;return;}
         if(clickPending && Time.unscaledTime-lastRobotClick>.32f){clickPending=false;line.StartOrder("RobotClick");}
         var k=Keyboard.current;if(k!=null && k.pKey.wasPressedThisFrame)line.SetPaused(!line.Paused,"Keyboard:P");
@@ -37,17 +56,51 @@ public class DirectFactoryControls : MonoBehaviour
         if(Time.unscaledTime-lastRobotClick<.32f){clickPending=false;lastRobotClick=-10;line.ToggleRobotFault("RobotDoubleClick");}
         else{lastRobotClick=Time.unscaledTime;clickPending=true;}
     }
+    void OpenNotice(FactoryConsoleNotices.Entry entry)
+    {
+        if(entry.page==FactoryConsoleNotices.Page.Monitor)
+        {
+            ShowMonitor(true);
+            monitor.Focus(entry.index);
+        }
+        else if(line.ControlError==null && !line.faults.AnyActive)
+        {
+            if(entry.page==FactoryConsoleNotices.Page.Orders)
+            {
+                ShowOrders(true);
+                orders.Focus(entry);
+            }
+            else
+            {
+                showWarehouse=true;
+                showOrders=showMonitor=false;
+                inventory.Focus(entry.index);
+            }
+        }
+    }
+    void DrawNotices()
+    {
+        if(notices.Count==0)return;
+        bool many=notices.Count>1;
+        var entry=notices.Current;
+        if(GUI.Button(new Rect(270,36,many?338:425,44),"待办 "+notices.Count+"    ·    "+entry.title+"    查看",FactoryGUI.Button(font,17)))
+            OpenNotice(entry);
+        FactoryGUI.Notice(282,46,13);
+        if(many && GUI.Button(new Rect(614,36,81,44),"下一条",FactoryGUI.Button(font,16)))notices.Next();
+    }
     void OnGUI()
     {
         if(walker && walker.IsFirstPerson && !walker.InteractionOpen)return;
         var previous=GUI.matrix;float scale=Screen.width/1920f;float bottom=Screen.height/scale-136;
         GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
+        DrawNotices();
         if(!showMonitor)DrawAlarm();
         if(line.DeviceLink && line.Inspection)
         {
             int alerts=line.Inspection.Count+line.Commands.Failures.Count;
             string title=line.Failed?"监测 · 停线":!line.DeviceLink.Ready?"监测 · 通信中断":alerts>0?"产线监测  /  "+alerts:"产线监测";
             if(GUI.Button(new Rect(42,36,210,44),showMonitor?"收起监测":title,FactoryGUI.Button(font,19,showMonitor)))ShowMonitor(!showMonitor);
+            if(notices.HasMonitor)FactoryGUI.Notice(246,41,16);
             if(showMonitor)monitor.Draw(line,font,bottom,Source);
         }
         if(line.Dispatch!=null && !line.faults.AnyActive)
@@ -59,8 +112,10 @@ public class DirectFactoryControls : MonoBehaviour
                 showOrders=showMonitor=false;
             }
             if(GUI.Button(new Rect(1402,36,188,44),showOrders?"收起订单管理":"订单管理 / 派工",FactoryGUI.Button(font,18,showOrders)))ShowOrders(!showOrders);
-            if(showOrders && GUI.enabled)orders.Draw(line,font,bottom);
-            if(showWarehouse && warehouse && GUI.enabled)inventory.Draw(warehouse,line,font,bottom,Source);
+            if(notices.HasWarehouse)FactoryGUI.Notice(1386,41,16);
+            if(notices.HasOrders)FactoryGUI.Notice(1584,41,16);
+            if(showOrders && GUI.enabled)orders.Draw(line,font,bottom,notices);
+            if(showWarehouse && warehouse && GUI.enabled)inventory.Draw(warehouse,line,font,bottom,Source,notices);
             GUI.enabled=true;
         }
         FactoryGUI.Panel(new Rect(24,bottom,1872,112));
@@ -110,6 +165,7 @@ public class DirectFactoryControls : MonoBehaviour
         if(!active || (active.walker && active.walker.IsFirstPerson && !active.walker.InteractionOpen))return false;
         float scale=Screen.width/1920f;
         var point=new Vector2(screen.x/scale,(Screen.height-screen.y)/scale);
+        if(active.NoticeCount>0 && new Rect(270,36,425,44).Contains(point))return true;
         if(new Rect(42,36,210,44).Contains(point) || (active.showMonitor && new Rect(42,108,1532,726).Contains(point)))return true;
         if(active.line.faults.AnyActive)return alarmRect.Contains(point);
         return active.line.Dispatch!=null && (new Rect(1222,36,368,44).Contains(point)

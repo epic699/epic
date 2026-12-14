@@ -34,6 +34,11 @@ public class FactoryWarehouseTransfer : MonoBehaviour
     public bool Busy=>fixture;
     public bool Dispatching=>outbound;
     public FactoryCarryable AtOutlet=>outlet;
+    internal FactoryCarryable MovingTray=>fixture;
+    internal Transform OutputPoint=>outputEnd;
+    internal FactoryCarryable RejectedTray=>InputOccupied?returnedToInput:null;
+    internal bool LoadingCart=>loadingCart;
+    internal string DestinationName=>bookedSlot?bookedSlot.name:"";
     internal Transform GuidePoint(bool cart,bool dispatch)=>dispatch?
         (cart?cartDock:outlet?outlet.transform:null):(cart?inboundCartDock:inbound);
     public FactoryItemSocket Slot(int index)=>index>=0 && index<slots.Length?slots[index]:null;
@@ -245,6 +250,7 @@ public class FactoryWarehouseTransfer : MonoBehaviour
             fixture=null;
             yield break;
         }
+        fixture.ConfirmStorage();
         line.Record("WarehouseStored","Stacker",fixture.ItemId,bookedSlot.name);
         SetStatus(bookedSlot.name+" 已入库 · 在电脑或全景中打开仓储管理");
         if(!autoDispatch || outlet || loadingCart)

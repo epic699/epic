@@ -539,7 +539,7 @@ public class FactoryProductionLine : MonoBehaviour
                 if(Failed)yield break;
                 ready.CompletedCount++;DeliveredCount++;audioSource.PlayOneShot(tone);
                 Record("PartOutput","Scheduler",partId,"成品入库 "+DeliveredCount);
-                Debug.Log("[Factory] OUTPUT "+DeliveredCount+" station="+ready.id);
+                Debug.Log("[Factory] OUTPUT "+DeliveredCount+" station="+ready.name);
                 continue;
             }
             var idle=stations.Where(s=>s.State==FactoryStationState.Idle && s.StartedCount<2 && !s.HasFault).OrderBy(s=>s.waitSince).ThenBy(s=>Mathf.Abs(s.railPosition-mover.RailPosition)).FirstOrDefault();

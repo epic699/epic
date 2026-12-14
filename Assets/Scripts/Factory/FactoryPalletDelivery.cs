@@ -26,6 +26,7 @@ public partial class FactoryPalletTransfer
         readonly FactoryCommandChannel.Receipt delivery;
         FactoryCarryable cart;
         readonly FactoryCarryable tray;
+        public FactoryCarryable Payload=>tray;
         public bool platform=true,waitingToReturn,advanceRequested;
         bool ownsArms,failed,interrupted;
         public bool ownsStation;

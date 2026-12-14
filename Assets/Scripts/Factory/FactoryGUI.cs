@@ -4,6 +4,26 @@ using UnityEngine;
 public static class FactoryGUI
 {
     static Texture2D idle,hover,pressed;
+    static Texture2D dot;
+    public static void Notice(float x,float y,float size=14)
+    {
+        if(Event.current.type!=EventType.Repaint)return;
+        if(!dot)
+        {
+            dot=new Texture2D(32,32,TextureFormat.RGBA32,false)
+                {hideFlags=HideFlags.HideAndDontSave,wrapMode=TextureWrapMode.Clamp};
+            for(int j=0;j<32;j++)
+            for(int i=0;i<32;i++)
+            {
+                float r=new Vector2(i-15.5f,j-15.5f).magnitude;
+                var c=Color.Lerp(new Color(1,.29f,.32f),new Color(.12f,.08f,.09f),Mathf.Clamp01(r-12));
+                c.a=Mathf.Clamp01(16-r);
+                dot.SetPixel(i,j,c);
+            }
+            dot.Apply(false,true);
+        }
+        GUI.DrawTexture(new Rect(x-size/2,y-size/2,size,size),dot);
+    }
     static GUIStyle panelStyle;
     static Texture2D Background(Color color)
     {

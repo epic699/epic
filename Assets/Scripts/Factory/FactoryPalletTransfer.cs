@@ -46,6 +46,16 @@ public partial class FactoryPalletTransfer : MonoBehaviour
     const float Lift=.13f;
     bool stepByStep;
     public bool HasControl=>jobs.Count!=0;
+    internal int ReturnArea(FactoryCarryable tray)
+        =>area1?.Infeed && area1.Infeed.Occupant==tray?1:area2?.Infeed && area2.Infeed.Occupant==tray?2:0;
+    internal bool GuideDelivery(out FactoryCarryable tray,out FactoryMachineStation station,out int area)
+    {
+        var job=jobs.Find(j=>j.waitingToReturn || j.entry?.Finished==true) ?? (jobs.Count>0?jobs[0]:null);
+        tray=job?.Payload;
+        station=job?.jobStation;
+        area=job==null?0:job.activeArea==area1?1:2;
+        return job!=null;
+    }
     public bool StepMode=>stepByStep;
     public TransferPhase Phase=>jobs.Find(j=>j.CanRecover)?.Phase??(HasControl?jobs[0].Phase:TransferPhase.Idle);
     public string WaitingForStep=>jobs.Find(j=>j.WaitingForStep!=null)?.WaitingForStep;
