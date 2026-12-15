@@ -27,6 +27,8 @@ public sealed class FactoryRouteDemo : MonoBehaviour
     FactoryWarehouseTransfer warehouse;
     FactoryCarryable cart,tray;
     FactoryItemSocket bench;
+    FactoryLoadingHoist hoist;
+    void OnDestroy()=>hoist?.Dispose();
     bool delayed;
     double delayUntil;
     string error;
@@ -89,6 +91,7 @@ public sealed class FactoryRouteDemo : MonoBehaviour
         if(selected==null)best=BestFromLibrary(input,best);
         line.Dispatch.Apply(best);
         line.Record("DemoRule","RouteDemo","Line",best.rule.name);
+        hoist=new FactoryLoadingHoist(transform);
         Busy=true;
         StartCoroutine(Run());
     }
@@ -123,20 +126,23 @@ public sealed class FactoryRouteDemo : MonoBehaviour
         while(line.Running && (line.Paused || line.ControlError!=null || line.Simulation.Now<delayUntil))yield return null;
         if(!Healthy)yield break;
         var start=item.position;var from=item.rotation;
-        float seconds=Mathf.Max(.3f,Vector3.Distance(start,target)/.8f);
+        float seconds=Mathf.Max(.25f,Vector3.Distance(start,target)/.8f,Quaternion.Angle(from,rotation)/90f);
         double at=line.Simulation.Now;
         while(line.Running && !line.Failed)
         {
             if(line.Paused || line.ControlError!=null){yield return null;continue;}
             if(line.Simulation.Now-at>=seconds)break;
             float t=(float)((line.Simulation.Now-at)/seconds);
+            t=Mathf.SmoothStep(0,1,t);
             item.SetPositionAndRotation(Vector3.Lerp(start,target,t),Quaternion.Slerp(from,rotation,t));
+            if(item!=cart.transform)hoist.Follow(item);
             yield return null;
         }
         if(!Healthy)yield break;
         item.SetPositionAndRotation(target,rotation);
+        if(item!=cart.transform)hoist.Follow(item);
         TravelSeconds+=line.Simulation.Now-at;
-        line.Record("DemoTravel","Operator",item.name,$"运输 {line.Simulation.Now-at:F2} 秒");
+        line.Record("DemoTravel",item==cart.transform?"RouteDemo":"KBK",item.name,$"运输 {line.Simulation.Now-at:F2} 秒");
     }
     // Clear the port before moving along the warehouse, and approach either dock
     // from the open side of the fence. The two docks share the same cross aisle.
@@ -153,14 +159,72 @@ public sealed class FactoryRouteDemo : MonoBehaviour
         yield return Move(cart.transform,end,target.rotation);
     }
 
-    IEnumerator LiftTo(FactoryCarryable item,FactoryItemSocket socket)
+    // The pallet FBX pivot is about 0.67 m below the plate. Drive the tool in
+    // world space and keep the load rigidly attached to the actual contact plane.
+    IEnumerator LiftTo(FactoryCarryable item,FactoryItemSocket socket,int seat=-1)
     {
+        bool pallet=item==tray;
+        var tool=pallet?hoist.Spreader:hoist.Magnet;
+        var t=item.transform;
+        var pick=t.TransformPoint(item.LocalBounds.center);
+        var facing=Quaternion.identity;
+        if(pallet)
+        {
+            var rim=item.GetComponent<FactoryTrayRim>();
+            var land=rim.lands[0].position;
+            facing=Quaternion.LookRotation(Vector3.ProjectOnPlane(land-pick,Vector3.up));
+            pick.y=land.y+rim.halfThickness;
+        }
+        else pick.y=item.GetComponentsInChildren<Renderer>().Where(r=>r.enabled).Max(r=>r.bounds.max.y);
         var pose=socket.Placement(item);
-        var start=item.transform.position;
-        float height=Mathf.Max(1.55f,start.y+.2f,pose.position.y+.2f);
-        yield return Move(item.transform,new Vector3(start.x,height,start.z),item.transform.rotation);
-        yield return Move(item.transform,new Vector3(pose.position.x,height,pose.position.z),pose.rotation);
-        yield return Move(item.transform,pose.position,pose.rotation);
+        var turn=pose.rotation*Quaternion.Inverse(t.rotation);
+        var place=pose.position+turn*(pick-t.position);
+        var heading=turn*facing;
+        bool stock=!pallet && seat<0;
+        var entry=stock?new Vector3(-2.28f,pick.y+.025f,pick.z):pick;
+        yield return Move(tool,new Vector3(entry.x,FactoryLoadingHoist.Park,entry.z),facing);
+        yield return Move(tool,entry,facing);
+        if(stock)
+        {
+            yield return Move(tool,pick+Vector3.up*.025f,facing);
+            yield return Move(tool,pick,facing);
+        }
+        if(!Healthy)yield break;
+        item.SetHeld(true,"KBK/"+tool.name);
+        if(!item.IsHeld){error="吊具取件未确认";yield break;}
+        t.SetParent(tool,true);
+        if(stock)
+        {
+            yield return Move(tool,pick+Vector3.up*.025f,facing);
+            yield return Move(tool,entry,facing);
+        }
+        // Clear the 1.425 m cart handle. Approach the rack horizontally so
+        // neither the blank nor the finished part crosses a shelf.
+        var exit=seat>=0?new Vector3(-2.28f,place.y+.025f,place.z):place;
+        float clear=pallet?1.69f:1.77f;
+        yield return Move(tool,new Vector3(entry.x,clear,entry.z),facing);
+        if(!pallet)
+        {
+            var corner=new Vector3(-2.28f,clear,bench.transform.position.z);
+            yield return Move(tool,corner,heading);
+        }
+        yield return Move(tool,new Vector3(exit.x,clear,exit.z),heading);
+        if(seat>=0)
+        {
+            yield return Move(tool,exit,heading);
+            yield return Move(tool,place+Vector3.up*.025f,heading);
+        }
+        yield return Move(tool,place,heading);
+        if(!Healthy)yield break;
+        if(socket.AlignmentError(item)!=null ||
+           !(seat<0?socket.TryMount(item):line.Products.Place(seat,item,"RouteDemo")))
+        {error="吊具落位未确认 "+socket.SlotId;yield break;}
+        if(seat>=0)
+        {
+            yield return Move(tool,place+Vector3.up*.025f,heading);
+            yield return Move(tool,exit,heading);
+        }
+        yield return Move(tool,new Vector3(exit.x,FactoryLoadingHoist.Park,exit.z),heading);
     }
 
     IEnumerator Run()
@@ -187,6 +251,12 @@ public sealed class FactoryRouteDemo : MonoBehaviour
             File.WriteAllText(Path.Combine(folder,"latest.json"),JsonUtility.ToJson(report,true));
         }catch(Exception e){line.Record("DemoExportFailed","RouteDemo","Line",e.Message);}
     }
+    // Take the nearest row first so deeper blanks have a clear exit.
+    FactoryCarryable NextBlank()=>FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None)
+        .Where(x=>x.Kind==FactoryCarryable.ItemKind.RawMaterial && !x.groundOnly &&
+            x.Operation==0 && line.Dispatch.Find(x)==null && x.CanPickUp)
+        .OrderByDescending(x=>x.transform.position.x).FirstOrDefault();
+
     IEnumerator Execute()
     {
         while(Healthy)
@@ -195,29 +265,18 @@ public sealed class FactoryRouteDemo : MonoBehaviour
             line.Dispatch.Apply(plan);
             var job=line.Dispatch.Next;
             if(job==null)break;
-            var raw=FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None)
-                .FirstOrDefault(x=>x.Kind==FactoryCarryable.ItemKind.RawMaterial && !x.groundOnly &&
-                    x.Operation==0 && line.Dispatch.Find(x)==null && x.CanPickUp);
-            if(!raw){line.Refill();raw=FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None).FirstOrDefault(x=>x.Kind==FactoryCarryable.ItemKind.RawMaterial && !x.groundOnly && x.Operation==0 && line.Dispatch.Find(x)==null && x.CanPickUp);}
+            var raw=NextBlank();
+            if(!raw){line.Refill();raw=NextBlank();}
             if(!raw){error="缺少可用原料，请补充后重新开始";yield break;}
             Say("装夹 "+job.Code+" · "+new[]{"A 阶梯轴","B 套筒","C 连接轴"}[TypeOf(job)]);
-            if(bench.Occupant!=tray)
-            {
-                tray.SetHeld(true);
-                yield return LiftTo(tray,bench);
-                if(!bench.TryMount(tray)){error="装夹台接盘失败";yield break;}
-            }
-            raw.SetHeld(true);
+            if(bench.Occupant!=tray)yield return LiftTo(tray,bench);
             yield return LiftTo(raw,tray.LoadSocket);
-            if(!tray.LoadSocket.TryMount(raw)){error="装夹失败";yield break;}
             job=line.Dispatch.Find(raw);
             Mark(raw,job);
             var input=warehouse.GuidePoint(true,false);
             cart.SetHeld(true);
             yield return Drive(input);
-            tray.SetHeld(true);
             yield return LiftTo(tray,cart.LoadSocket);
-            if(!cart.LoadSocket.TryMount(tray)){error="装车失败";yield break;}
             if(!warehouse.TryDeposit(cart,"RouteDemo")){error=warehouse.DepositError(cart)??"入库交接失败";yield break;}
             yield return Wait(()=>!warehouse.Busy && warehouse.StoredCount>0,"堆垛机入库");
             int slot=Enumerable.Range(0,warehouse.SlotCount).First(i=>warehouse.Stored(i)==tray);
@@ -255,20 +314,11 @@ public sealed class FactoryRouteDemo : MonoBehaviour
             yield return Drive(input);
             cart.SetHeld(false);
             cart.MoveOnGround(input.position);
-            tray.SetHeld(true);
             yield return LiftTo(tray,bench);
-            if(!bench.TryMount(tray)){error="卸夹台接盘失败";yield break;}
-            raw.SetHeld(true);
             int seat=Array.FindIndex(line.Products.Seats,s=>!s.Occupant);
             if(seat<0){line.Products.DispatchBatch();seat=0;}
-            var destination=line.Products.Seats[seat].Placement(raw);
-            var approach=destination.position+Vector3.right*.6f;
-            yield return Move(raw.transform,raw.transform.position+Vector3.up*.35f,raw.transform.rotation);
-            yield return Move(raw.transform,approach,destination.rotation);
-            yield return Move(raw.transform,destination.position,destination.rotation);
-            if(!line.Products.Place(seat,raw,"RouteDemo")){error="成品上架失败";yield break;}
+            yield return LiftTo(raw,line.Products.Seats[seat],seat);
         }
         Status=line.Finished?"联动演示完成":"演示结束";
     }
 }
-

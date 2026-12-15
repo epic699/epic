@@ -74,6 +74,8 @@ public static class FactoryRouteBatchValidation
                 }
                 CheckCart();
             }
+            CheckFirstSlot();
+            CheckHoist();
             previous=cart.transform.position;
             if(frame==resumeFrame)
             {
@@ -93,7 +95,8 @@ public static class FactoryRouteBatchValidation
             int target=overflow?13:12;
             if(overflow && (line.Products.Count!=1 || line.Products.Records.Count(r=>r.dispatched)!=12))
                 throw new Exception("整架发运或复用失败");
-            if(obstacles.Count>0 || !paused || movingFrames<100 || line.DeliveredCount!=target || line.CompletionError()!=null ||
+            Debug.Log($"AUTO HOIST lifts={lifts} peakGap={peakGap:F5} peakPlate={peakPlate:F3}");
+            if(!stored || lifts!=target*4+1 || obstacles.Count>0 || !paused || movingFrames<100 || line.DeliveredCount!=target || line.CompletionError()!=null ||
                 !line.Finished || demo.Operations!=target*2 || line.PlacedOutput!=target || used<2)
                 throw new Exception("结单或派工不符 "+used+" "+line.CompletionError());
             var first=line.Products.Records[0].code;
@@ -103,6 +106,96 @@ public static class FactoryRouteBatchValidation
             EditorApplication.Exit(0);
         }
         catch(Exception e){Debug.LogError("AUTO FAIL "+e);EditorApplication.Exit(1);}
+    }
+
+    static FactoryWarehouseTransfer warehouse;
+    static int firstSlot;
+    static bool stored;
+    static void CheckFirstSlot()
+    {
+        if(frame==1)
+        {
+            warehouse=UnityEngine.Object.FindAnyObjectByType<FactoryWarehouseTransfer>();
+            firstSlot=Enumerable.Range(0,warehouse.SlotCount).Single(i=>warehouse.Slot(i).name=="库位 01");
+            if(!warehouse.SelectInbound(firstSlot,"Validation"))throw new Exception("指定库位 01 失败");
+        }
+        if(stored || warehouse.StoredCount==0)return;
+        var load=warehouse.Stored(firstSlot);
+        if(!load || warehouse.Slot(firstSlot).AlignmentError(load)!=null)throw new Exception("首盘未落在库位 01");
+        stored=true;
+        Debug.Log("AUTO stored 01 "+load.ItemId);
+    }
+
+    static Transform spreader,magnet;
+    static Transform[] sideArm;
+    static FactoryCarryable lastLift;
+    static int lifts;
+    static float peakGap,peakPlate;
+
+    static void CheckHoist()
+    {
+        if(!spreader)
+        {
+            spreader=GameObject.Find("KBK 四点吊具").transform;
+            magnet=GameObject.Find("KBK 工件吸头").transform;
+            sideArm=new[]{magnet.parent.Find("侧取臂"),magnet.parent.Find("工件升降轴")};
+        }
+        if(magnet.position.y<2f)
+        {
+            Physics.SyncTransforms();
+            foreach(var part in sideArm)
+            foreach(var c in Physics.OverlapBox(part.position,part.lossyScale*.49f,part.rotation,~0,QueryTriggerInteraction.Ignore))
+                if(obstacles.Add(part.name+c.name))Debug.LogWarning($"AUTO tool contact {part.name} {c.name} at {part.position}");
+        }
+        var tray=spreader.GetComponentInChildren<FactoryCarryable>();
+        var item=tray?tray:magnet.GetComponentInChildren<FactoryCarryable>();
+        if(item && lastLift!=item)lifts++;
+        lastLift=item;
+        if(!item)return;
+        if(!item.IsHeld)throw new Exception("吊运时未锁定工件");
+        var center=item.transform.TransformPoint(item.LocalBounds.center);
+        if(tray)
+        {
+            peakPlate=Mathf.Max(peakPlate,center.y);
+            var rim=tray.GetComponent<FactoryTrayRim>();
+            foreach(var land in rim.lands)
+            {
+                var point=land.position+Vector3.up*rim.halfThickness;
+                float gap=float.MaxValue;
+                foreach(Transform leg in spreader)
+                {
+                    var pad=leg.Find("磁极");
+                    if(pad)gap=Mathf.Min(gap,Vector3.Distance(point,pad.TransformPoint(Vector3.down*.5f)));
+                }
+                peakGap=Mathf.Max(peakGap,gap);
+            }
+        }
+        else
+        {
+            center.y=item.GetComponentsInChildren<Renderer>().Where(r=>r.enabled).Max(r=>r.bounds.max.y);
+            peakGap=Mathf.Max(peakGap,Vector3.Distance(center,magnet.position));
+        }
+        if(peakGap>.002f || peakPlate>1.71f)
+            throw new Exception($"吊具脱离或托盘超高 {item.name} gap={peakGap} y={peakPlate}");
+        Physics.SyncTransforms();
+        foreach(var shape in item.CollisionShapes)
+        foreach(var other in Physics.OverlapBox(shape.bounds.center,shape.bounds.extents,Quaternion.identity,~0,QueryTriggerInteraction.Ignore))
+        {
+            if(other.transform.IsChildOf(item.transform))continue;
+            var owner=other.GetComponentInParent<FactoryCarryable>();
+            if(item.Cargo && owner==item.Cargo)continue;
+            // The convex envelope of the fixture spans its recessed clamp.
+            // Check the blank against the actual seating plane at its centre.
+            if(!tray && owner && !owner.groundOnly && other.name=="CollisionDisc" && owner.LoadSocket)
+            {
+                var seat=owner.LoadSocket.transform.position;
+                var d=center-seat;
+                if(d.x*d.x+d.z*d.z<.000004f && shape.bounds.min.y>=seat.y-.002f)continue;
+            }
+            if(Physics.ComputePenetration(shape,shape.transform.position,shape.transform.rotation,other,other.transform.position,other.transform.rotation,
+                out _,out float depth) && depth>.015f && obstacles.Add(other.name))
+                Debug.LogWarning($"AUTO lift contact {other.name} {depth} at {center} load={item.name}");
+        }
     }
 
     static void CheckCart()
