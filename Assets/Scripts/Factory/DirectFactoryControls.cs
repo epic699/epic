@@ -124,15 +124,26 @@ public class DirectFactoryControls : MonoBehaviour
         if(GUI.Button(new Rect(648,35,190,52),"订单派工",FactoryGUI.Button(font,20,showOrders)))ShowOrders(!showOrders);
         GUI.enabled=true;
         var demo=line.GetComponent<FactoryRouteDemo>();
-        if(demo && !line.Running && !line.Finished && GUI.Button(new Rect(870,35,230,52),"启动产线联动演示",FactoryGUI.Button(font,18,true)))demo.StartDemo();
-        if(demo && demo.Enabled)
-        {
-            if(GUI.Button(new Rect(870,35,190,52),"送料延迟 +20秒",FactoryGUI.Button(font,17)))demo.Delay();
-            GUI.Label(new Rect(1080,43,750,40),demo.Status+$" · 已完成 {demo.Operations} 道工序 · 搬运 {demo.TravelSeconds:F0}s",FactoryGUI.Text(font,15));
-        }
-        GUI.enabled=true;
         FactoryGUI.Fill(new Rect(863,39,1,44),FactoryGUI.Muted);
-        if(walker && walker.IsFirstPerson)
+        if(demo && !line.Running && !line.Finished && !line.Failed)
+        {
+            GUI.enabled=line.ControlError==null;
+            if(GUI.Button(new Rect(879,35,202,52),"启动全线自动",FactoryGUI.Button(font,18,true)))
+            {
+                demo.StartDemo();
+                if(demo.Busy)ShowMonitor(false);
+            }
+            GUI.enabled=true;
+            GUI.Label(new Rect(1094,30,320,28),"策略 · "+(line.Dispatch.ActiveRule?.name??"知识库择优"),FactoryGUI.Text(font,17));
+            GUI.Label(new Rect(1094,58,320,26),"调度管理 → 选策略 → 应用排产",FactoryGUI.Text(font,15,true));
+        }
+        else if(demo && demo.Enabled)
+        {
+            if(demo.Busy && GUI.Button(new Rect(879,35,164,52),"送料延迟 +20秒",FactoryGUI.Button(font,17)))demo.Delay();
+            GUI.Label(new Rect(1054,28,360,30),demo.Status,FactoryGUI.Text(font,16));
+            GUI.Label(new Rect(1054,58,360,26),$"{line.Dispatch.ActiveRule?.name} · {demo.Operations} 道工序 · 搬运 {demo.TravelSeconds:F0}s",FactoryGUI.Text(font,15,true));
+        }
+        else if(walker && walker.IsFirstPerson)
             GUI.Label(new Rect(905,45,480,36),"设备终端    /    E 或 Esc 返回现场",FactoryGUI.Text(font,19,true));
         else if(cameraViews && (!demo || (!demo.Enabled && (line.Running||line.Finished))))cameraViews.DrawViews(font);
         DrawNotices();
@@ -167,6 +178,7 @@ public class DirectFactoryControls : MonoBehaviour
         var feedback=FactoryGUI.Text(font,17,true);feedback.wordWrap=true;
         if((hasReply && !line.LastCommandAccepted) || line.HasLogError)feedback.normal.textColor=new Color(.94f,.53f,.38f);
         string message=hasReply?line.LastCommandMessage:line.Failed?line.Task:line.mover.robot.IsDamaged?"机械臂故障 · 请复位后继续":line.Task;
+        if(demo && !line.Running && !line.Finished && !line.Failed && !demo.Enabled && demo.Status!="联动演示待启动")message=demo.Status;
         if(line.HasLogError)message="记录未保存，请修复后重试导出。 "+message;
         if(line.ControlError!=null)message=line.Failed?line.Task:"设备通信中断，已冻结生产。请在左上角「产线监测」恢复通信并全量同步。";
         GUI.Label(new Rect(44,bottom+46,line.mover.robot.IsDamaged?718:880,44),message,feedback);

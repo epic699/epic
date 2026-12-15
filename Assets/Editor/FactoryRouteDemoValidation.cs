@@ -34,7 +34,8 @@ public static class FactoryRouteDemoValidation
  Directory.CreateDirectory("ValidationReports");
  File.WriteAllText("ValidationReports/route-demo.txt",$"{l.Finished}\n{l.CompletionError()}\n{demo.Status}\ntarget={l.Target} inspection={l.Inspection.Detected} commandFailures={l.Inspection.CommandFailures} ops={demo.Operations} delivered={l.Products.Records.Count} travel={demo.TravelSeconds} waiting={demo.WaitingSeconds}\n{l.Task}");
  SessionState.SetBool("RouteTest",false);
- EditorApplication.Exit(l.Finished && demo.Operations==4 && l.Inspection.Detected==0 && l.Products.Records.Count==2?0:1);
+ EditorApplication.Exit(l.Finished && l.CompletionError()==null && demo.Operations==4 && l.Inspection.Detected==0 &&
+     l.Inspection.CommandFailures==0 && l.Commands.FailedCount==0 && l.Products.Records.Count==2?0:1);
  }
  }
 }

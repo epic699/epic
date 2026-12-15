@@ -9993,7 +9993,7 @@ Transform:
   m_GameObject: {fileID: 198464823}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 3.1016026, y: 1.5, z: 13.374413}
+  m_LocalPosition: {x: 3.580552, y: 1.5, z: 13.374413}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10011,7 +10011,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a218df8ff81d4e44a21cd5a9fb8d954, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FactoryRestrictedZone
-  size: {x: 5.1402073, y: 3, z: 28.858826}
+  size: {x: 4.182309, y: 3, z: 28.858826}
 --- !u!1 &199014009 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4129622373086987523, guid: 3310017ac2c37644894c35d580fad3eb, type: 3}
@@ -102247,7 +102247,7 @@ Transform:
   m_GameObject: {fileID: 1980632243}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -6.24451, y: 1.5, z: 9.463173}
+  m_LocalPosition: {x: -6.64425, y: 1.5, z: 9.463173}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -102265,7 +102265,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a218df8ff81d4e44a21cd5a9fb8d954, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FactoryRestrictedZone
-  size: {x: 5.0079813, y: 3, z: 19.816345}
+  size: {x: 4.2085013, y: 3, z: 19.816345}
 --- !u!65 &1980706421
 BoxCollider:
   m_ObjectHideFlags: 0

@@ -21,7 +21,7 @@ public partial class FactoryCarryInteraction : MonoBehaviour
     bool showSlots;
     bool freePlay;
     bool NeedsMode=>line && line.UsesPalletOrder && !line.IsPalletOrder && !freePlay;
-    const string ModePrompt="Enter 开始订单   ·   F2 自由演示（不计产量）";
+    const string ModePrompt="Enter 手动订单   ·   F 全线自动   ·   F2 自由演示";
     string debugFeedback;
     float debugUntil;
     [SerializeField,Min(.05f)] float clampSeconds=.6f;
@@ -71,7 +71,7 @@ public partial class FactoryCarryInteraction : MonoBehaviour
     {
         if(clampAction!=null || (line && line.ControlError!=null))return controller.Move(Vector3.up*displacement.y);
         float pushTravel=Mathf.Clamp(Vector3.Dot(displacement,groundedWish),0f,Handling.emptySpeed*Time.deltaTime);
-        pushIntent=HandsEmpty?groundedWish*pushTravel:Vector3.zero;
+        pushIntent=HandsEmpty && !(line && line.RouteMode)?groundedWish*pushTravel:Vector3.zero;
         var flags=controller.Move(displacement);
         pushIntent=Vector3.zero;
 
@@ -894,6 +894,14 @@ public partial class FactoryCarryInteraction : MonoBehaviour
 
     void DrawHUD()
     {
+        if(line && line.RouteMode)
+        {
+            var demo=FactoryRouteDemo.For(line);
+            FactoryGUI.Panel(new Rect(20,20,578,82));
+            Label(new Rect(36,28,548,28),$"全线自动 · {line.Dispatch.ActiveRule?.name}    已交付 {line.PlacedOutput} / {line.Target}",18);
+            Label(new Rect(36,60,548,28),line.Paused?"已暂停 · P 继续":demo.Status+"    ·    F 全景管理",17,false,mint);
+            return;
+        }
         DrawInventory();
         DrawTask();
         DrawGuide();

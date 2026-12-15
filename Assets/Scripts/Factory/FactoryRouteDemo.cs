@@ -66,17 +66,35 @@ public sealed class FactoryRouteDemo : MonoBehaviour
     public void StartDemo()
     {
         if(Busy || line.Running || line.Finished)return;
-        Enabled=true;
-        line.SetFaultExercise(false);
-        if(!line.StartOrder("RouteDemo")){Enabled=false;Status=line.Task;return;}
+        if(line.ControlError!=null){Status=line.ControlError;return;}
         work=FindAnyObjectByType<FactoryPalletTransfer>();
         warehouse=FindAnyObjectByType<FactoryWarehouseTransfer>();
-        bench=FindAnyObjectByType<FactoryFixtureBench>().TraySocket;
-        cart=FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None).First(x=>x.groundOnly && x.LoadSocket);
+        bench=FindAnyObjectByType<FactoryFixtureBench>()?.TraySocket;
+        cart=warehouse?warehouse.TransportCart:null;
         tray=FindObjectsByType<FactoryTrayRim>(FindObjectsSortMode.None).Select(x=>x.GetComponent<FactoryCarryable>())
-            .First(x=>x && !x.HasCargo && !x.IsTransferLocked);
+            .Where(x=>x && x.CanPickUp && !x.HasCargo).OrderByDescending(x=>x.transform.position.y).FirstOrDefault();
+        if(!work || work.StepMode || !cart || !cart.CanPickUp || cart.HasCargo || !bench || bench.Occupant ||
+            !tray || warehouse.Busy || warehouse.StoredCount>0 || warehouse.AtOutlet ||
+            line.RegisteredItems.Values.Any(i=>i.IsHeld || i.IsStowed || i.IsTransferLocked))
+        {
+            Status="请清空推车、物品栏和装夹台，退出分段模式后再启动";
+            return;
+        }
+        Enabled=true;
+        line.SetFaultExercise(false);
+        if(!line.StartOrder("RouteDemo")){Enabled=false;Status=line.LastCommandMessage;return;}
         var input=FactorySchedulePanel.Snapshot(line);
-        var best=FactorySchedule.Run(input,FactorySchedule.Baselines()[0]);
+        var selected=line.Dispatch.ActiveRule;
+        var best=FactorySchedule.Run(input,selected??FactorySchedule.Baselines()[0]);
+        if(selected==null)best=BestFromLibrary(input,best);
+        line.Dispatch.Apply(best);
+        line.Record("DemoRule","RouteDemo","Line",best.rule.name);
+        Busy=true;
+        StartCoroutine(Run());
+    }
+
+    FactorySchedule.Result BestFromLibrary(FactorySchedule.Instance input,FactorySchedule.Result best)
+    {
         try
         {
             var path=Path.Combine(Application.isEditor?Directory.GetCurrentDirectory():Application.persistentDataPath,"ValidationReports","Scheduling","knowledge.json");
@@ -88,9 +106,7 @@ public sealed class FactoryRouteDemo : MonoBehaviour
             }
         }
         catch(Exception ex){line.Record("DemoBaselineFallback","RouteDemo","Line",ex.Message);}
-        line.Dispatch.Apply(best);
-        Busy=true;
-        StartCoroutine(Run());
+        return best;
     }
     void Say(string text){Status=text;line.Record("DemoPhase","RouteDemo","Line",text);}
     bool Healthy=>line.Running && !line.Failed && line.ControlError==null;
@@ -98,27 +114,55 @@ public sealed class FactoryRouteDemo : MonoBehaviour
     {
         Say(text);
         double start=line.Simulation.Now;
-        while(!done() && Healthy){yield return null;}
+        while(line.Running && !line.Failed && (line.Paused || line.ControlError!=null || !done()))yield return null;
         WaitingSeconds+=line.Simulation.Now-start;
         if(!Healthy)error="产线停止或通信中断";
     }
     IEnumerator Move(Transform item,Vector3 target,Quaternion rotation)
     {
-        while(line.Paused || line.Simulation.Now<delayUntil)yield return null;
+        while(line.Running && (line.Paused || line.ControlError!=null || line.Simulation.Now<delayUntil))yield return null;
+        if(!Healthy)yield break;
         var start=item.position;var from=item.rotation;
         float seconds=Mathf.Max(.3f,Vector3.Distance(start,target)/.8f);
         double at=line.Simulation.Now;
-        while(Healthy && line.Simulation.Now-at<seconds)
+        while(line.Running && !line.Failed)
         {
-            if(line.Paused){yield return null;continue;}
+            if(line.Paused || line.ControlError!=null){yield return null;continue;}
+            if(line.Simulation.Now-at>=seconds)break;
             float t=(float)((line.Simulation.Now-at)/seconds);
             item.SetPositionAndRotation(Vector3.Lerp(start,target,t),Quaternion.Slerp(from,rotation,t));
             yield return null;
         }
+        if(!Healthy)yield break;
         item.SetPositionAndRotation(target,rotation);
         TravelSeconds+=line.Simulation.Now-at;
         line.Record("DemoTravel","Operator",item.name,$"运输 {line.Simulation.Now-at:F2} 秒");
     }
+    // Clear the port before moving along the warehouse, and approach either dock
+    // from the open side of the fence. The two docks share the same cross aisle.
+    IEnumerator Drive(Transform target)
+    {
+        var start=cart.transform.position;
+        var end=target.position;
+        if(Vector3.Distance(start,end)<.01f)yield break;
+        float lane=warehouse.GuidePoint(true,true).position.x+.45f;
+        var corner=new Vector3(lane,start.y,start.z);
+        yield return Move(cart.transform,corner,cart.transform.rotation);
+        corner.z=end.z;
+        yield return Move(cart.transform,corner,target.rotation);
+        yield return Move(cart.transform,end,target.rotation);
+    }
+
+    IEnumerator LiftTo(FactoryCarryable item,FactoryItemSocket socket)
+    {
+        var pose=socket.Placement(item);
+        var start=item.transform.position;
+        float height=Mathf.Max(1.55f,start.y+.2f,pose.position.y+.2f);
+        yield return Move(item.transform,new Vector3(start.x,height,start.z),item.transform.rotation);
+        yield return Move(item.transform,new Vector3(pose.position.x,height,pose.position.z),pose.rotation);
+        yield return Move(item.transform,pose.position,pose.rotation);
+    }
+
     IEnumerator Run()
     {
         var execution=Execute();
@@ -128,6 +172,7 @@ public sealed class FactoryRouteDemo : MonoBehaviour
             try{next=execution.MoveNext();}catch(Exception e){error=e.Message;break;}
             if(!next)break;
             yield return execution.Current;
+            if(error!=null || line.Failed){error??=line.Task;break;}
         }
         Busy=false;
         if(error!=null){Status=error;line.Record("DemoStopped","RouteDemo","Line",error);}
@@ -156,25 +201,29 @@ public sealed class FactoryRouteDemo : MonoBehaviour
             if(!raw){line.Refill();raw=FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None).FirstOrDefault(x=>x.Kind==FactoryCarryable.ItemKind.RawMaterial && !x.groundOnly && x.Operation==0 && line.Dispatch.Find(x)==null && x.CanPickUp);}
             if(!raw){error="缺少可用原料，请补充后重新开始";yield break;}
             Say("装夹 "+job.Code+" · "+new[]{"A 阶梯轴","B 套筒","C 连接轴"}[TypeOf(job)]);
-            tray.SetHeld(true);
-            if(!bench.TryMount(tray)){error="装夹台接盘失败";yield break;}
+            if(bench.Occupant!=tray)
+            {
+                tray.SetHeld(true);
+                yield return LiftTo(tray,bench);
+                if(!bench.TryMount(tray)){error="装夹台接盘失败";yield break;}
+            }
             raw.SetHeld(true);
-            yield return Move(raw.transform,bench.transform.position+Vector3.up*.3f,raw.transform.rotation);
-            raw.SetHeld(true);
+            yield return LiftTo(raw,tray.LoadSocket);
             if(!tray.LoadSocket.TryMount(raw)){error="装夹失败";yield break;}
             job=line.Dispatch.Find(raw);
             Mark(raw,job);
-            tray.SetHeld(true);
-            if(!cart.LoadSocket.TryMount(tray)){error="装车失败";yield break;}
-            cart.SetHeld(true);
             var input=warehouse.GuidePoint(true,false);
-            yield return Move(cart.transform,input.position,input.rotation);
-            if(!warehouse.TryDeposit(cart)){error=warehouse.Status;yield break;}
+            cart.SetHeld(true);
+            yield return Drive(input);
+            tray.SetHeld(true);
+            yield return LiftTo(tray,cart.LoadSocket);
+            if(!cart.LoadSocket.TryMount(tray)){error="装车失败";yield break;}
+            if(!warehouse.TryDeposit(cart,"RouteDemo")){error=warehouse.DepositError(cart)??"入库交接失败";yield break;}
             yield return Wait(()=>!warehouse.Busy && warehouse.StoredCount>0,"堆垛机入库");
-            int slot=Enumerable.Range(0,12).First(i=>warehouse.Stored(i)==tray);
+            int slot=Enumerable.Range(0,warehouse.SlotCount).First(i=>warehouse.Stored(i)==tray);
             cart.SetHeld(true);
             var output=warehouse.GuidePoint(true,true);
-            yield return Move(cart.transform,output.position,output.rotation);
+            yield return Drive(output);
             if(!warehouse.RequestSlot(slot,"RouteDemo")){error="指定出库失败";yield break;}
             yield return Wait(()=>warehouse.WaitingForPickup,"等待出库口落盘");
             cart.SetHeld(true);
@@ -189,25 +238,35 @@ public sealed class FactoryRouteDemo : MonoBehaviour
                 if(!station || station.HasFault){yield return Wait(()=>job.Station && !job.Station.HasFault,"等待可用机床");continue;}
                 var dock=work.GuidePoint(work.AreaOf(station),true);
                 cart.SetHeld(true);
-                yield return Move(cart.transform,dock.position,dock.rotation);
-                if(station.HasFault)continue;
+                Say(job.Code+" · 工序 "+(raw.Operation+1)+" → "+station.name);
+                yield return Drive(dock);
+                if(station.HasFault || station!=job.Station)continue;
                 int before=raw.Operation;
-                if(!work.TryDock(cart)){error=work.Status;yield break;}
+                if(!work.TryDock(cart,"RouteDemo")){error=work.Status??"送料失败";yield break;}
                 yield return Wait(()=>!work.HasControl,"机械臂上下料与工序 "+(before+1));
                 cart.SetHeld(true);
-                if(!work.TryDock(cart)){error=work.Status;yield break;}
+                if(!work.TryDock(cart,"RouteDemo")){error=work.Status??"接盘失败";yield break;}
                 yield return Wait(()=>!work.HasControl && cart.Cargo==tray,"接回托盘");
                 if(raw.Operation>before)Operations++;
                 if(!delayed){delayed=true;line.Record("DemoDecisionPoint","RouteDemo",job.Code,"可注入送料延迟、急单或设备维护");}
             }
+            Say(job.Code+" · 返回装夹台");
+            cart.SetHeld(true);
+            yield return Drive(input);
+            cart.SetHeld(false);
+            cart.MoveOnGround(input.position);
             tray.SetHeld(true);
-            yield return Move(tray.transform,bench.transform.position+Vector3.up*.12f,tray.transform.rotation);
+            yield return LiftTo(tray,bench);
             if(!bench.TryMount(tray)){error="卸夹台接盘失败";yield break;}
             raw.SetHeld(true);
             int seat=Array.FindIndex(line.Products.Seats,s=>!s.Occupant);
             if(seat<0){line.Products.DispatchBatch();seat=0;}
-            yield return Move(raw.transform,line.Products.Seats[seat].transform.position+Vector3.up*.1f,raw.transform.rotation);
-            if(!line.Products.Place(seat,raw)){error="成品上架失败";yield break;}
+            var destination=line.Products.Seats[seat].Placement(raw);
+            var approach=destination.position+Vector3.right*.6f;
+            yield return Move(raw.transform,raw.transform.position+Vector3.up*.35f,raw.transform.rotation);
+            yield return Move(raw.transform,approach,destination.rotation);
+            yield return Move(raw.transform,destination.position,destination.rotation);
+            if(!line.Products.Place(seat,raw,"RouteDemo")){error="成品上架失败";yield break;}
         }
         Status=line.Finished?"联动演示完成":"演示结束";
     }

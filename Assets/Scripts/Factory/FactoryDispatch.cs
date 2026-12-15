@@ -164,7 +164,7 @@ public sealed class FactoryDispatch
 
     public bool Assign(Job job,FactoryMachineStation station,string source="OriginalComputer")
     {
-        bool rejected=job==null || !job.Editable || line.Finished || !station || station.HasFault
+        bool rejected=(line.RouteMode && !source.StartsWith("Schedule/")) || job==null || !job.Editable || line.Finished || !station || station.HasFault
             || !line.AllStations.Contains(station) || !line.Compatible(job,job.Material?job.Material.Operation:0,station)
             || !tickets.Any(t=>t.Jobs.Contains(job));
         string reason=rejected?"工单不可派工或机床不可用":job.Tray?station.PalletError(job.Tray,true):null;

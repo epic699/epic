@@ -29,6 +29,7 @@ public class FactoryWarehouseTransfer : MonoBehaviour
     FactoryItemSocket[] slots=System.Array.Empty<FactoryItemSocket>();
     int preferred=-1;
     bool outbound;
+    internal FactoryCarryable TransportCart=>cart;
     public int SlotCount=>slots.Length;
     public int PreferredSlot=>preferred;
     public bool Busy=>fixture;
@@ -157,12 +158,12 @@ public class FactoryWarehouseTransfer : MonoBehaviour
         return line.AdmissionError(payload,true);
     }
 
-    public bool TryDeposit(FactoryCarryable item)
+    public bool TryDeposit(FactoryCarryable item,string source="Player:E")
     {
         if(!IsNearInbound(item) || !item.IsHeld)return false;
         var payload=item.groundOnly?item.Cargo:item;
         var error=DepositError(item);
-        var request=line.Commands.Submit("WarehouseIn","Player:E",payload?payload.ItemId:item.ItemId,error,300);
+        var request=line.Commands.Submit("WarehouseIn",source,payload?payload.ItemId:item.ItemId,error,300);
         if(!request.Accepted)return false;
         if(!line.OrderAdmit(payload,true))
         {

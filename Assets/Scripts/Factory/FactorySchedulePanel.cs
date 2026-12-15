@@ -229,7 +229,9 @@ public sealed class FactorySchedulePanel
             Label(1138,20,346,"派工详情",false,25);
             if(detail==2 && !comparing && study?.alerts?.Length>0)
                 Label(1300,20,215,"连续失败告警  "+study.alerts.Length,true,16);
+            GUI.enabled=!line.RouteMode;
             if(Button(656,21,130,"恢复人工")){line.Dispatch.Manual();message="已恢复人工排序，保留机床分配";}
+            GUI.enabled=true;
             if(Button(797,21,130,"刷新预览"))Refresh(line);
             if(Button(938,21,130,"导出对照"))
             {

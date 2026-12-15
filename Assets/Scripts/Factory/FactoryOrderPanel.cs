@@ -109,7 +109,7 @@ public sealed class FactoryOrderPanel
             int area=transfer?transfer.AreaOf(m):0;
             string state=m.Maintenance?"维护":m.HasFault?line.Experiment.Remaining(m)??"故障":m.State==FactoryStationState.Idle?"空闲":
                 m.State==FactoryStationState.Processing?"加工中":m.State==FactoryStationState.Ready?"待取盘":"转运中";
-            bool available=!m.HasFault && area>0 && !line.Failed && !line.Finished;
+            bool available=!line.RouteMode && !m.HasFault && area>0 && !line.Failed && !line.Finished;
             if(Button(1022,y,322,$"{m.name}     /     {area} 号区     /     {state}",selected.Station==m,available && selected.Editable))
             {
                 feedback=book.Assign(selected,m)?selected.Code+" 已派至 "+m.name+"，请送至 "+area+" 号工作区":"派工失败，请检查设备及工件状态";
@@ -131,7 +131,7 @@ public sealed class FactoryOrderPanel
         Label(1022,659,474,"已交接的任务不可改派",true);
         Label(1022,519,476,"仅分配本单尚未指定机床的工件",true);
         if(Button(1022,576,474,"本单未分配件 → "+(selected.Station?selected.Station.name:"请先选机床"),false,
-            selected.Station && !selected.Station.HasFault && !line.Finished && !line.Failed))
+            !line.RouteMode && selected.Station && !selected.Station.HasFault && !line.Finished && !line.Failed))
         {
             int n=ticket.Jobs.Count(j=>!j.Station && book.Assign(j,selected.Station));
             feedback="已将 "+n+" 件分配至 "+selected.Station.name;

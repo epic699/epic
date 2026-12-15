@@ -112,13 +112,13 @@ public sealed class FactoryFinishedRack : MonoBehaviour
         labels[i].color=occupied||focus==i?Color.black:Color.white;
         labels[i].text=occupied?line.Dispatch.Find(Seats[i].Occupant).Code:$"FG  {i+1:00}";
     }
-    public bool Place(int index,FactoryCarryable item)
+    public bool Place(int index,FactoryCarryable item,string source="Player:E")
     {
         var job=line.Dispatch.Find(item);
         if(index<0||index>=12||!line.Running||line.Paused||line.Failed||!item||!item.IsHeld||
             job==null||!job.Claimed||job.Suspended||job.Delivered||!item.IsFinishedPart||Seats[index].Occupant)return false;
         var seat=Seats[index];
-        var receipt=line.Commands.Submit("DeliverFinished","Player:E",job.Code);
+        var receipt=line.Commands.Submit("DeliverFinished",source,job.Code);
         if(!receipt.Accepted)return false;
         bool mounted=seat.TryMount(item);
         if(!line.Commands.Complete(receipt,mounted?seat.Readback(item,line):"成品未上架"))return false;
@@ -127,7 +127,7 @@ public sealed class FactoryFinishedRack : MonoBehaviour
             machine=job.Station?job.Station.name:"—"};
         records.Add(row);
         Paint(index);
-        line.Record("FinishedStored","Player:E",job.Code,JsonUtility.ToJson(row));
+        line.Record("FinishedStored",source,job.Code,JsonUtility.ToJson(row));
         line.ConfirmDelivery();
         return true;
     }

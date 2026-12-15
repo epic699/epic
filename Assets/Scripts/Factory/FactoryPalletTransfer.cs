@@ -251,14 +251,14 @@ public partial class FactoryPalletTransfer : MonoBehaviour
         return machine.PalletError(payload);
     }
 
-    public bool TryDock(FactoryCarryable item)
+    public bool TryDock(FactoryCarryable item,string source="Player:E")
     {
         var area=FindDock(item,DockRange);
         if(area==null)return false;
         var error=DeliveryError(area,item,out var machine,out var processor,out var relay,out _);
         bool collect=item.groundOnly && !item.HasCargo;
         var payload=collect?area.Infeed.Occupant:item.groundOnly?item.Cargo:item;
-        var receipt=line.Commands.Submit(collect?"CollectPallet":"DeliverPallet","Player:E",payload?payload.ItemId:item.ItemId,error,900);
+        var receipt=line.Commands.Submit(collect?"CollectPallet":"DeliverPallet",source,payload?payload.ItemId:item.ItemId,error,900);
         if(!receipt.Accepted){SetStatus(receipt.Reason);return false;}
         if(!collect && !line.OrderAdmit(payload))
         {

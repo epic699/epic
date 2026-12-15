@@ -84,7 +84,7 @@ public sealed class FactoryWarehousePanel
             (item.IsFinishedPart?"已加工 · 待领取":"待加工 · 已封存"):slot?"空闲":"—"));
         var reason=warehouse.OutboundError(selected);
         Label(1130,360,368,!slot?"选中库位后可操作":reason??"可出库至辊道",16,true);
-        if(Action(404,"指定出库",reason==null,true))warehouse.RequestSlot(selected,source);
+        if(Action(404,"指定出库",!line.RouteMode && reason==null,true))warehouse.RequestSlot(selected,source);
         if(notices.Slot(selected))FactoryGUI.Notice(1477,415);
         if(Action(468,"设为下一盘入库位",slot && !item && !warehouse.Reserved(selected) && !line.Failed))
             warehouse.SelectInbound(selected,source);
