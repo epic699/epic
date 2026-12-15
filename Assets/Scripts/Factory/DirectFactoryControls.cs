@@ -139,9 +139,15 @@ public class DirectFactoryControls : MonoBehaviour
         }
         else if(demo && demo.Enabled)
         {
-            if(demo.Busy && GUI.Button(new Rect(879,35,164,52),"送料延迟 +20秒",FactoryGUI.Button(font,17)))demo.Delay();
+            if(demo.Busy)
+            {
+                if(GUI.Button(new Rect(879,26,164,30),"送料延迟 +20秒",FactoryGUI.Button(font,15)))demo.Delay();
+                bool weak=demo.load.excitation<1;
+                if(GUI.Button(new Rect(879,61,164,30),weak?"恢复励磁":"弱磁测试 50%",FactoryGUI.Button(font,15,weak)))
+                    demo.load.excitation=weak?1f:.5f;
+            }
             GUI.Label(new Rect(1054,28,360,30),demo.Status,FactoryGUI.Text(font,16));
-            GUI.Label(new Rect(1054,58,360,26),$"{line.Dispatch.ActiveRule?.name} · {demo.Operations} 道工序 · 搬运 {demo.TravelSeconds:F0}s",FactoryGUI.Text(font,15,true));
+            GUI.Label(new Rect(1054,58,360,26),demo.Telemetry,FactoryGUI.Text(font,15,true));
         }
         else if(walker && walker.IsFirstPerson)
             GUI.Label(new Rect(905,45,480,36),"设备终端    /    E 或 Esc 返回现场",FactoryGUI.Text(font,19,true));

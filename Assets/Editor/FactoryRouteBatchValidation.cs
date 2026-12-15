@@ -82,6 +82,7 @@ public static class FactoryRouteBatchValidation
                 if(!line.Paused || cart.transform.position!=pausedAt)throw new Exception("暂停期间推车移动");
                 line.SetPaused(false,"Validation");
             }
+            CheckInterlocks(demo);
             if(last!=line.DeliveredCount)
             {
                 last=line.DeliveredCount;
@@ -95,8 +96,10 @@ public static class FactoryRouteBatchValidation
             int target=overflow?13:12;
             if(overflow && (line.Products.Count!=1 || line.Products.Records.Count(r=>r.dispatched)!=12))
                 throw new Exception("整架发运或复用失败");
-            Debug.Log($"AUTO HOIST lifts={lifts} peakGap={peakGap:F5} peakPlate={peakPlate:F3}");
-            if(!stored || lifts!=target*4+1 || obstacles.Count>0 || !paused || movingFrames<100 || line.DeliveredCount!=target || line.CompletionError()!=null ||
+            Debug.Log($"AUTO HOIST parallel={line.MaxParallelMachines} lifts={lifts} peakGap={peakGap:F5} peakPlate={peakPlate:F3}");
+            Debug.Log($"AUTO INTERLOCK parallelFrames={parallelFrames} yields={demo.Stops} stopped={blockedFrames} weak={demo.WeakPullStops}");
+            if(restoreAt==0 || demo.WeakPullStops<1 || blockedFrames<6 || parallelFrames<2)throw new Exception("联锁或并行未触发");
+            if(line.MaxParallelMachines<2 || !stored || lifts<target*4+2 || obstacles.Count>0 || !paused || movingFrames<100 || line.DeliveredCount!=target || line.CompletionError()!=null ||
                 !line.Finished || demo.Operations!=target*2 || line.PlacedOutput!=target || used<2)
                 throw new Exception("结单或派工不符 "+used+" "+line.CompletionError());
             var first=line.Products.Records[0].code;
@@ -106,6 +109,49 @@ public static class FactoryRouteBatchValidation
             EditorApplication.Exit(0);
         }
         catch(Exception e){Debug.LogError("AUTO FAIL "+e);EditorApplication.Exit(1);}
+    }
+
+    static GameObject crossing;
+    static int clearAt,restoreAt,blockedFrames,parallelFrames;
+    static Vector3 heldAt;
+    static void CheckInterlocks(FactoryRouteDemo demo)
+    {
+        if(line.AllStations.Count(m=>m.State==FactoryStationState.Processing && m.PalletClamped && m.Pallet)>=2)
+            parallelFrames++;
+        if(restoreAt==0 && lastLift && lastLift.HasCargo && spreader.position.y>1.1f)
+        {
+            heldAt=spreader.position;
+            demo.load.excitation=.5f;
+            restoreAt=frame+8;
+        }
+        else if(restoreAt>0 && frame<=restoreAt)
+        {
+            if(!demo.load.Blocked || Vector3.Distance(spreader.position,heldAt)>.0001f)
+                throw new Exception("弱磁制动未保持");
+            if(frame==restoreAt)demo.load.excitation=1;
+        }
+        if(clearAt==0 && !crossing && cart.IsHeld && cart.transform.position.z< -4.6f)
+        {
+            crossing=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            crossing.name="验证横穿设备";
+            crossing.transform.localScale=new Vector3(.45f,.9f,.45f);
+            crossing.transform.position=cart.transform.position+new Vector3(.95f,-.55f,-1.3f);
+            crossing.AddComponent<Rigidbody>().isKinematic=true;
+            Physics.SyncTransforms();
+        }
+        if(crossing && crossing.activeSelf)
+        {
+            crossing.transform.position+=Vector3.left*.08f;
+            if(crossing.transform.position.x< -3.1f)crossing.SetActive(false);
+            Physics.SyncTransforms();
+        }
+        if(crossing && crossing.activeSelf && demo.Yielding)
+        {
+            if(clearAt==0){clearAt=frame+10;pausedAt=cart.transform.position;}
+            if(cart.transform.position!=pausedAt)throw new Exception("让行期间推车移动");
+            blockedFrames++;
+            if(frame>clearAt+20)throw new Exception("移动设备已离开，推车未恢复");
+        }
     }
 
     static FactoryWarehouseTransfer warehouse;

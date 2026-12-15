@@ -98,7 +98,14 @@ public sealed class FactoryInspection : MonoBehaviour
 
     // Recheck immediately before consuming a tray. Periodic scans still run even
     // when no command has been submitted and no object has reported a change.
-    public void ScanNow()=>Scan(true);
+    public void ScanNow()
+    {
+        // A second transfer may request a readback before LateUpdate this frame.
+        // Use the normal guarded follower, which preserves external displacement.
+        if(line)foreach(var item in line.RegisteredItems.Values)
+            if(item && item.isActiveAndEnabled)item.SyncSocketPose();
+        Scan(true);
+    }
     void Scan(bool full)
     {
         if(scanning || !line || line.Failed)return;

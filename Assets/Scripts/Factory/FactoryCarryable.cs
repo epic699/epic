@@ -189,7 +189,9 @@ public class FactoryCarryable : MonoBehaviour
         }
     }
 
-    void LateUpdate()
+    void LateUpdate()=>SyncSocketPose();
+
+    internal void SyncSocketPose()
     {
         if(!followSocketPose || !mountedIn)return;
         // Unity does not order instances of the same script. A payload can be

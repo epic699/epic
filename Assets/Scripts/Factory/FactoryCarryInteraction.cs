@@ -897,9 +897,10 @@ public partial class FactoryCarryInteraction : MonoBehaviour
         if(line && line.RouteMode)
         {
             var demo=FactoryRouteDemo.For(line);
-            FactoryGUI.Panel(new Rect(20,20,578,82));
+            FactoryGUI.Panel(new Rect(20,20,578,114));
             Label(new Rect(36,28,548,28),$"全线自动 · {line.Dispatch.ActiveRule?.name}    已交付 {line.PlacedOutput} / {line.Target}",18);
             Label(new Rect(36,60,548,28),line.Paused?"已暂停 · P 继续":demo.Status+"    ·    F 全景管理",17,false,mint);
+            Label(new Rect(36,92,548,28),demo.Telemetry,16,false,demo.load.Blocked?new Color(1,.52f,.22f):mint);
             return;
         }
         DrawInventory();
