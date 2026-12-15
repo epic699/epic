@@ -1,0 +1,1 @@
+Latest scripts compiled; scene opened; SingleSlot prefab found; shared-operator schedule = 20 seconds.

@@ -1,0 +1,163 @@
+{
+  "rule": {
+    "name": "MOR-v1",
+    "source": "人工",
+    "program": null,
+    "shortest": 0,
+    "earliest": 0,
+    "remaining": 1,
+    "urgent": 0
+  },
+  "makespan": 105,
+  "planned": 120,
+  "actual": 122,
+  "utilization": 0.580952380952381,
+  "bars": [
+    {
+      "job": "C",
+      "machine": 1,
+      "step": 1,
+      "start": 0,
+      "end": 35,
+      "plan": 30,
+      "actual": 30,
+      "probability": 0.7869860421615984,
+      "handling": 0,
+      "candidates": [
+        "C",
+        "A",
+        "B"
+      ],
+      "probabilities": [
+        0.7869860421615984,
+        0.10650697891920073,
+        0.10650697891920073
+      ]
+    },
+    {
+      "job": "C",
+      "machine": 2,
+      "step": 2,
+      "start": 35,
+      "end": 46,
+      "plan": 10,
+      "actual": 11,
+      "probability": 1,
+      "handling": 0,
+      "candidates": [
+        "C"
+      ],
+      "probabilities": [
+        1
+      ]
+    },
+    {
+      "job": "A",
+      "machine": 1,
+      "step": 1,
+      "start": 35,
+      "end": 45,
+      "plan": 10,
+      "actual": 10,
+      "probability": 0.3333333333333333,
+      "handling": 0,
+      "candidates": [
+        "A",
+        "B",
+        "D"
+      ],
+      "probabilities": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    {
+      "job": "B",
+      "machine": 1,
+      "step": 1,
+      "start": 45,
+      "end": 65,
+      "plan": 20,
+      "actual": 20,
+      "probability": 0.5,
+      "handling": 0,
+      "candidates": [
+        "B",
+        "D"
+      ],
+      "probabilities": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "job": "C",
+      "machine": 2,
+      "step": 3,
+      "start": 46,
+      "end": 57,
+      "plan": 10,
+      "actual": 11,
+      "probability": 1,
+      "handling": 0,
+      "candidates": [
+        "C"
+      ],
+      "probabilities": [
+        1
+      ]
+    },
+    {
+      "job": "D",
+      "machine": 1,
+      "step": 1,
+      "start": 65,
+      "end": 105,
+      "plan": 40,
+      "actual": 40,
+      "probability": 1,
+      "handling": 0,
+      "candidates": [
+        "D"
+      ],
+      "probabilities": [
+        1
+      ]
+    }
+  ],
+  "log": [
+    "0 arrival A",
+    "0 arrival B",
+    "0 arrival C",
+    "0 start C M1",
+    "0 wait: held, busy or unavailable",
+    "3 down 1",
+    "3 pause C remaining=27",
+    "3 wait: held, busy or unavailable",
+    "8 up 1",
+    "8 wait: held, busy or unavailable",
+    "12 arrival D",
+    "12 wait: held, busy or unavailable",
+    "13 hold D",
+    "13 wait: held, busy or unavailable",
+    "29 release D",
+    "29 wait: held, busy or unavailable",
+    "35 end C M1",
+    "35 start C M2",
+    "35 start A M1",
+    "35 wait: held, busy or unavailable",
+    "45 end A M1",
+    "45 start B M1",
+    "45 wait: held, busy or unavailable",
+    "46 end C M2",
+    "46 start C M2",
+    "46 wait: held, busy or unavailable",
+    "57 end C M2",
+    "57 wait: held, busy or unavailable",
+    "65 end B M1",
+    "65 start D M1",
+    "105 end D M1"
+  ],
+  "waiting": []
+}

@@ -130,13 +130,7 @@ public class FactoryPlayerInteraction : MonoBehaviour
         if(!line || !walker || !walker.IsFirstPerson)return;
         var matrix=GUI.matrix;float scale=Screen.width/1920f;GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
         var style=new GUIStyle(GUI.skin.label){font=font,fontSize=18,alignment=TextAnchor.MiddleCenter,normal={textColor=Color.white}};
-        if(open)
-        {
-            FactoryGUI.Panel(new Rect(710,24,500,76));
-            GUI.Label(new Rect(720,32,480,30),target?"机床 "+(target.id+1).ToString("D2")+" · 设备终端":"产线控制中心",style);
-            GUI.Label(new Rect(720,65,480,24),"下方管理生产   ·   E / Esc 返回",style);
-        }
-        else if(terminalTarget || target)
+        if(!open && (terminalTarget || target))
         {
             FactoryGUI.Panel(new Rect(710,Screen.height/scale*.64f,500,44));
             int count=terminalTarget && console?console.NoticeCount:0;

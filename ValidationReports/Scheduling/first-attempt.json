@@ -1,0 +1,214 @@
+{
+  "instance": "ValidationReports/Scheduling/42.json",
+  "hardware": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "model": "qwen2.5:7b",
+  "context": 2048,
+  "budget": 15,
+  "history": [
+    {
+      "generation": 1,
+      "stage": "协同",
+      "feedback": "01-10完工 73548 vs 82566 秒，总时长 74052 vs 93194。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。[{'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}, {'name': 'EDD-v1', 'source': '人工', 'shortest': 0, 'earliest': 1, 'remaining': 0, 'urgent': 0}]",
+      "calls": 1,
+      "error": "timed out",
+      "elapsed": 60.124945000000025
+    },
+    {
+      "generation": 1,
+      "stage": "自身",
+      "feedback": "01-10完工 73548 vs 82566 秒，总时长 74052 vs 93194。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。None 成绩 timed out 历史 [74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 0,
+      "error": "generation deadline",
+      "elapsed": 4.900000021734741e-06
+    },
+    {
+      "generation": 1,
+      "stage": "最优变异",
+      "feedback": "01-10完工 73548 vs 82566 秒，总时长 74052 vs 93194。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。None 成绩 generation deadline 历史 [74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 0,
+      "error": "generation deadline",
+      "elapsed": 2.4000000848900527e-06,
+      "roundSeconds": 60.12581080000018
+    },
+    {
+      "generation": 2,
+      "stage": "协同",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。[{'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}, {'name': '急单优先-v1', 'source': '人工', 'shortest': 0, 'earliest': 0, 'remaining': 0, 'urgent': 1}]",
+      "calls": 1,
+      "error": "invalid model output {'name': '平衡策略-v1', 'source': '人工', 'shortest': 5, 'earliest': 3, 'remaining': 2, 'urgent': 0}",
+      "elapsed": 4.878089700000146
+    },
+    {
+      "generation": 2,
+      "stage": "自身",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。None 成绩 invalid model output {'name': '平衡策略-v1', 'source': '人工', 'shortest': 5, 'earliest': 3, 'remaining': 2, 'urgent': 0} 历史 [74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "error": "invalid model output {'name': '平衡策略-v2', 'source': '人工', 'shortest': 4, 'earliest': 2, 'remaining': 3, 'urgent': 0}",
+      "elapsed": 3.4958287999997992
+    },
+    {
+      "generation": 2,
+      "stage": "最优变异",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。None 成绩 invalid model output {'name': '平衡策略-v2', 'source': '人工', 'shortest': 4, 'earliest': 2, 'remaining': 3, 'urgent': 0} 历史 [74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "error": "invalid model output {'name': '平衡策略-v3', 'source': '人工', 'shortest': 3, 'earliest': 2, 'remaining': 4, 'urgent': 0}",
+      "elapsed": 3.3571382000000085,
+      "roundSeconds": 11.731181399999969
+    },
+    {
+      "generation": 3,
+      "stage": "协同",
+      "feedback": "01-10完工 73548 vs 57809 秒，总时长 74052 vs 82079。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。[{'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}, {'name': 'MOR-v1', 'source': '人工', 'shortest': 0, 'earliest': 0, 'remaining': 1, 'urgent': 0}]",
+      "calls": 1,
+      "inference": 2.4324132000001555,
+      "rule": {
+        "shortest": 5,
+        "earliest": 2,
+        "remaining": 3,
+        "urgent": 0,
+        "name": "Q3-协同",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.10854449999987992,
+      "score": 78305,
+      "error": "worse than best baseline",
+      "elapsed": 2.540965000000142
+    },
+    {
+      "generation": 3,
+      "stage": "自身",
+      "feedback": "01-10完工 73548 vs 57809 秒，总时长 74052 vs 82079。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。{'shortest': 5, 'earliest': 2, 'remaining': 3, 'urgent': 0, 'name': 'Q3-协同', 'source': 'Qwen2.5:7B'} 成绩 78305 历史 [74052, 74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "error": "invalid model output {'shortest': 4, 'earliest': 1, 'remaining': 3, 'urgent': 2, 'name': '平衡优化', 'source': 'Qwen2.5:7B'}",
+      "elapsed": 3.784848399999646
+    },
+    {
+      "generation": 3,
+      "stage": "最优变异",
+      "feedback": "01-10完工 73548 vs 57809 秒，总时长 74052 vs 82079。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。None 成绩 invalid model output {'shortest': 4, 'earliest': 1, 'remaining': 3, 'urgent': 2, 'name': '平衡优化', 'source': 'Qwen2.5:7B'} 历史 [74052, 74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "error": "Expecting ',' delimiter: line 8 column 31 (char 145)",
+      "elapsed": 5.087516499999765,
+      "roundSeconds": 11.413492399999996
+    },
+    {
+      "generation": 4,
+      "stage": "协同",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。[{'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}, {'name': '急单优先-v1', 'source': '人工', 'shortest': 0, 'earliest': 0, 'remaining': 0, 'urgent': 1}]",
+      "calls": 1,
+      "error": "invalid model output {'name': '平衡策略-v1', 'source': '人工', 'shortest': 5, 'earliest': 3, 'remaining': 2, 'urgent': 0}",
+      "elapsed": 3.2178131999999096
+    },
+    {
+      "generation": 4,
+      "stage": "自身",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。None 成绩 invalid model output {'name': '平衡策略-v1', 'source': '人工', 'shortest': 5, 'earliest': 3, 'remaining': 2, 'urgent': 0} 历史 [74052, 74052, 74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "error": "invalid model output {'name': '平衡策略-v2', 'source': '人工', 'shortest': 4, 'earliest': 2, 'remaining': 3, 'urgent': 0}",
+      "elapsed": 3.249969400000282
+    },
+    {
+      "generation": 4,
+      "stage": "最优变异",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。None 成绩 invalid model output {'name': '平衡策略-v2', 'source': '人工', 'shortest': 4, 'earliest': 2, 'remaining': 3, 'urgent': 0} 历史 [74052, 74052, 74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "error": "invalid model output {'name': '平衡策略-v3', 'source': '人工', 'shortest': 5, 'earliest': 2, 'remaining': 2, 'urgent': 0}",
+      "elapsed": 3.575956099999985,
+      "roundSeconds": 10.043859899999916
+    },
+    {
+      "generation": 5,
+      "stage": "协同",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。[{'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}, {'name': '急单优先-v1', 'source': '人工', 'shortest': 0, 'earliest': 0, 'remaining': 0, 'urgent': 1}]",
+      "calls": 1,
+      "error": "invalid model output {'name': '平衡策略-v1', 'source': '人工', 'shortest': 5, 'earliest': 3, 'remaining': 2, 'urgent': 0}",
+      "elapsed": 3.220673799999986
+    },
+    {
+      "generation": 5,
+      "stage": "自身",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。None 成绩 invalid model output {'name': '平衡策略-v1', 'source': '人工', 'shortest': 5, 'earliest': 3, 'remaining': 2, 'urgent': 0} 历史 [74052, 74052, 74052, 74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "error": "invalid model output {'name': '平衡策略-v2', 'source': '人工', 'shortest': 4, 'earliest': 2, 'remaining': 3, 'urgent': 0}",
+      "elapsed": 3.269258300000274
+    },
+    {
+      "generation": 5,
+      "stage": "最优变异",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。None 成绩 invalid model output {'name': '平衡策略-v2', 'source': '人工', 'shortest': 4, 'earliest': 2, 'remaining': 3, 'urgent': 0} 历史 [74052, 74052, 74052, 74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "error": "invalid model output {'name': '平衡策略-v3', 'source': '人工', 'shortest': 5, 'earliest': 2, 'remaining': 2, 'urgent': 0}",
+      "elapsed": 3.20002199999999,
+      "roundSeconds": 9.690058600000157
+    }
+  ],
+  "curve": [
+    74052,
+    74052,
+    74052,
+    74052,
+    74052,
+    74052
+  ],
+  "calls": 13,
+  "alerts": [
+    "连续失败3次，保留原规则"
+  ],
+  "target": 60,
+  "elite": {
+    "name": "SPT-v1",
+    "source": "人工",
+    "shortest": 1,
+    "earliest": 0,
+    "remaining": 0,
+    "urgent": 0
+  },
+  "size": 4,
+  "elapsed": 103.70498390000012,
+  "library": [
+    {
+      "rule": {
+        "name": "SPT-v1",
+        "source": "人工",
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 74052
+    },
+    {
+      "rule": {
+        "name": "MOR-v1",
+        "source": "人工",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 1,
+        "urgent": 0
+      },
+      "score": 82079
+    },
+    {
+      "rule": {
+        "name": "急单优先-v1",
+        "source": "人工",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 1
+      },
+      "score": 90146
+    },
+    {
+      "rule": {
+        "name": "EDD-v1",
+        "source": "人工",
+        "shortest": 0,
+        "earliest": 1,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 93194
+    }
+  ]
+}

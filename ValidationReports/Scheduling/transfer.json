@@ -1,0 +1,221 @@
+{
+  "methods": {
+    "SPT": 0,
+    "EDD": 1,
+    "MOR": 2,
+    "urgent": 3,
+    "SW": {
+      "name": "SW-v1",
+      "program": "S*W:F",
+      "source": "人工组合"
+    },
+    "SeEvo": {
+      "name": "SE2-30",
+      "source": "Qwen2.5:7B",
+      "program": "S*W:L",
+      "shortest": 0,
+      "earliest": 0,
+      "remaining": 0,
+      "urgent": 0
+    },
+    "withoutSelf": {
+      "name": "SE1-30",
+      "source": "Qwen2.5:7B",
+      "program": "S*W:L",
+      "shortest": 0,
+      "earliest": 0,
+      "remaining": 0,
+      "urgent": 0
+    }
+  },
+  "train": {
+    "seed": 42,
+    "scores": {
+      "SPT": 74052,
+      "EDD": 93194,
+      "MOR": 82079,
+      "urgent": 90146,
+      "SW": 73046,
+      "SeEvo": 73046,
+      "withoutSelf": 73046
+    },
+    "reference": 73046,
+    "gap": {
+      "SPT": 0.013772143580757332,
+      "EDD": 0.2758261917148098,
+      "MOR": 0.12366180215206855,
+      "urgent": 0.23409906086575583,
+      "SW": 0.0,
+      "SeEvo": 0.0,
+      "withoutSelf": 0.0
+    }
+  },
+  "test": [
+    {
+      "seed": 43,
+      "scores": {
+        "SPT": 301438,
+        "EDD": 321632,
+        "MOR": 316174,
+        "urgent": 333772,
+        "SW": 293841,
+        "SeEvo": 293841,
+        "withoutSelf": 293841
+      },
+      "reference": 293841,
+      "gap": {
+        "SPT": 0.02585411838375176,
+        "EDD": 0.09457836040579769,
+        "MOR": 0.07600368906993918,
+        "urgent": 0.13589322116382668,
+        "SW": 0.0,
+        "SeEvo": 0.0,
+        "withoutSelf": 0.0
+      }
+    },
+    {
+      "seed": 44,
+      "scores": {
+        "SPT": 115818,
+        "EDD": 118528,
+        "MOR": 116952,
+        "urgent": 124237,
+        "SW": 98758,
+        "SeEvo": 98758,
+        "withoutSelf": 98758
+      },
+      "reference": 98758,
+      "gap": {
+        "SPT": 0.17274549909880718,
+        "EDD": 0.20018631402013,
+        "MOR": 0.1842281131655157,
+        "urgent": 0.2579942890702525,
+        "SW": 0.0,
+        "SeEvo": 0.0,
+        "withoutSelf": 0.0
+      }
+    },
+    {
+      "seed": 45,
+      "scores": {
+        "SPT": 338100,
+        "EDD": 371681,
+        "MOR": 368945,
+        "urgent": 377752,
+        "SW": 318015,
+        "SeEvo": 318015,
+        "withoutSelf": 318015
+      },
+      "reference": 318015,
+      "gap": {
+        "SPT": 0.06315739823593226,
+        "EDD": 0.16875304623995724,
+        "MOR": 0.1601496784742858,
+        "urgent": 0.1878433407229219,
+        "SW": 0.0,
+        "SeEvo": 0.0,
+        "withoutSelf": 0.0
+      }
+    },
+    {
+      "seed": 46,
+      "scores": {
+        "SPT": 462141,
+        "EDD": 476313,
+        "MOR": 470139,
+        "urgent": 468585,
+        "SW": 436520,
+        "SeEvo": 436520,
+        "withoutSelf": 436520
+      },
+      "reference": 436520,
+      "gap": {
+        "SPT": 0.058693759736094565,
+        "EDD": 0.09115962613396866,
+        "MOR": 0.07701594428663062,
+        "urgent": 0.07345596994410336,
+        "SW": 0.0,
+        "SeEvo": 0.0,
+        "withoutSelf": 0.0
+      }
+    },
+    {
+      "seed": 47,
+      "scores": {
+        "SPT": 133588,
+        "EDD": 141141,
+        "MOR": 136721,
+        "urgent": 139882,
+        "SW": 123263,
+        "SeEvo": 123263,
+        "withoutSelf": 123263
+      },
+      "reference": 123263,
+      "gap": {
+        "SPT": 0.08376398432619683,
+        "EDD": 0.14503946845363166,
+        "MOR": 0.10918118170091592,
+        "urgent": 0.1348255356432993,
+        "SW": 0.0,
+        "SeEvo": 0.0,
+        "withoutSelf": 0.0
+      }
+    },
+    {
+      "seed": 48,
+      "scores": {
+        "SPT": 207160,
+        "EDD": 235650,
+        "MOR": 225874,
+        "urgent": 238831,
+        "SW": 193500,
+        "SeEvo": 193500,
+        "withoutSelf": 193500
+      },
+      "reference": 193500,
+      "gap": {
+        "SPT": 0.07059431524547803,
+        "EDD": 0.2178294573643411,
+        "MOR": 0.16730749354005167,
+        "urgent": 0.2342687338501292,
+        "SW": 0.0,
+        "SeEvo": 0.0,
+        "withoutSelf": 0.0
+      }
+    }
+  ],
+  "summary": {
+    "SPT": {
+      "meanGap": 0.0791348458377101,
+      "best": 0
+    },
+    "EDD": {
+      "meanGap": 0.15292437876963771,
+      "best": 0
+    },
+    "MOR": {
+      "meanGap": 0.12898101670622314,
+      "best": 0
+    },
+    "urgent": {
+      "meanGap": 0.1707135150657555,
+      "best": 0
+    },
+    "SW": {
+      "meanGap": 0.0,
+      "best": 6
+    },
+    "SeEvo": {
+      "meanGap": 0.0,
+      "best": 6
+    },
+    "withoutSelf": {
+      "meanGap": 0.0,
+      "best": 6
+    }
+  },
+  "convergence": [
+    0,
+    0
+  ]
+}

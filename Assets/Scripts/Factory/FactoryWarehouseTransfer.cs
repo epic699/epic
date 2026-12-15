@@ -141,7 +141,7 @@ public class FactoryWarehouseTransfer : MonoBehaviour
         inputGuidance??=new FactoryPlacementPreview();
         var state=!IsNearInbound(held)?FactoryPlacementPreview.State.Hidden
             :DepositError(held)==null?FactoryPlacementPreview.State.Ready:FactoryPlacementPreview.State.Blocked;
-        inputGuidance.Show(inboundPreview,state);
+        inputGuidance.Show(inboundPreview,state,held);
     }
 
     public string DepositError(FactoryCarryable item)

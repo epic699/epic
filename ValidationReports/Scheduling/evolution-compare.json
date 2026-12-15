@@ -1,0 +1,1131 @@
+{
+  "cases": [
+    {
+      "seed": 50,
+      "metrics": {
+        "GP": {
+          "history": [
+            {
+              "generation": 0,
+              "program": "A+U:B",
+              "score": 220132
+            },
+            {
+              "generation": 0,
+              "program": "D+N:F",
+              "score": 245527
+            },
+            {
+              "generation": 0,
+              "program": "S/U:L",
+              "score": 203462
+            },
+            {
+              "generation": 0,
+              "program": "U-S:F",
+              "score": 245372
+            },
+            {
+              "generation": 1,
+              "program": "A+N:F",
+              "score": 213154
+            },
+            {
+              "generation": 1,
+              "program": "A-U:L",
+              "score": 228574
+            },
+            {
+              "generation": 1,
+              "program": "N/U:B",
+              "score": 215315
+            },
+            {
+              "generation": 1,
+              "program": "U-S:B",
+              "score": 246745
+            },
+            {
+              "generation": 2,
+              "program": "A*U:F",
+              "score": 225802
+            },
+            {
+              "generation": 2,
+              "program": "S/U:B",
+              "score": 200969
+            },
+            {
+              "generation": 2,
+              "program": "T+U:F",
+              "score": 223583
+            },
+            {
+              "generation": 2,
+              "program": "F/U:F",
+              "score": 225097
+            },
+            {
+              "generation": 3,
+              "program": "S*U:B",
+              "score": 225681
+            },
+            {
+              "generation": 3,
+              "program": "A+N:B",
+              "score": 213154
+            },
+            {
+              "generation": 3,
+              "program": "F/U:L",
+              "score": 223647
+            },
+            {
+              "generation": 3,
+              "program": "A/T:B",
+              "score": 227301
+            }
+          ],
+          "curve": [
+            212357,
+            203462,
+            203462,
+            200969,
+            200969
+          ],
+          "best": 200969,
+          "validRate": 1.0,
+          "elapsed": 5.577840299999934,
+          "firstBest": 2
+        },
+        "GEP": {
+          "history": [
+            {
+              "generation": 0,
+              "program": "A+U:B",
+              "score": 220132
+            },
+            {
+              "generation": 0,
+              "program": "D+N:F",
+              "score": 245527
+            },
+            {
+              "generation": 0,
+              "program": "S/U:L",
+              "score": 203462
+            },
+            {
+              "generation": 0,
+              "program": "U-S:F",
+              "score": 245372
+            },
+            {
+              "generation": 1,
+              "program": "A+N:F",
+              "score": 213154
+            },
+            {
+              "generation": 1,
+              "program": "T-S:L",
+              "score": 242254
+            },
+            {
+              "generation": 1,
+              "program": "S*U:B",
+              "score": 225681
+            },
+            {
+              "generation": 1,
+              "program": "S*U:F",
+              "score": 222908
+            },
+            {
+              "generation": 2,
+              "program": "S/U:F",
+              "score": 200969
+            },
+            {
+              "generation": 2,
+              "program": "D/U:B",
+              "score": 241058
+            },
+            {
+              "generation": 2,
+              "program": "U+W:L",
+              "score": 213694
+            },
+            {
+              "generation": 2,
+              "program": "A+N:L",
+              "score": 213154
+            },
+            {
+              "generation": 3,
+              "program": "A+U:F",
+              "score": 225802
+            },
+            {
+              "generation": 3,
+              "program": "S/N:B",
+              "score": 211563
+            },
+            {
+              "generation": 3,
+              "program": "A*U:L",
+              "score": 220132
+            },
+            {
+              "generation": 3,
+              "program": "A*N:L",
+              "score": 217476
+            }
+          ],
+          "curve": [
+            212357,
+            203462,
+            203462,
+            200969,
+            200969
+          ],
+          "best": 200969,
+          "validRate": 1.0,
+          "elapsed": 5.356500200000028,
+          "firstBest": 2
+        },
+        "SeEvo": {
+          "curve": [
+            212357,
+            188219,
+            188219,
+            188219,
+            188219
+          ],
+          "best": 188219,
+          "firstBest": 0,
+          "elapsed": 24.03001180000001,
+          "calls": 19,
+          "validRate": 1.0
+        }
+      },
+      "scores": {
+        "GP": 200969,
+        "GEP": 200969,
+        "SeEvo": 188219,
+        "fourBaseline": 212357
+      },
+      "gap": {
+        "GP": 0.06774023876441815,
+        "GEP": 0.06774023876441815,
+        "SeEvo": 0.0,
+        "fourBaseline": 0.12824422614082542
+      }
+    },
+    {
+      "seed": 51,
+      "metrics": {
+        "GP": {
+          "history": [
+            {
+              "generation": 0,
+              "program": "S/N:L",
+              "score": 183153
+            },
+            {
+              "generation": 0,
+              "program": "D-W:F",
+              "score": 201104
+            },
+            {
+              "generation": 0,
+              "program": "A-U:B",
+              "score": 185750
+            },
+            {
+              "generation": 0,
+              "program": "A*F:F",
+              "score": 191853
+            },
+            {
+              "generation": 1,
+              "program": "A-F:B",
+              "score": 194402
+            },
+            {
+              "generation": 1,
+              "program": "F*W:F",
+              "score": 184419
+            },
+            {
+              "generation": 1,
+              "program": "A*F:L",
+              "score": 193944
+            },
+            {
+              "generation": 1,
+              "program": "A+F:B",
+              "score": 197737
+            },
+            {
+              "generation": 2,
+              "program": "F*W:L",
+              "score": 184419
+            },
+            {
+              "generation": 2,
+              "program": "A/N:L",
+              "score": 191799
+            },
+            {
+              "generation": 2,
+              "program": "S/N:F",
+              "score": 179325
+            },
+            {
+              "generation": 2,
+              "program": "A*U:L",
+              "score": 196942
+            },
+            {
+              "generation": 3,
+              "program": "S*W:B",
+              "score": 157469
+            },
+            {
+              "generation": 3,
+              "program": "S/N:B",
+              "score": 183153
+            },
+            {
+              "generation": 3,
+              "program": "F*W:B",
+              "score": 184419
+            },
+            {
+              "generation": 3,
+              "program": "F/N:L",
+              "score": 194075
+            }
+          ],
+          "curve": [
+            173577,
+            173577,
+            173577,
+            173577,
+            157469
+          ],
+          "best": 157469,
+          "validRate": 1.0,
+          "elapsed": 4.44582679999985,
+          "firstBest": 3
+        },
+        "GEP": {
+          "history": [
+            {
+              "generation": 0,
+              "program": "S/N:L",
+              "score": 183153
+            },
+            {
+              "generation": 0,
+              "program": "D-W:F",
+              "score": 201104
+            },
+            {
+              "generation": 0,
+              "program": "A-U:B",
+              "score": 185750
+            },
+            {
+              "generation": 0,
+              "program": "A*F:F",
+              "score": 191853
+            },
+            {
+              "generation": 1,
+              "program": "S-F:L",
+              "score": 184760
+            },
+            {
+              "generation": 1,
+              "program": "D-T:F",
+              "score": 209216
+            },
+            {
+              "generation": 1,
+              "program": "D+U:B",
+              "score": 208855
+            },
+            {
+              "generation": 1,
+              "program": "T/S:F",
+              "score": 201516
+            },
+            {
+              "generation": 2,
+              "program": "W-F:L",
+              "score": 187146
+            },
+            {
+              "generation": 2,
+              "program": "A+N:L",
+              "score": 180623
+            },
+            {
+              "generation": 2,
+              "program": "S/N:F",
+              "score": 179325
+            },
+            {
+              "generation": 2,
+              "program": "N*S:L",
+              "score": 161610
+            },
+            {
+              "generation": 3,
+              "program": "A/N:L",
+              "score": 191799
+            },
+            {
+              "generation": 3,
+              "program": "N*S:F",
+              "score": 161610
+            },
+            {
+              "generation": 3,
+              "program": "A+N:F",
+              "score": 180623
+            },
+            {
+              "generation": 3,
+              "program": "F+N:L",
+              "score": 176766
+            }
+          ],
+          "curve": [
+            173577,
+            173577,
+            173577,
+            161610,
+            161610
+          ],
+          "best": 161610,
+          "validRate": 1.0,
+          "elapsed": 4.159740900000088,
+          "firstBest": 2
+        },
+        "SeEvo": {
+          "curve": [
+            173577,
+            160207,
+            157469,
+            157469,
+            157469
+          ],
+          "best": 157469,
+          "firstBest": 1,
+          "elapsed": 25.180306200000132,
+          "calls": 19,
+          "validRate": 1.0
+        }
+      },
+      "scores": {
+        "GP": 157469,
+        "GEP": 161610,
+        "SeEvo": 157469,
+        "fourBaseline": 173577
+      },
+      "gap": {
+        "GP": 0.0,
+        "GEP": 0.026297239456654964,
+        "SeEvo": 0.0,
+        "fourBaseline": 0.10229314976281056
+      }
+    },
+    {
+      "seed": 52,
+      "metrics": {
+        "GP": {
+          "history": [
+            {
+              "generation": 0,
+              "program": "D*F:B",
+              "score": 125930
+            },
+            {
+              "generation": 0,
+              "program": "S/U:B",
+              "score": 104230
+            },
+            {
+              "generation": 0,
+              "program": "W/T:F",
+              "score": 114790
+            },
+            {
+              "generation": 0,
+              "program": "D+S:F",
+              "score": 112616
+            },
+            {
+              "generation": 1,
+              "program": "F*S:F",
+              "score": 105370
+            },
+            {
+              "generation": 1,
+              "program": "S/U:F",
+              "score": 106631
+            },
+            {
+              "generation": 1,
+              "program": "D/U:F",
+              "score": 127257
+            },
+            {
+              "generation": 1,
+              "program": "W/T:L",
+              "score": 114790
+            },
+            {
+              "generation": 2,
+              "program": "S-U:F",
+              "score": 106631
+            },
+            {
+              "generation": 2,
+              "program": "D+N:F",
+              "score": 125063
+            },
+            {
+              "generation": 2,
+              "program": "D/U:B",
+              "score": 127214
+            },
+            {
+              "generation": 2,
+              "program": "S+U:F",
+              "score": 104479
+            },
+            {
+              "generation": 3,
+              "program": "F/A:B",
+              "score": 113291
+            },
+            {
+              "generation": 3,
+              "program": "S-U:B",
+              "score": 104230
+            },
+            {
+              "generation": 3,
+              "program": "S*U:F",
+              "score": 116752
+            },
+            {
+              "generation": 3,
+              "program": "F*T:F",
+              "score": 116362
+            }
+          ],
+          "curve": [
+            106991,
+            104230,
+            104230,
+            104230,
+            104230
+          ],
+          "best": 104230,
+          "validRate": 1.0,
+          "elapsed": 3.8834047000000282,
+          "firstBest": 0
+        },
+        "GEP": {
+          "history": [
+            {
+              "generation": 0,
+              "program": "D*F:B",
+              "score": 125930
+            },
+            {
+              "generation": 0,
+              "program": "S/U:B",
+              "score": 104230
+            },
+            {
+              "generation": 0,
+              "program": "W/T:F",
+              "score": 114790
+            },
+            {
+              "generation": 0,
+              "program": "D+S:F",
+              "score": 112616
+            },
+            {
+              "generation": 1,
+              "program": "D*S:F",
+              "score": 128797
+            },
+            {
+              "generation": 1,
+              "program": "D+U:B",
+              "score": 124002
+            },
+            {
+              "generation": 1,
+              "program": "D*F:L",
+              "score": 125930
+            },
+            {
+              "generation": 1,
+              "program": "A/D:B",
+              "score": 106794
+            },
+            {
+              "generation": 2,
+              "program": "N/U:B",
+              "score": 114183
+            },
+            {
+              "generation": 2,
+              "program": "F/A:F",
+              "score": 113878
+            },
+            {
+              "generation": 2,
+              "program": "U/S:F",
+              "score": 119536
+            },
+            {
+              "generation": 2,
+              "program": "D-S:B",
+              "score": 129577
+            },
+            {
+              "generation": 3,
+              "program": "S-A:F",
+              "score": 104865
+            },
+            {
+              "generation": 3,
+              "program": "T/S:B",
+              "score": 117568
+            },
+            {
+              "generation": 3,
+              "program": "N/A:F",
+              "score": 108560
+            },
+            {
+              "generation": 3,
+              "program": "D+W:B",
+              "score": 125115
+            }
+          ],
+          "curve": [
+            106991,
+            104230,
+            104230,
+            104230,
+            104230
+          ],
+          "best": 104230,
+          "validRate": 1.0,
+          "elapsed": 3.93904670000029,
+          "firstBest": 0
+        },
+        "SeEvo": {
+          "curve": [
+            106991,
+            101028,
+            101028,
+            101028,
+            101028
+          ],
+          "best": 101028,
+          "firstBest": 0,
+          "elapsed": 24.140165099999876,
+          "calls": 19,
+          "validRate": 1.0
+        }
+      },
+      "scores": {
+        "GP": 104230,
+        "GEP": 104230,
+        "SeEvo": 101028,
+        "fourBaseline": 106991
+      },
+      "gap": {
+        "GP": 0.03169418379063238,
+        "GEP": 0.03169418379063238,
+        "SeEvo": 0.0,
+        "fourBaseline": 0.05902324108168022
+      }
+    },
+    {
+      "seed": 53,
+      "metrics": {
+        "GP": {
+          "history": [
+            {
+              "generation": 0,
+              "program": "T/N:F",
+              "score": 187444
+            },
+            {
+              "generation": 0,
+              "program": "D/W:L",
+              "score": 202191
+            },
+            {
+              "generation": 0,
+              "program": "D-S:B",
+              "score": 203374
+            },
+            {
+              "generation": 0,
+              "program": "S+W:B",
+              "score": 157084
+            },
+            {
+              "generation": 1,
+              "program": "D+W:L",
+              "score": 195560
+            },
+            {
+              "generation": 1,
+              "program": "D-W:B",
+              "score": 193809
+            },
+            {
+              "generation": 1,
+              "program": "F+S:F",
+              "score": 161560
+            },
+            {
+              "generation": 1,
+              "program": "N+T:B",
+              "score": 175568
+            },
+            {
+              "generation": 2,
+              "program": "T-N:F",
+              "score": 186247
+            },
+            {
+              "generation": 2,
+              "program": "S*W:F",
+              "score": 155353
+            },
+            {
+              "generation": 2,
+              "program": "N+S:F",
+              "score": 161045
+            },
+            {
+              "generation": 2,
+              "program": "A+S:F",
+              "score": 174567
+            },
+            {
+              "generation": 3,
+              "program": "S+W:F",
+              "score": 157084
+            },
+            {
+              "generation": 3,
+              "program": "S*U:B",
+              "score": 180766
+            },
+            {
+              "generation": 3,
+              "program": "F*W:F",
+              "score": 175798
+            },
+            {
+              "generation": 3,
+              "program": "A*W:B",
+              "score": 170745
+            }
+          ],
+          "curve": [
+            173616,
+            157084,
+            157084,
+            155353,
+            155353
+          ],
+          "best": 155353,
+          "validRate": 1.0,
+          "elapsed": 4.537776000000122,
+          "firstBest": 2
+        },
+        "GEP": {
+          "history": [
+            {
+              "generation": 0,
+              "program": "T/N:F",
+              "score": 187444
+            },
+            {
+              "generation": 0,
+              "program": "D/W:L",
+              "score": 202191
+            },
+            {
+              "generation": 0,
+              "program": "D-S:B",
+              "score": 203374
+            },
+            {
+              "generation": 0,
+              "program": "S+W:B",
+              "score": 157084
+            },
+            {
+              "generation": 1,
+              "program": "D+S:B",
+              "score": 178958
+            },
+            {
+              "generation": 1,
+              "program": "S/U:B",
+              "score": 167005
+            },
+            {
+              "generation": 1,
+              "program": "W-T:B",
+              "score": 173875
+            },
+            {
+              "generation": 1,
+              "program": "D/W:B",
+              "score": 198491
+            },
+            {
+              "generation": 2,
+              "program": "U+W:B",
+              "score": 172015
+            },
+            {
+              "generation": 2,
+              "program": "T+U:B",
+              "score": 181330
+            },
+            {
+              "generation": 2,
+              "program": "W-S:F",
+              "score": 196957
+            },
+            {
+              "generation": 2,
+              "program": "N+S:B",
+              "score": 161045
+            },
+            {
+              "generation": 3,
+              "program": "S+U:B",
+              "score": 176718
+            },
+            {
+              "generation": 3,
+              "program": "A+N:B",
+              "score": 171553
+            },
+            {
+              "generation": 3,
+              "program": "S+U:L",
+              "score": 176110
+            },
+            {
+              "generation": 3,
+              "program": "W/N:B",
+              "score": 174248
+            }
+          ],
+          "curve": [
+            173616,
+            157084,
+            157084,
+            157084,
+            157084
+          ],
+          "best": 157084,
+          "validRate": 1.0,
+          "elapsed": 4.248759399999926,
+          "firstBest": 0
+        },
+        "SeEvo": {
+          "curve": [
+            173616,
+            160141,
+            160141,
+            160141,
+            157084
+          ],
+          "best": 157084,
+          "firstBest": 3,
+          "elapsed": 26.443528199999946,
+          "calls": 19,
+          "validRate": 1.0
+        }
+      },
+      "scores": {
+        "GP": 155353,
+        "GEP": 157084,
+        "SeEvo": 157084,
+        "fourBaseline": 173616
+      },
+      "gap": {
+        "GP": 0.0,
+        "GEP": 0.011142366095279854,
+        "SeEvo": 0.011142366095279854,
+        "fourBaseline": 0.11755807741079982
+      }
+    },
+    {
+      "seed": 54,
+      "metrics": {
+        "GP": {
+          "history": [
+            {
+              "generation": 0,
+              "program": "D-U:B",
+              "score": 431635
+            },
+            {
+              "generation": 0,
+              "program": "D/F:F",
+              "score": 428610
+            },
+            {
+              "generation": 0,
+              "program": "N-U:L",
+              "score": 379234
+            },
+            {
+              "generation": 0,
+              "program": "A*W:B",
+              "score": 387949
+            },
+            {
+              "generation": 1,
+              "program": "T-U:B",
+              "score": 391115
+            },
+            {
+              "generation": 1,
+              "program": "A+W:F",
+              "score": 384558
+            },
+            {
+              "generation": 1,
+              "program": "U*W:L",
+              "score": 384808
+            },
+            {
+              "generation": 1,
+              "program": "N-U:F",
+              "score": 379234
+            },
+            {
+              "generation": 2,
+              "program": "N-W:L",
+              "score": 393535
+            },
+            {
+              "generation": 2,
+              "program": "N+W:F",
+              "score": 387747
+            },
+            {
+              "generation": 2,
+              "program": "F*U:L",
+              "score": 390933
+            },
+            {
+              "generation": 2,
+              "program": "U*W:F",
+              "score": 391001
+            },
+            {
+              "generation": 3,
+              "program": "N*U:L",
+              "score": 388719
+            },
+            {
+              "generation": 3,
+              "program": "D*W:L",
+              "score": 431495
+            },
+            {
+              "generation": 3,
+              "program": "N/U:F",
+              "score": 378339
+            },
+            {
+              "generation": 3,
+              "program": "A*U:F",
+              "score": 391574
+            }
+          ],
+          "curve": [
+            358494,
+            358494,
+            358494,
+            358494,
+            358494
+          ],
+          "best": 358494,
+          "validRate": 1.0,
+          "elapsed": 6.132730599999832,
+          "firstBest": -1
+        },
+        "GEP": {
+          "history": [
+            {
+              "generation": 0,
+              "program": "D-U:B",
+              "score": 431635
+            },
+            {
+              "generation": 0,
+              "program": "D/F:F",
+              "score": 428610
+            },
+            {
+              "generation": 0,
+              "program": "N-U:L",
+              "score": 379234
+            },
+            {
+              "generation": 0,
+              "program": "A*W:B",
+              "score": 387949
+            },
+            {
+              "generation": 1,
+              "program": "D/W:L",
+              "score": 435578
+            },
+            {
+              "generation": 1,
+              "program": "U-D:B",
+              "score": 353476
+            },
+            {
+              "generation": 1,
+              "program": "D-F:F",
+              "score": 424043
+            },
+            {
+              "generation": 1,
+              "program": "U/A:B",
+              "score": 387669
+            },
+            {
+              "generation": 2,
+              "program": "A*U:B",
+              "score": 387669
+            },
+            {
+              "generation": 2,
+              "program": "S/D:B",
+              "score": 354388
+            },
+            {
+              "generation": 2,
+              "program": "D*U:L",
+              "score": 397978
+            },
+            {
+              "generation": 2,
+              "program": "W/A:B",
+              "score": 384669
+            },
+            {
+              "generation": 3,
+              "program": "S/A:L",
+              "score": 353718
+            },
+            {
+              "generation": 3,
+              "program": "U-D:F",
+              "score": 351518
+            },
+            {
+              "generation": 3,
+              "program": "W/T:B",
+              "score": 386132
+            },
+            {
+              "generation": 3,
+              "program": "U-D:L",
+              "score": 352816
+            }
+          ],
+          "curve": [
+            358494,
+            358494,
+            353476,
+            353476,
+            351518
+          ],
+          "best": 351518,
+          "validRate": 1.0,
+          "elapsed": 5.614777400000094,
+          "firstBest": 3
+        },
+        "SeEvo": {
+          "curve": [
+            358494,
+            334774,
+            334774,
+            334774,
+            334774
+          ],
+          "best": 334774,
+          "firstBest": 0,
+          "elapsed": 35.405757900000026,
+          "calls": 19,
+          "validRate": 1.0
+        }
+      },
+      "scores": {
+        "GP": 358494,
+        "GEP": 351518,
+        "SeEvo": 334774,
+        "fourBaseline": 358494
+      },
+      "gap": {
+        "GP": 0.07085377000603388,
+        "GEP": 0.050015831575928926,
+        "SeEvo": 0.0,
+        "fourBaseline": 0.07085377000603388
+      }
+    }
+  ],
+  "summary": {
+    "GP": {
+      "bestCount": 2,
+      "meanGap": 0.03405763851221688,
+      "meanGain": 0.0554849631886037
+    },
+    "GEP": {
+      "bestCount": 0,
+      "meanGap": 0.037377971936582856,
+      "meanGain": 0.05261137426705562
+    },
+    "SeEvo": {
+      "bestCount": 4,
+      "meanGap": 0.0022284732190559708,
+      "meanGain": 0.08471767465803323
+    },
+    "fourBaseline": {
+      "bestCount": 0,
+      "meanGap": 0.09559449288042998,
+      "meanGain": 0.0
+    }
+  }
+}

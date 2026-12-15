@@ -68,6 +68,7 @@ public sealed class FactoryRunLog
         public FactorySimulationKernel.MachineState[] machineLedger;
         public FactoryCycleExperiment.Cycle[] machiningCycles;
         public int cycleRiskPercent;
+        public FactoryFinishedRack.Delivery[] deliveries;
         public Slot[] slots;
         public int ledgerRejectedWrites;
         public string ledgerError;
@@ -195,6 +196,7 @@ public sealed class FactoryRunLog
             activeAlarms=line.faults.alarms.Where(a=>a.active).Select(a=>a.Title).ToArray(),events=events.ToArray(),
             alarms=line.faults.alarms.Select(a=>new Alarm{id=a.Id,kind=a.kind.ToString(),title=a.Title,feedback=a.feedback,station=a.station,active=a.active,firstTry=a.firstTry}).ToArray()};
         var placed=snapshot.logistics.Where(item=>item.state==FactorySimulationKernel.LocationState.InPlace).ToLookup(item=>item.location);
+        snapshot.deliveries=line.Products?line.Products.Records.ToArray():Array.Empty<FactoryFinishedRack.Delivery>();
         snapshot.slots=line.gameObject.scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<FactoryItemSocket>(true))
             .Where(socket=>socket.isActiveAndEnabled).OrderBy(socket=>socket.SlotId,StringComparer.Ordinal)
             .Select(socket=>new Slot{id=socket.SlotId,name=socket.name,position=socket.transform.position,metres=socket.PositionTolerance,

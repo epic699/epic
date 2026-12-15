@@ -58,7 +58,7 @@ public class FactoryCarryable : MonoBehaviour
     public FactoryCarryable Cargo => loadSocket?loadSocket.Occupant:null;
     public bool CanPickUp => isActiveAndEnabled && !inInventory && !IsHeld && !IsTransferLocked
         && (!line || !line.Inspection || !line.Inspection.Blocked(this))
-        && (!mountedIn || !mountedIn.Owner || mountedIn.Owner.CanReleaseLoad(this));
+        && (!mountedIn || (!mountedIn.IsOutput && (!mountedIn.Owner || mountedIn.Owner.CanReleaseLoad(this))));
     internal bool CanAccessLoad => !inInventory && !IsHeld && !IsTransferLocked && !IsLoadSealed
         && (!mountedIn || !mountedIn.Owner || mountedIn.Owner.CanAccessLoad);
     internal bool CanReleaseLoad(FactoryCarryable item) => CanAccessLoad
@@ -150,6 +150,14 @@ public class FactoryCarryable : MonoBehaviour
             transferColliderStates[i]=transferColliders[i].enabled;
             transferColliders[i].enabled=false;
         }
+    }
+
+    internal bool ShipFinished()
+    {
+        if(!mountedIn || !mountedIn.IsOutput || !RecordPlacement("shipped/"+ItemId,FactorySimulationKernel.LocationState.InPlace))return false;
+        Unmount();
+        gameObject.SetActive(false);
+        return true;
     }
 
     void Unmount()
@@ -318,9 +326,12 @@ public class FactoryCarryable : MonoBehaviour
             shape.enabled && !shape.isTrigger &&
             (shape is BoxCollider || shape is MeshCollider mesh && mesh.convex && mesh.sharedMesh));
         bool first=true;
+        // The inactive legacy FBX stays linked for scene overrides, but is not part of the footprint.
+        var legacy=kind==ItemKind.Tray && !groundOnly && transform.Find("SingleSlot")?transform.Find("_0261_SA02"):null;
         foreach(var filter in GetComponentsInChildren<MeshFilter>(true))
         {
-            if(!filter.sharedMesh || filter.GetComponentInParent<FactoryCarryable>()!=this)continue;
+            if(legacy && filter.transform.IsChildOf(legacy))continue;
+            if(!filter.sharedMesh || filter.GetComponentInParent<FactoryCarryable>(true)!=this)continue;
             var bounds=filter.sharedMesh.bounds;
             for(int i=0;i<8;i++)
             {

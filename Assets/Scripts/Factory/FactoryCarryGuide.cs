@@ -86,8 +86,8 @@ public partial class FactoryCarryInteraction
         else if(point.TryGetComponent<Renderer>(out var surface))localPoint=point.InverseTransformPoint(surface.bounds.center);
     }
     void Desk(string hint)=>SetGoal(hint,interaction?interaction.Terminal:null,"控制电脑 · E");
-    enum Step { Clamp, Store, Dispatch, Machine, Return }
-    static readonly string[] stages={"装夹","入库","出库","加工","取回"};
+    enum Step { Clamp, Store, Dispatch, Machine, Return, Deliver }
+    static readonly string[] stages={"装夹","入库","出库","加工","取回","交付"};
     Step currentStep;
     string guideJob;
     bool FullRoute=>guideMode==0 && warehouse;
@@ -99,10 +99,10 @@ public partial class FactoryCarryInteraction
             bool skipped=!FullRoute && (i==1 || i==2) && i!=(int)currentStep;
             bool selected=i==(int)currentStep && !line.Finished;
             var color=selected?mint:skipped?FactoryGUI.Muted:Color.white;
-            float x=36+110*i;
-            if(selected)FactoryGUI.Fill(new Rect(x,59,102,33),new Color(.13f,.32f,.30f,.90f));
-            FactoryGUI.Fill(new Rect(x,90,102,selected?3:1),selected?mint:FactoryGUI.Muted);
-            Label(new Rect(x,60,102,29),skipped?stages[i]+" · 跳过":(i+1)+"  "+stages[i],16,true,color);
+            float x=36+92*i;
+            if(selected)FactoryGUI.Fill(new Rect(x,59,86,33),new Color(.13f,.32f,.30f,.90f));
+            FactoryGUI.Fill(new Rect(x,90,86,selected?3:1),selected?mint:FactoryGUI.Muted);
+            Label(new Rect(x,60,86,29),skipped?stages[i]+" · 跳过":(i+1)+"  "+stages[i],16,true,color);
         }
     }
 
@@ -145,7 +145,15 @@ public partial class FactoryCarryInteraction
         }
         if(payload && payload.Kind==FactoryCarryable.ItemKind.RawMaterial)
         {
-            if(payload.IsFinishedPart){currentStep=Step.Return;SetGoal("成品已领取 · Q 放下或切换槽位继续");return;}
+            if(payload.IsFinishedPart && line.IsPalletOrder)
+            {
+                currentStep=Step.Deliver;
+                var seat=line.Products.Free;
+                if(seat)SetGoal("瞄准成品架任一空格按 E 上架交付",seat.transform,"成品交付架");
+                else Desk("架已满 · F → 仓储管理 → 成品交付 → 整架发运");
+                return;
+            }
+            if(payload.IsFinishedPart){SetGoal("自由演示 · Q 放下成品");return;}
             if(mounted && !mounted.HasCargo)SetGoal("瞄准空托盘按 E 装夹原料",mounted.transform,"装夹原料");
             else SetGoal("切换物品栏，将空盘放在装夹台上",table,"人工装夹台");
             return;
@@ -171,7 +179,7 @@ public partial class FactoryCarryInteraction
             }
             var machine=line.RequiredStation(payload);
             if(line.IsPalletOrder && (!machine || machine.HasFault))
-            {Desk("F → 订单管理 / 派工 · "+(machine?"机床停用，请改派":"选中本工件，再点可用机床"));return;}
+            {Desk("F → 订单派工 · "+(machine?"机床停用，请改派":"选中本工件，再点可用机床"));return;}
             int area=machine && palletTransfer?palletTransfer.AreaOf(machine):1;
             string task=payload.Operation>0?"转序":"上料";
             SetGoal(task+" · 到 "+area+" 号区对准投影按 E 交接"+(machine?" → "+machine.name:""),
@@ -223,6 +231,18 @@ public partial class FactoryCarryInteraction
             else if(item.HasCargo)Nearer(ref loaded,item);
             else Nearer(ref empty,item);
         }
+        if(!held && line.IsPalletOrder && line.DeliveredCount>line.Products.Records.Count)
+        {
+            foreach(var ticket in line.Dispatch.Tickets)
+            foreach(var job in ticket.Jobs)
+            {
+                if(!job.Claimed || job.Delivered || !job.Material)continue;
+                currentStep=Step.Deliver;
+                if(job.Material.IsStowed)SetGoal("切换到持有成品的槽位，前往成品架交付");
+                else SetGoal("拾取未交付的成品，送往成品架",job.Material.transform,"待交付成品");
+                return;
+            }
+        }
         var ready=finished && (!mounted || !mounted.HasCargo)?finished:loaded;
         if(ready)
         {
@@ -251,7 +271,7 @@ public partial class FactoryCarryInteraction
             }
             var station=line.RequiredStation(ready);
             if(line.IsPalletOrder && (!station || station.HasFault) && currentStep==Step.Machine)
-            {Desk("F → 订单管理 / 派工 · 选择可用机床");return;}
+            {Desk("F → 订单派工 · 选择可用机床");return;}
             SetGoal((cart?"Q 松车，":"")+"瞄准盘沿按 E 取盘，"+(currentStep==Step.Store?"送至入库口":"送往工作区"),
                 ready.transform,ready.Operation>0?"待转序":"已装夹托盘");return;
         }

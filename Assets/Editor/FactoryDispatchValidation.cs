@@ -76,8 +76,7 @@ public static class FactoryDispatchValidation
         Check(bench.TryMount(t),"return bench");
         raw[i].SetHeld(true);
         Check(raw[i].IsHeld && line.Dispatch.Find(raw[i]).Claimed,"claim");
-        raw[i].transform.position=new Vector3(8+i*.2f,1,-6);
-        raw[i].SetHeld(false);
+        Check(line.Products.Place(i,raw[i]),"finished goods");
         t.SetHeld(true);
         t.transform.position=new Vector3(8+i*2,1,-5);
         t.SetHeld(false);

@@ -1,0 +1,718 @@
+{
+  "version": 2,
+  "size": 27,
+  "library": [
+    {
+      "rule": {
+        "name": "K-N+S:F",
+        "source": "Qwen2.5:7B",
+        "program": "N+S:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:33:51.073811+00:00",
+      "evidence": [
+        {
+          "seed": 50,
+          "name": "Init-0",
+          "score": 188219,
+          "baseline": 212357,
+          "improvement": 0.11366707949349442
+        },
+        {
+          "seed": 51,
+          "name": "Init-0",
+          "score": 160207,
+          "baseline": 173577,
+          "improvement": 0.07702633413413063
+        },
+        {
+          "seed": 52,
+          "name": "Init-0",
+          "score": 101983,
+          "baseline": 106991,
+          "improvement": 0.04680767541195052
+        },
+        {
+          "seed": 53,
+          "name": "Init-0",
+          "score": 161045,
+          "baseline": 173616,
+          "improvement": 0.07240692102110402
+        },
+        {
+          "seed": 54,
+          "name": "Init-0",
+          "score": 334774,
+          "baseline": 358494,
+          "improvement": 0.06616568199188833
+        }
+      ],
+      "bestGain": 0.11366707949349442
+    },
+    {
+      "rule": {
+        "name": "K-N*S:F",
+        "source": "Qwen2.5:7B",
+        "program": "N*S:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:33:51.463378+00:00",
+      "evidence": [
+        {
+          "seed": 50,
+          "name": "Init-2",
+          "score": 189554,
+          "baseline": 212357,
+          "improvement": 0.1073804960514605
+        },
+        {
+          "seed": 51,
+          "name": "Init-2",
+          "score": 161610,
+          "baseline": 173577,
+          "improvement": 0.06894346601220203
+        },
+        {
+          "seed": 52,
+          "name": "Init-2",
+          "score": 101028,
+          "baseline": 106991,
+          "improvement": 0.055733659840547345
+        },
+        {
+          "seed": 53,
+          "name": "Init-2",
+          "score": 160141,
+          "baseline": 173616,
+          "improvement": 0.0776138143949866
+        },
+        {
+          "seed": 54,
+          "name": "Init-2",
+          "score": 335757,
+          "baseline": 358494,
+          "improvement": 0.06342365562603558
+        }
+      ],
+      "bestGain": 0.1073804960514605
+    },
+    {
+      "rule": {
+        "name": "K-N*S:B",
+        "source": "Qwen2.5:7B",
+        "program": "N*S:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:00.741883+00:00",
+      "evidence": [
+        {
+          "seed": 50,
+          "name": "SE2-11",
+          "score": 189554,
+          "baseline": 212357,
+          "improvement": 0.1073804960514605
+        },
+        {
+          "seed": 52,
+          "name": "SE3-30",
+          "score": 101028,
+          "baseline": 106991,
+          "improvement": 0.055733659840547345
+        },
+        {
+          "seed": 53,
+          "name": "SE2-30",
+          "score": 160141,
+          "baseline": 173616,
+          "improvement": 0.0776138143949866
+        }
+      ],
+      "bestGain": 0.1073804960514605
+    },
+    {
+      "rule": {
+        "name": "K-N*S:L",
+        "source": "Qwen2.5:7B",
+        "program": "N*S:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:02.958763+00:00",
+      "evidence": [
+        {
+          "seed": 50,
+          "name": "SE2-20",
+          "score": 189554,
+          "baseline": 212357,
+          "improvement": 0.1073804960514605
+        },
+        {
+          "seed": 52,
+          "name": "SE2-30",
+          "score": 101028,
+          "baseline": 106991,
+          "improvement": 0.055733659840547345
+        },
+        {
+          "seed": 53,
+          "name": "SE1-30",
+          "score": 160141,
+          "baseline": 173616,
+          "improvement": 0.0776138143949866
+        }
+      ],
+      "bestGain": 0.1073804960514605
+    },
+    {
+      "rule": {
+        "name": "K-S-U:F",
+        "source": "Qwen2.5:7B",
+        "program": "S-U:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:32.755484+00:00",
+      "evidence": [
+        {
+          "seed": 51,
+          "name": "SE3-11",
+          "score": 172664,
+          "baseline": 173577,
+          "improvement": 0.005259913467798194
+        },
+        {
+          "seed": 52,
+          "name": "SE2-20",
+          "score": 106631,
+          "baseline": 106991,
+          "improvement": 0.003364768999261636
+        }
+      ],
+      "bestGain": 0.005259913467798194
+    },
+    {
+      "rule": {
+        "name": "K-N+S:B",
+        "source": "Qwen2.5:7B",
+        "program": "N+S:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:33:57.831443+00:00",
+      "evidence": [
+        {
+          "seed": 50,
+          "name": "SE1-30",
+          "score": 188219,
+          "baseline": 212357,
+          "improvement": 0.11366707949349442
+        }
+      ],
+      "bestGain": 0.11366707949349442
+    },
+    {
+      "rule": {
+        "name": "K-N+S:L",
+        "source": "Qwen2.5:7B",
+        "program": "N+S:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:05.196753+00:00",
+      "evidence": [
+        {
+          "seed": 50,
+          "name": "SE2-30",
+          "score": 188219,
+          "baseline": 212357,
+          "improvement": 0.11366707949349442
+        }
+      ],
+      "bestGain": 0.11366707949349442
+    },
+    {
+      "rule": {
+        "name": "K-S+W:B",
+        "source": "Qwen2.5:7B",
+        "program": "S+W:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:35:28.012958+00:00",
+      "evidence": [
+        {
+          "seed": 53,
+          "name": "SE3-30",
+          "score": 157084,
+          "baseline": 173616,
+          "improvement": 0.09522163855865817
+        }
+      ],
+      "bestGain": 0.09522163855865817
+    },
+    {
+      "rule": {
+        "name": "K-S+W:F",
+        "source": "Qwen2.5:7B",
+        "program": "S+W:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:35:22.617168+00:00",
+      "evidence": [
+        {
+          "seed": 53,
+          "name": "SE3-10",
+          "score": 157084,
+          "baseline": 173616,
+          "improvement": 0.09522163855865817
+        }
+      ],
+      "bestGain": 0.09522163855865817
+    },
+    {
+      "rule": {
+        "name": "K-S+W:L",
+        "source": "Qwen2.5:7B",
+        "program": "S+W:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:35:25.207061+00:00",
+      "evidence": [
+        {
+          "seed": 53,
+          "name": "SE3-20",
+          "score": 157084,
+          "baseline": 173616,
+          "improvement": 0.09522163855865817
+        }
+      ],
+      "bestGain": 0.09522163855865817
+    },
+    {
+      "rule": {
+        "name": "K-S*W:B",
+        "source": "Qwen2.5:7B",
+        "program": "S*W:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:19.937438+00:00",
+      "evidence": [
+        {
+          "seed": 51,
+          "name": "SE1-20",
+          "score": 157469,
+          "baseline": 173577,
+          "improvement": 0.09280031340557793
+        }
+      ],
+      "bestGain": 0.09280031340557793
+    },
+    {
+      "rule": {
+        "name": "K-S*W:F",
+        "source": "Qwen2.5:7B",
+        "program": "S*W:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:18.074768+00:00",
+      "evidence": [
+        {
+          "seed": 51,
+          "name": "SE1-11",
+          "score": 157469,
+          "baseline": 173577,
+          "improvement": 0.09280031340557793
+        }
+      ],
+      "bestGain": 0.09280031340557793
+    },
+    {
+      "rule": {
+        "name": "K-S*W:L",
+        "source": "Qwen2.5:7B",
+        "program": "S*W:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:21.850228+00:00",
+      "evidence": [
+        {
+          "seed": 51,
+          "name": "SE1-30",
+          "score": 157469,
+          "baseline": 173577,
+          "improvement": 0.09280031340557793
+        }
+      ],
+      "bestGain": 0.09280031340557793
+    },
+    {
+      "rule": {
+        "name": "K-S+U:F",
+        "source": "Qwen2.5:7B",
+        "program": "S+U:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:09.737425+00:00",
+      "evidence": [
+        {
+          "seed": 50,
+          "name": "SE3-20",
+          "score": 202020,
+          "baseline": 212357,
+          "improvement": 0.048677462951539185
+        }
+      ],
+      "bestGain": 0.048677462951539185
+    },
+    {
+      "rule": {
+        "name": "K-S+U:B",
+        "source": "Qwen2.5:7B",
+        "program": "S+U:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:07.898396+00:00",
+      "evidence": [
+        {
+          "seed": 50,
+          "name": "SE3-11",
+          "score": 202314,
+          "baseline": 212357,
+          "improvement": 0.0472930018789115
+        }
+      ],
+      "bestGain": 0.0472930018789115
+    },
+    {
+      "rule": {
+        "name": "K-F+S:F",
+        "source": "Qwen2.5:7B",
+        "program": "F+S:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:35:46.581366+00:00",
+      "evidence": [
+        {
+          "seed": 54,
+          "name": "SE1-30",
+          "score": 343764,
+          "baseline": 358494,
+          "improvement": 0.041088553783326875
+        }
+      ],
+      "bestGain": 0.041088553783326875
+    },
+    {
+      "rule": {
+        "name": "K-S*T:F",
+        "source": "Qwen2.5:7B",
+        "program": "S*T:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:32.541177+00:00",
+      "evidence": [
+        {
+          "seed": 51,
+          "name": "SE3-10",
+          "score": 168863,
+          "baseline": 173577,
+          "improvement": 0.027157975999124284
+        }
+      ],
+      "bestGain": 0.027157975999124284
+    },
+    {
+      "rule": {
+        "name": "K-S-U:L",
+        "source": "Qwen2.5:7B",
+        "program": "S-U:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:49.184849+00:00",
+      "evidence": [
+        {
+          "seed": 52,
+          "name": "SE2-11",
+          "score": 104230,
+          "baseline": 106991,
+          "improvement": 0.025805908908225872
+        }
+      ],
+      "bestGain": 0.025805908908225872
+    },
+    {
+      "rule": {
+        "name": "K-S/U:L",
+        "source": "Qwen2.5:7B",
+        "program": "S/U:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:56.307616+00:00",
+      "evidence": [
+        {
+          "seed": 52,
+          "name": "SE3-10",
+          "score": 104230,
+          "baseline": 106991,
+          "improvement": 0.025805908908225872
+        }
+      ],
+      "bestGain": 0.025805908908225872
+    },
+    {
+      "rule": {
+        "name": "K-A+S:F",
+        "source": "Qwen2.5:7B",
+        "program": "A+S:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:36:03.508267+00:00",
+      "evidence": [
+        {
+          "seed": 54,
+          "name": "SE3-30",
+          "score": 349305,
+          "baseline": 358494,
+          "improvement": 0.0256322281544461
+        }
+      ],
+      "bestGain": 0.0256322281544461
+    },
+    {
+      "rule": {
+        "name": "K-S/W:L",
+        "source": "Qwen2.5:7B",
+        "program": "S/W:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:35:10.788486+00:00",
+      "evidence": [
+        {
+          "seed": 53,
+          "name": "SE1-20",
+          "score": 170407,
+          "baseline": 173616,
+          "improvement": 0.018483319509722596
+        }
+      ],
+      "bestGain": 0.018483319509722596
+    },
+    {
+      "rule": {
+        "name": "K-S-T:B",
+        "source": "Qwen2.5:7B",
+        "program": "S-T:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:35:49.943962+00:00",
+      "evidence": [
+        {
+          "seed": 54,
+          "name": "SE2-11",
+          "score": 353094,
+          "baseline": 358494,
+          "improvement": 0.015063013606922304
+        }
+      ],
+      "bestGain": 0.015063013606922304
+    },
+    {
+      "rule": {
+        "name": "K-S-A:L",
+        "source": "Qwen2.5:7B",
+        "program": "S-A:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:35:17.829898+00:00",
+      "evidence": [
+        {
+          "seed": 53,
+          "name": "SE2-20",
+          "score": 171499,
+          "baseline": 173616,
+          "improvement": 0.012193576628882097
+        }
+      ],
+      "bestGain": 0.012193576628882097
+    },
+    {
+      "rule": {
+        "name": "K-S+T:B",
+        "source": "Qwen2.5:7B",
+        "program": "S+T:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:35:52.380276+00:00",
+      "evidence": [
+        {
+          "seed": 54,
+          "name": "SE2-20",
+          "score": 356279,
+          "baseline": 358494,
+          "improvement": 0.006178625025802353
+        }
+      ],
+      "bestGain": 0.006178625025802353
+    },
+    {
+      "rule": {
+        "name": "K-S/U:F",
+        "source": "Qwen2.5:7B",
+        "program": "S/U:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:58.969045+00:00",
+      "evidence": [
+        {
+          "seed": 52,
+          "name": "SE3-20",
+          "score": 106631,
+          "baseline": 106991,
+          "improvement": 0.003364768999261636
+        }
+      ],
+      "bestGain": 0.003364768999261636
+    },
+    {
+      "rule": {
+        "name": "K-S-W:F",
+        "source": "Qwen2.5:7B",
+        "program": "S-W:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:35:05.107103+00:00",
+      "evidence": [
+        {
+          "seed": 53,
+          "name": "Init-1",
+          "score": 173073,
+          "baseline": 173616,
+          "improvement": 0.003127591927011286
+        }
+      ],
+      "bestGain": 0.003127591927011286
+    },
+    {
+      "rule": {
+        "name": "K-S-D:L",
+        "source": "Qwen2.5:7B",
+        "program": "S-D:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "version": 2,
+      "created": "2026-12-15T06:34:49.001329+00:00",
+      "evidence": [
+        {
+          "seed": 52,
+          "name": "SE2-10",
+          "score": 106991,
+          "baseline": 106991,
+          "improvement": 0.0
+        }
+      ],
+      "bestGain": 0.0
+    }
+  ]
+}

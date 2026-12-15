@@ -51,7 +51,7 @@ public sealed class FactoryCycleExperiment
     public ActionEvent Begin(FactoryMachineStation station,FactoryCarryable tray)
     {
         int risk=line.IsPalletOrder?Probability:0;
-        var row=Sample(line.SimulationSeed,station.id,station.StartedCount,risk,station.processSeconds);
+        var row=Sample(line.SimulationSeed,station.id,station.StartedCount,risk,line.Duration(station,tray));
         row.start=line.Simulation.Now;
         row.tray=tray.ItemId;
         history.Add(row);

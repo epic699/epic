@@ -1,0 +1,129 @@
+{
+  "seed": 42,
+  "machines": [
+    {
+      "id": 1
+    },
+    {
+      "id": 2
+    }
+  ],
+  "jobs": [
+    {
+      "id": "A",
+      "arrival": 0,
+      "urgent": false,
+      "due": 200,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 10
+            }
+          ],
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "arrival": 0,
+      "urgent": false,
+      "due": 100,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 20
+            }
+          ],
+          "delta": 0
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "arrival": 0,
+      "urgent": false,
+      "due": 300,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 30
+            }
+          ],
+          "delta": 0
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 10
+            },
+            {
+              "machine": 1,
+              "seconds": 11
+            }
+          ],
+          "delta": 1
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 10
+            },
+            {
+              "machine": 1,
+              "seconds": 11
+            }
+          ],
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "arrival": 12,
+      "urgent": true,
+      "due": 120,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 40
+            }
+          ],
+          "delta": 0
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "kind": "down",
+      "machine": 1,
+      "at": 3
+    },
+    {
+      "kind": "up",
+      "machine": 1,
+      "at": 8
+    },
+    {
+      "kind": "hold",
+      "job": "D",
+      "at": 13
+    },
+    {
+      "kind": "release",
+      "job": "D",
+      "at": 29
+    }
+  ]
+}

@@ -121,3 +121,8 @@ InitTestScene*.unity*
 # 运行时截图（编辑器 / Unity MCP 抓图产物，不入库）
 /Assets/Screenshots/
 /Assets/Screenshots.meta
+# Local recovery and generated upgrade output
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+/UpgradeLog.htm
+/Documentation/工创赛_SeEvo调度模块修改方案.pdf

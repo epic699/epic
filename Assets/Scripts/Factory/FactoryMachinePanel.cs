@@ -18,7 +18,7 @@ public class FactoryMachinePanel : MonoBehaviour
     readonly Color green=new Color(.56f,.81f,.76f),yellow=new Color(.87f,.70f,.43f),red=new Color(.94f,.53f,.38f);
     float Width=>264;
     float Height=>collapsed?44:52+Stations.Length*42+(selected>=0?176:0)+76;
-    Rect PanelRect=>new Rect(1920-Width-24,24,Width,line?Height:34);
+    Rect PanelRect=>new Rect(1920-Width-24,DirectFactoryControls.ConsoleVisible?120:24,Width,line?Height:34);
     void OnEnable(){active=this;}
     void OnDisable(){if(active==this)active=null;}
     void Awake(){font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",18);pixel=new Texture2D(1,1);pixel.SetPixel(0,0,Color.white);pixel.Apply();}
@@ -31,7 +31,7 @@ public class FactoryMachinePanel : MonoBehaviour
     void OnDestroy(){if(pixel)Destroy(pixel);if(font)Destroy(font);}
     public static bool PointerOver(Vector2 screen)
     {
-        if(!active||!active.enabled||!active.line)return false;
+        if(DirectFactoryControls.PageVisible||!active||!active.enabled||!active.line)return false;
         float scale=Screen.width/1920f;
         return active.PanelRect.Contains(new Vector2(screen.x/scale,(Screen.height-screen.y)/scale));
     }
@@ -55,7 +55,7 @@ public class FactoryMachinePanel : MonoBehaviour
     }
     void OnGUI()
     {
-        if(!line||line.stations==null)return;
+        if(DirectFactoryControls.PageVisible||!line||line.stations==null)return;
         var oldMatrix=GUI.matrix;float scale=Screen.width/1920f;GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));Styles();
         var panel=PanelRect;
         if(line.ControlError!=null)

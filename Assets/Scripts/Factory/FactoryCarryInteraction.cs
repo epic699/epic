@@ -12,6 +12,7 @@ public partial class FactoryCarryInteraction : MonoBehaviour
     FactoryWarehouseTransfer warehouse;
     FactoryPalletTransfer palletTransfer;
     FactoryProductionLine line;
+    int rackIndex=-1;
     FactoryCarryable target, held;
     FactoryItemSocket placementTarget;
     string lookBlock;
@@ -112,6 +113,7 @@ public partial class FactoryCarryInteraction : MonoBehaviour
         var keyboard=Keyboard.current;
         if(line && keyboard!=null && keyboard.pKey.wasPressedThisFrame)line.SetPaused(!line.Paused,"Keyboard:P");
         if(clampAction!=null || (line && (line.Paused || line.Failed)))return true;
+        if(line && line.GetComponent<FactoryRouteDemo>()?.Busy==true)return true;
         if(keyboard!=null)
         {
             if(NeedsMode && keyboard.f2Key.wasPressedThisFrame)freePlay=true;
@@ -148,6 +150,18 @@ public partial class FactoryCarryInteraction : MonoBehaviour
         placementTarget=null;
         lookBlock=null;
         var hit=LookTarget(ray);
+        var rack=line?line.Products:null;
+        rackIndex=rack && held && !held.groundOnly?rack.Aim(ray,hit,Reach):-1;
+        if(rack)rack.Focus(rackIndex);
+        if(rackIndex>=0)
+        {
+            if(pressed)
+            {
+                if(rack.Place(rackIndex,held)){ClearHand();SetDebugFeedback(line.Task);}
+                else SetDebugFeedback("请选择空位并放入已卸夹领取的成品");
+            }
+            return true;
+        }
         if(hit)
         {
             var bench=hit.GetComponentInParent<FactoryFixtureBench>();
@@ -159,6 +173,11 @@ public partial class FactoryCarryInteraction : MonoBehaviour
                 {
                     if(!candidate.LoadSocket || !candidate.LoadSocket.Accepts(held))continue;
                     placementTarget=candidate.LoadSocket;
+                    break;
+                }
+                if(candidate.MountedIn && candidate.MountedIn.IsOutput)
+                {
+                    lookBlock="成品已交付 · "+candidate.MountedIn.SlotId;
                     break;
                 }
                 if(!candidate.CanPickUp)
@@ -420,6 +439,8 @@ public partial class FactoryCarryInteraction : MonoBehaviour
 
     void ClearHand()
     {
+        if(line && line.Products)line.Products.Focus(-1);
+        rackIndex=-1;
         if(selectedSlot>=0 && inventory[selectedSlot]==held)inventory[selectedSlot]=null;
         held=null;
         placementTarget=null;
@@ -839,6 +860,8 @@ public partial class FactoryCarryInteraction : MonoBehaviour
 
     void ReleaseHand()
     {
+        if(line && line.Products)line.Products.Focus(-1);
+        rackIndex=-1;
         if(clampAction!=null && line && line.Simulation!=null)line.Simulation.Cancel(clampAction);
         if(target)target.Highlight(false);
         if(held)
@@ -890,6 +913,13 @@ public partial class FactoryCarryInteraction : MonoBehaviour
         if(!held && !HandsEmpty)
         {
             DrawHint("前方空间不足，退开后再取出物品",.64f);
+            return;
+        }
+        if(held && rackIndex>=0)
+        {
+            var seat=line.Products.Seats[rackIndex];
+            DrawHint(seat.Occupant?"此成品位已占用":held.Kind!=FactoryCarryable.ItemKind.RawMaterial || !held.IsFinishedPart?
+                "仅接收卸夹后的成品":"[ E ] 上架交付   ·   "+seat.SlotId,.64f);
             return;
         }
         if(!held && lookBlock!=null){DrawHint(lookBlock,.64f);return;}
@@ -951,7 +981,7 @@ public partial class FactoryCarryInteraction : MonoBehaviour
         bool showRoute=guideMode!=2;
         var rect=new Rect(20,20,578,showRoute?142:100);
         FactoryGUI.Panel(rect);
-        string title=line.IsPalletOrder?$"生产订单    已投料 {line.CreatedCount}    已领取 {line.DeliveredCount} / {line.Target}"
+        string title=line.IsPalletOrder?$"投料 {line.CreatedCount}    领取 {line.DeliveredCount}    交付 {line.Products.Records.Count} / {line.Target}"
             :freePlay?"自由演示 · 本轮操作不计入订单":"选择生产模式";
         Label(new Rect(36,29,410,26),title,18);
         if(showRoute)DrawRoute();
@@ -983,7 +1013,7 @@ public partial class FactoryCarryInteraction : MonoBehaviour
             return station?"送往 "+station.name+" 所在工作区":"送往工作区交接位，按 E 交接";
         }
         if(held && held.groundOnly)return "推至出库口接货 · Q 松手";
-        if(held)return held.Operation>0?"成品已领取，按 Q 放下":"指向装夹台上的空托盘，按 E 装夹";
+        if(held)return held.Operation>0?"瞄准成品架空位按 E 交付":"指向装夹台上的空托盘，按 E 装夹";
         if(palletTransfer && palletTransfer.HasControl)return "等待归盘 · 可准备下一盘";
         if(warehouse && warehouse.WaitingForPickup)return "去出库口取盘或使用空车接货";
         if(warehouse && warehouse.StoredCount>0)return "库中 "+warehouse.StoredCount+" 盘 · F 仓储管理指定出库";

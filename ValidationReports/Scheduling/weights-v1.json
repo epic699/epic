@@ -1,0 +1,385 @@
+{
+  "instance": "ValidationReports/Scheduling/42.json",
+  "hardware": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "model": "qwen2.5:7b",
+  "context": 2048,
+  "budget": 15,
+  "history": [
+    {
+      "generation": 1,
+      "stage": "协同",
+      "feedback": "01-10完工 73548 vs 82566 秒，总时长 74052 vs 93194。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。[{'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}, {'name': 'EDD-v1', 'source': '人工', 'shortest': 0, 'earliest': 1, 'remaining': 0, 'urgent': 0}]",
+      "calls": 1,
+      "inference": 2.4900495000001683,
+      "rule": {
+        "shortest": 5,
+        "earliest": 3,
+        "remaining": 2,
+        "urgent": 0,
+        "name": "Q1-协同",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.10693960000025982,
+      "score": 79537,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.596999500000038
+    },
+    {
+      "generation": 1,
+      "stage": "自身",
+      "feedback": "01-10完工 73548 vs 82566 秒，总时长 74052 vs 93194。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。{'shortest': 5, 'earliest': 3, 'remaining': 2, 'urgent': 0, 'name': 'Q1-协同', 'source': 'Qwen2.5:7B'} 成绩 79537 历史 [74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "inference": 2.3544182000000546,
+      "rule": {
+        "shortest": 4,
+        "earliest": 2,
+        "remaining": 3,
+        "urgent": 1,
+        "name": "Q1-自身",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.10885480000024472,
+      "score": 79004,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.463281000000279
+    },
+    {
+      "generation": 1,
+      "stage": "最优变异",
+      "feedback": "01-10完工 73548 vs 82566 秒，总时长 74052 vs 93194。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。{'shortest': 4, 'earliest': 2, 'remaining': 3, 'urgent': 1, 'name': 'Q1-自身', 'source': 'Qwen2.5:7B'} 成绩 79004 历史 [74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "inference": 2.3187424000002466,
+      "rule": {
+        "shortest": 3,
+        "earliest": 2,
+        "remaining": 4,
+        "urgent": 1,
+        "name": "Q1-最优变异",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.11014139999997496,
+      "score": 78105,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.4288899000002857,
+      "roundSeconds": 7.489302899999984
+    },
+    {
+      "generation": 2,
+      "stage": "协同",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。[{'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}, {'name': '急单优先-v1', 'source': '人工', 'shortest': 0, 'earliest': 0, 'remaining': 0, 'urgent': 1}]",
+      "calls": 1,
+      "inference": 2.1102231000004394,
+      "rule": {
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 1,
+        "name": "Q2-协同",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.10238839999965421,
+      "score": 80595,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.212616600000274
+    },
+    {
+      "generation": 2,
+      "stage": "自身",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。{'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 1, 'name': 'Q2-协同', 'source': 'Qwen2.5:7B'} 成绩 80595 历史 [74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "inference": 2.4094028999998045,
+      "rule": {
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 1,
+        "urgent": 0,
+        "name": "Q2-自身",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.10316770000008546,
+      "score": 77425,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.5125754999999117
+    },
+    {
+      "generation": 2,
+      "stage": "最优变异",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。{'shortest': 1, 'earliest': 0, 'remaining': 1, 'urgent': 0, 'name': 'Q2-自身', 'source': 'Qwen2.5:7B'} 成绩 77425 历史 [74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "inference": 2.3580997000003663,
+      "rule": {
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 1,
+        "urgent": 0,
+        "name": "Q2-最优变异",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.11723959999972067,
+      "score": 77425,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.475345400000151,
+      "roundSeconds": 7.200717200000327
+    },
+    {
+      "generation": 3,
+      "stage": "协同",
+      "feedback": "01-10完工 73548 vs 57809 秒，总时长 74052 vs 82079。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。[{'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}, {'name': 'MOR-v1', 'source': '人工', 'shortest': 0, 'earliest': 0, 'remaining': 1, 'urgent': 0}]",
+      "calls": 1,
+      "inference": 2.391248899999937,
+      "rule": {
+        "shortest": 5,
+        "earliest": 3,
+        "remaining": 2,
+        "urgent": 0,
+        "name": "Q3-协同",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.10738599999967846,
+      "score": 79537,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.498639799999637
+    },
+    {
+      "generation": 3,
+      "stage": "自身",
+      "feedback": "01-10完工 73548 vs 57809 秒，总时长 74052 vs 82079。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。{'shortest': 5, 'earliest': 3, 'remaining': 2, 'urgent': 0, 'name': 'Q3-协同', 'source': 'Qwen2.5:7B'} 成绩 79537 历史 [74052, 74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "inference": 2.298208700000032,
+      "rule": {
+        "shortest": 4,
+        "earliest": 2,
+        "remaining": 3,
+        "urgent": 1,
+        "name": "Q3-自身",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.10601189999988492,
+      "score": 79004,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.4042254999999386
+    },
+    {
+      "generation": 3,
+      "stage": "最优变异",
+      "feedback": "01-10完工 73548 vs 57809 秒，总时长 74052 vs 82079。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。{'shortest': 4, 'earliest': 2, 'remaining': 3, 'urgent': 1, 'name': 'Q3-自身', 'source': 'Qwen2.5:7B'} 成绩 79004 历史 [74052, 74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "inference": 2.343872499999634,
+      "rule": {
+        "shortest": 3,
+        "earliest": 1,
+        "remaining": 4,
+        "urgent": 2,
+        "name": "Q3-最优变异",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.10791750000043976,
+      "score": 80209,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.4517949999999473,
+      "roundSeconds": 7.354781000000003
+    },
+    {
+      "generation": 4,
+      "stage": "协同",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。[{'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}, {'name': '急单优先-v1', 'source': '人工', 'shortest': 0, 'earliest': 0, 'remaining': 0, 'urgent': 1}]",
+      "calls": 1,
+      "inference": 2.0386336999999912,
+      "rule": {
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 1,
+        "name": "Q4-协同",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.10316139999986262,
+      "score": 80595,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.1418002000000342
+    },
+    {
+      "generation": 4,
+      "stage": "自身",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。{'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 1, 'name': 'Q4-协同', 'source': 'Qwen2.5:7B'} 成绩 80595 历史 [74052, 74052, 74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "inference": 2.2191180999998323,
+      "rule": {
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 1,
+        "urgent": 0,
+        "name": "Q4-自身",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.10332870000002004,
+      "score": 77425,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.322451600000022
+    },
+    {
+      "generation": 4,
+      "stage": "最优变异",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。{'shortest': 1, 'earliest': 0, 'remaining': 1, 'urgent': 0, 'name': 'Q4-自身', 'source': 'Qwen2.5:7B'} 成绩 77425 历史 [74052, 74052, 74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "inference": 2.630964999999833,
+      "rule": {
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 1,
+        "urgent": 0,
+        "name": "Q4-最优变异",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.1060882000001584,
+      "score": 77425,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.7370579999997062,
+      "roundSeconds": 7.2014327000001686
+    },
+    {
+      "generation": 5,
+      "stage": "协同",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。[{'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}, {'name': '急单优先-v1', 'source': '人工', 'shortest': 0, 'earliest': 0, 'remaining': 0, 'urgent': 1}]",
+      "calls": 1,
+      "inference": 2.009664000000157,
+      "rule": {
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 1,
+        "name": "Q5-协同",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.10076540000000023,
+      "score": 80595,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.1104350000000522
+    },
+    {
+      "generation": 5,
+      "stage": "自身",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。{'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 1, 'name': 'Q5-协同', 'source': 'Qwen2.5:7B'} 成绩 80595 历史 [74052, 74052, 74052, 74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "inference": 2.355741500000022,
+      "rule": {
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 1,
+        "urgent": 0,
+        "name": "Q5-自身",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.10135730000001786,
+      "score": 77425,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.457103499999903
+    },
+    {
+      "generation": 5,
+      "stage": "最优变异",
+      "feedback": "01-10完工 73548 vs 47259 秒，总时长 74052 vs 90146。可能因排序改变瓶颈等待，尝试平衡短工时和剩余工序。{'shortest': 1, 'earliest': 0, 'remaining': 1, 'urgent': 0, 'name': 'Q5-自身', 'source': 'Qwen2.5:7B'} 成绩 77425 历史 [74052, 74052, 74052, 74052, 74052] 停滞或退步，反向调整，避免重复 最优 {'name': 'SPT-v1', 'source': '人工', 'shortest': 1, 'earliest': 0, 'remaining': 0, 'urgent': 0}",
+      "calls": 1,
+      "inference": 2.2292367999998532,
+      "rule": {
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 1,
+        "urgent": 0,
+        "name": "Q5-最优变异",
+        "source": "Qwen2.5:7B"
+      },
+      "evaluation": 0.10423010000022259,
+      "score": 77425,
+      "valid": true,
+      "error": "worse than best baseline",
+      "elapsed": 2.3334718999999495,
+      "roundSeconds": 6.9011209999998755
+    }
+  ],
+  "curve": [
+    74052,
+    74052,
+    74052,
+    74052,
+    74052,
+    74052
+  ],
+  "calls": 15,
+  "alerts": [
+    "连续失败3次，保留原规则"
+  ],
+  "target": 60,
+  "elite": {
+    "name": "SPT-v1",
+    "source": "人工",
+    "shortest": 1,
+    "earliest": 0,
+    "remaining": 0,
+    "urgent": 0
+  },
+  "size": 4,
+  "elapsed": 36.72371380000004,
+  "library": [
+    {
+      "rule": {
+        "name": "SPT-v1",
+        "source": "人工",
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 74052
+    },
+    {
+      "rule": {
+        "name": "MOR-v1",
+        "source": "人工",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 1,
+        "urgent": 0
+      },
+      "score": 82079
+    },
+    {
+      "rule": {
+        "name": "急单优先-v1",
+        "source": "人工",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 1
+      },
+      "score": 90146
+    },
+    {
+      "rule": {
+        "name": "EDD-v1",
+        "source": "人工",
+        "shortest": 0,
+        "earliest": 1,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 93194
+    }
+  ],
+  "within60": 1.0,
+  "validRate": 1.0
+}

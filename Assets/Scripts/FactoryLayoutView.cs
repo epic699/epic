@@ -77,11 +77,22 @@ public class FactoryLayoutView : MonoBehaviour
     {
         float scale=Screen.width/1920f;
         Vector2 point=new Vector2(screen.x/scale,(Screen.height-screen.y)/scale);
-        return DirectFactoryControls.PointerOverAlarm(screen) || new Rect(24,24,792,104).Contains(point) || point.y>=Screen.height/scale-136;
+        if(DirectFactoryControls.ConsoleVisible)
+            return DirectFactoryControls.PointerOverAlarm(screen) || point.y>=Screen.height/scale-116;
+        return new Rect(24,24,792,104).Contains(point);
+    }
+    public void DrawViews(Font face)
+    {
+        string[] labels={"全景 1","俯视 2","原料 3","成品 4"};
+        for(int i=0;i<4;i++)
+            if(GUI.Button(new Rect(892+i*95,39,88,44),labels[i],FactoryGUI.Button(face,17,viewMode==i)))View(i);
+        if(GUI.Button(new Rect(1272,39,133,44),"第一人称 F",FactoryGUI.Button(face,17)))
+            FindFirstObjectByType<FirstPersonWalker>()?.SetFirstPerson(true);
     }
     void OnGUI()
     {
         MouseInput(Event.current);
+        if(productionControls && productionControls.isActiveAndEnabled)return;
         var previous=GUI.matrix;float scale=Screen.width/1920f;GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
         FactoryGUI.Panel(new Rect(24,24,792,104));
         GUI.Label(new Rect(42,34,300,32),"EPIC  /  智造产线",FactoryGUI.Text(font,23));

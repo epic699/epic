@@ -1,0 +1,9 @@
+start OK
+urgent OK
+SPT OK
+EDD OK
+maintenance OK
+redispatch OK
+restore OK
+next MO-001-01 active EDD-v1 urgent False 订单已启动，请在电脑指定机床，再到装夹台装夹送料 订单已启动，请在电脑指定机床，再到装夹台装夹送料
+priority OK

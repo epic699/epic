@@ -13,15 +13,23 @@ public class DirectFactoryControls : MonoBehaviour
     FactoryPalletTransfer transfer;
     float nextNoticeScan;
     public int NoticeCount=>notices.Count;
+    readonly FactorySchedulePanel schedule=new FactorySchedulePanel();
+    FactoryLayoutView cameraViews;
+    public static bool ConsoleVisible=>active && active.isActiveAndEnabled &&
+        (!active.walker || !active.walker.IsFirstPerson || active.walker.InteractionOpen);
+    public static bool PageVisible=>ConsoleVisible && (active.showMonitor ||
+        (!active.line.faults.AnyActive && (active.showSchedule || active.showOrders || active.showWarehouse)));
+    bool showSchedule;
     bool showMonitor;
     public static bool MonitorVisible=>active && active.showMonitor &&
         (!active.walker || !active.walker.IsFirstPerson || active.walker.InteractionOpen);
-    public void ShowMonitor(bool visible){showMonitor=visible;showOrders=showWarehouse=false;}
+    public void ShowMonitor(bool visible){showMonitor=visible;showSchedule=showOrders=showWarehouse=false;}
     FactoryWarehouseTransfer warehouse;
     bool showOrders,showWarehouse;
-    public void ShowOrders(bool visible){showOrders=visible;showMonitor=showWarehouse=false;}
+    public void ShowOrders(bool visible){showOrders=visible;showSchedule=showMonitor=showWarehouse=false;}
     void Start()
     {
+        cameraViews=FindAnyObjectByType<FactoryLayoutView>(FindObjectsInactive.Include);
         warehouse=FindAnyObjectByType<FactoryWarehouseTransfer>();
         transfer=FindAnyObjectByType<FactoryPalletTransfer>();
     }
@@ -73,103 +81,124 @@ public class DirectFactoryControls : MonoBehaviour
             else
             {
                 showWarehouse=true;
-                showOrders=showMonitor=false;
+                showSchedule=showOrders=showMonitor=false;
                 inventory.Focus(entry.index);
             }
         }
     }
     void DrawNotices()
     {
-        if(notices.Count==0)return;
+        if(notices.Count==0){GUI.Label(new Rect(1746,46,130,32),"暂无待办",FactoryGUI.Text(font,17,true));return;}
         bool many=notices.Count>1;
         var entry=notices.Current;
-        if(GUI.Button(new Rect(270,36,many?338:425,44),"待办 "+notices.Count+"    ·    "+entry.title+"    查看",FactoryGUI.Button(font,17)))
+        if(GUI.Button(new Rect(1430,39,many?350:444,44),"待办 "+notices.Count+"    ·    "+entry.title+"    查看",FactoryGUI.Button(font,17)))
             OpenNotice(entry);
-        FactoryGUI.Notice(282,46,13);
-        if(many && GUI.Button(new Rect(614,36,81,44),"下一条",FactoryGUI.Button(font,16)))notices.Next();
+        FactoryGUI.Notice(1438,43,13);
+        if(many && GUI.Button(new Rect(1790,39,84,44),"下一条",FactoryGUI.Button(font,16)))notices.Next();
     }
     void OnGUI()
     {
         if(walker && walker.IsFirstPerson && !walker.InteractionOpen)return;
-        var previous=GUI.matrix;float scale=Screen.width/1920f;float bottom=Screen.height/scale-136;
+        var previous=GUI.matrix;float scale=Screen.width/1920f;float bottom=Screen.height/scale-116;
         GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
+        FactoryGUI.Panel(new Rect(24,22,1872,78));
+        bool monitoring=line.DeviceLink && line.Inspection;
+        bool available=line.Dispatch!=null && !line.faults.AnyActive;
+        string title=line.Failed?"监测 · 停线":line.ControlError!=null?"监测 · 通信中断":"产线监测";
+        GUI.enabled=monitoring;
+        if(GUI.Button(new Rect(42,35,190,52),title,FactoryGUI.Button(font,20,showMonitor)))ShowMonitor(!showMonitor);
+        GUI.enabled=available && line.ControlError==null;
+        if(GUI.Button(new Rect(244,35,190,52),"调度管理",FactoryGUI.Button(font,20,showSchedule)))
+        {
+            showSchedule=!showSchedule;
+            showOrders=showWarehouse=showMonitor=false;
+            if(showSchedule)schedule.Refresh(line);
+        }
+        GUI.enabled=available && warehouse && line.ControlError==null;
+        if(GUI.Button(new Rect(446,35,190,52),"仓储管理",FactoryGUI.Button(font,20,showWarehouse)))
+        {
+            showWarehouse=!showWarehouse;
+            showSchedule=showOrders=showMonitor=false;
+        }
+        GUI.enabled=available && line.ControlError==null;
+        if(GUI.Button(new Rect(648,35,190,52),"订单派工",FactoryGUI.Button(font,20,showOrders)))ShowOrders(!showOrders);
+        GUI.enabled=true;
+        var demo=line.GetComponent<FactoryRouteDemo>();
+        if(demo && !line.Running && !line.Finished && GUI.Button(new Rect(870,35,230,52),"启动产线联动演示",FactoryGUI.Button(font,18,true)))demo.StartDemo();
+        if(demo && demo.Enabled)
+        {
+            if(GUI.Button(new Rect(870,35,190,52),"送料延迟 +20秒",FactoryGUI.Button(font,17)))demo.Delay();
+            GUI.Label(new Rect(1080,43,750,40),demo.Status+$" · 已完成 {demo.Operations} 道工序 · 搬运 {demo.TravelSeconds:F0}s",FactoryGUI.Text(font,15));
+        }
+        GUI.enabled=true;
+        FactoryGUI.Fill(new Rect(863,39,1,44),FactoryGUI.Muted);
+        if(walker && walker.IsFirstPerson)
+            GUI.Label(new Rect(905,45,480,36),"设备终端    /    E 或 Esc 返回现场",FactoryGUI.Text(font,19,true));
+        else if(cameraViews && (!demo || (!demo.Enabled && (line.Running||line.Finished))))cameraViews.DrawViews(font);
         DrawNotices();
-        if(!showMonitor)DrawAlarm();
-        if(line.DeviceLink && line.Inspection)
+        if(notices.HasMonitor || (monitoring && line.Inspection.Count>0))FactoryGUI.Notice(222,39);
+        if(notices.HasWarehouse)FactoryGUI.Notice(626,39);
+        if(notices.HasOrders)FactoryGUI.Notice(826,39);
+        if(showMonitor && monitoring)monitor.Draw(line,font,bottom,Source);
+        else if(line.faults.AnyActive)DrawAlarm();
+        else if(available && line.ControlError==null)
         {
-            int alerts=line.Inspection.Count+line.Commands.Failures.Count;
-            string title=line.Failed?"监测 · 停线":!line.DeviceLink.Ready?"监测 · 通信中断":alerts>0?"产线监测  /  "+alerts:"产线监测";
-            if(GUI.Button(new Rect(42,36,210,44),showMonitor?"收起监测":title,FactoryGUI.Button(font,19,showMonitor)))ShowMonitor(!showMonitor);
-            if(notices.HasMonitor)FactoryGUI.Notice(246,41,16);
-            if(showMonitor)monitor.Draw(line,font,bottom,Source);
+            if(showSchedule)schedule.Draw(line,font,bottom);
+            else if(showOrders)orders.Draw(line,font,bottom,notices);
+            else if(showWarehouse && warehouse)inventory.Draw(warehouse,line,font,bottom,Source,notices);
         }
-        if(line.Dispatch!=null && !line.faults.AnyActive)
-        {
-            GUI.enabled=line.ControlError==null;
-            if(warehouse && GUI.Button(new Rect(1222,36,170,44),showWarehouse?"收起仓储管理":"仓储管理",FactoryGUI.Button(font,18,showWarehouse)))
-            {
-                showWarehouse=!showWarehouse;
-                showOrders=showMonitor=false;
-            }
-            if(GUI.Button(new Rect(1402,36,188,44),showOrders?"收起订单管理":"订单管理 / 派工",FactoryGUI.Button(font,18,showOrders)))ShowOrders(!showOrders);
-            if(notices.HasWarehouse)FactoryGUI.Notice(1386,41,16);
-            if(notices.HasOrders)FactoryGUI.Notice(1584,41,16);
-            if(showOrders && GUI.enabled)orders.Draw(line,font,bottom,notices);
-            if(showWarehouse && warehouse && GUI.enabled)inventory.Draw(warehouse,line,font,bottom,Source,notices);
-            GUI.enabled=true;
-        }
-        FactoryGUI.Panel(new Rect(24,bottom,1872,112));
+        FactoryGUI.Panel(new Rect(24,bottom,1872,94));
         string state=line.Failed?"安全停止":line.ControlError!=null?"通信中断":line.Finished?"订单完成":line.Paused?"已暂停":line.Running?"运行中":"待机";
-        FactoryGUI.Fill(new Rect(44,bottom+21,6,6),line.Failed?new Color(.94f,.53f,.38f):FactoryGUI.Accent);
-        GUI.Label(new Rect(62,bottom+10,310,30),"生产订单   /   "+state,FactoryGUI.Text(font,20));
-        GUI.Label(new Rect(430,bottom+11,190,28),"投料  "+line.CreatedCount.ToString("D2")+" / "+line.Target,FactoryGUI.Text(font,19));
-        GUI.Label(new Rect(650,bottom+11,190,28),(line.UsesPalletOrder?"领取  ":"入库  ")+line.DeliveredCount.ToString("D2")+" / "+line.Target,FactoryGUI.Text(font,19));
-        GUI.Label(new Rect(875,bottom+12,260,26),"运行  "+Mathf.FloorToInt(line.Elapsed/60).ToString("D2")+":"+(Mathf.FloorToInt(line.Elapsed)%60).ToString("D2"),FactoryGUI.Text(font,17,true));
-        if(GUI.Button(new Rect(1200,bottom+9,130,30),"导出运行记录",FactoryGUI.Button(font,16)))line.ExportRun(Source);
+        FactoryGUI.Fill(new Rect(46,bottom+22,8,8),line.Failed?new Color(.94f,.53f,.38f):FactoryGUI.Accent);
+        GUI.Label(new Rect(66,bottom+10,239,32),"生产订单  ·  "+state,FactoryGUI.Text(font,20));
+        GUI.Label(new Rect(312,bottom+12,172,30),$"投料  {line.CreatedCount} / {line.Target}",FactoryGUI.Text(font,18));
+        int output=line.IsPalletOrder?line.Products.Records.Count:line.DeliveredCount;
+        float progress=Mathf.Clamp01((float)output/Mathf.Max(1,line.Target));
+        FactoryGUI.Fill(new Rect(491,bottom+40,145,2),new Color(.22f,.27f,.29f));
+        FactoryGUI.Fill(new Rect(491,bottom+40,145*progress,2),FactoryGUI.Accent);
+        GUI.Label(new Rect(492,bottom+12,174,30),(line.UsesPalletOrder?"交付  ":"入库  ")+output+" / "+line.Target,FactoryGUI.Text(font,18));
+        GUI.Label(new Rect(676,bottom+12,116,30),$"{Mathf.FloorToInt(line.Elapsed/60):D2}:{Mathf.FloorToInt(line.Elapsed)%60:D2}",FactoryGUI.Text(font,18));
         GUI.enabled=!line.Running && !line.Finished && line.ControlError==null;
-        var toggle=new GUIStyle(GUI.skin.toggle){font=font,fontSize=15,normal={textColor=FactoryGUI.Muted},onNormal={textColor=FactoryGUI.Accent},hover={textColor=Color.white},onHover={textColor=Color.white}};
-        bool exercise=GUI.Toggle(new Rect(1340,bottom+11,96,26),line.faultsEnabled,"报警演练",toggle);
+        var toggle=new GUIStyle(GUI.skin.toggle){font=font,fontSize=16,normal={textColor=FactoryGUI.Muted},onNormal={textColor=FactoryGUI.Accent}};
+        bool exercise=GUI.Toggle(new Rect(800,bottom+14,116,29),line.faultsEnabled,"报警演练",toggle);
         if(exercise!=line.faultsEnabled)line.SetFaultExercise(exercise,Source);
         GUI.enabled=true;
-        GUI.Label(new Rect(1440,bottom+11,110,26),Mathf.RoundToInt(100f*line.DeliveredCount/line.Target)+"% 完成",FactoryGUI.Text(font,17,true));
-        FactoryGUI.Fill(new Rect(1560,bottom+23,310,3),new Color(.22f,.27f,.29f));
-        FactoryGUI.Fill(new Rect(1560,bottom+23,310*Mathf.Clamp01(line.DeliveredCount/(float)line.Target),3),FactoryGUI.Accent);
-        FactoryGUI.Fill(new Rect(44,bottom+48,1832,1),new Color(.19f,.23f,.25f));
         bool hasReply=!string.IsNullOrEmpty(line.LastCommandMessage) && Time.unscaledTime-line.LastCommandAt<6;
         var feedback=FactoryGUI.Text(font,17,true);feedback.wordWrap=true;
         if((hasReply && !line.LastCommandAccepted) || line.HasLogError)feedback.normal.textColor=new Color(.94f,.53f,.38f);
         string message=hasReply?line.LastCommandMessage:line.Failed?line.Task:line.mover.robot.IsDamaged?"机械臂故障 · 请复位后继续":line.Task;
         if(line.HasLogError)message="记录未保存，请修复后重试导出。 "+message;
         if(line.ControlError!=null)message=line.Failed?line.Task:"设备通信中断，已冻结生产。请在左上角「产线监测」恢复通信并全量同步。";
-        GUI.Label(new Rect(44,bottom+60,line.mover.robot.IsDamaged?710:900,44),message,feedback);
-        if(line.mover.robot.IsDamaged)
-        {
-            GUI.enabled=line.ControlError==null;
-            if(GUI.Button(new Rect(770,bottom+65,190,32),"复位机械臂",FactoryGUI.Button(font,17)))line.ToggleRobotFault(Source);
-        }
-        GUI.enabled=!line.Running && !line.Finished && line.ControlError==null;
-        if(GUI.Button(new Rect(980,bottom+65,130,32),line.Running?"运行中":"启动订单",FactoryGUI.Button(font,18,true)))line.StartOrder(Source);
-        GUI.enabled=line.CanPauseSimulation;
-        if(GUI.Button(new Rect(1120,bottom+65,110,32),line.Paused?"继续":"暂停",FactoryGUI.Button(font,18)))line.SetPaused(!line.Paused,Source);
-        GUI.enabled=true;
-        if(GUI.Button(new Rect(1240,bottom+65,110,32),"重新开始",FactoryGUI.Button(font,17)))line.Restart(Source);
+        GUI.Label(new Rect(44,bottom+46,line.mover.robot.IsDamaged?718:880,44),message,feedback);
+        if(GUI.Button(new Rect(950,bottom+24,150,46),"导出运行记录",FactoryGUI.Button(font,17)))line.ExportRun(Source);
         GUI.enabled=line.ControlError==null;
-        GUI.Label(new Rect(1390,bottom+69,64,24),"倍速",FactoryGUI.Text(font,16,true));
+        if(line.mover.robot.IsDamaged && GUI.Button(new Rect(773,bottom+49,145,34),"复位机械臂",FactoryGUI.Button(font,17)))line.ToggleRobotFault(Source);
+        if(!line.Running && !line.Finished && !line.Paused)
+        {
+            if(GUI.Button(new Rect(1112,bottom+24,137,46),"启动订单",FactoryGUI.Button(font,18,true)))line.StartOrder(Source);
+        }
+        else
+        {
+            GUI.enabled=line.CanPauseSimulation;
+            if(GUI.Button(new Rect(1112,bottom+24,137,46),line.Paused?"继续":"暂停",FactoryGUI.Button(font,18)))line.SetPaused(!line.Paused,Source);
+        }
+        GUI.enabled=true;
+        if(GUI.Button(new Rect(1261,bottom+24,122,46),"重新开始",FactoryGUI.Button(font,17)))line.Restart(Source);
+        GUI.enabled=line.ControlError==null;
+        GUI.Label(new Rect(1414,bottom+33,65,31),"倍速",FactoryGUI.Text(font,18,true));
         for(int i=0;i<speeds.Length;i++)
-            if(GUI.Button(new Rect(1460+i*84,bottom+65,76,32),speedNames[i],FactoryGUI.Button(font,17,Mathf.Approximately(WorkflowTiming.PlaybackSpeed,speeds[i]))))line.SetSpeed(speeds[i],Source);
+            if(GUI.Button(new Rect(1478+i*80,bottom+24,73,46),speedNames[i],FactoryGUI.Button(font,17,Mathf.Approximately(WorkflowTiming.PlaybackSpeed,speeds[i]))))line.SetSpeed(speeds[i],Source);
         GUI.enabled=true;
         GUI.matrix=previous;
     }
     public static bool PointerOverAlarm(Vector2 screen)
     {
-        if(!active || (active.walker && active.walker.IsFirstPerson && !active.walker.InteractionOpen))return false;
+        if(!ConsoleVisible)return false;
         float scale=Screen.width/1920f;
         var point=new Vector2(screen.x/scale,(Screen.height-screen.y)/scale);
-        if(active.NoticeCount>0 && new Rect(270,36,425,44).Contains(point))return true;
-        if(new Rect(42,36,210,44).Contains(point) || (active.showMonitor && new Rect(42,108,1532,726).Contains(point)))return true;
-        if(active.line.faults.AnyActive)return alarmRect.Contains(point);
-        return active.line.Dispatch!=null && (new Rect(1222,36,368,44).Contains(point)
-            || ((active.showOrders || active.showWarehouse) && new Rect(42,108,1532,726).Contains(point)));
+        return new Rect(24,22,1872,78).Contains(point) ||
+            (PageVisible && FactoryGUI.Workspace(Screen.height/scale-116).Contains(point)) ||
+            (active.line.faults.AnyActive && alarmRect.Contains(point));
     }
     void DrawAlarm()
     {

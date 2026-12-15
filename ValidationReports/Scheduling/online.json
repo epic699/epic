@@ -1,0 +1,788 @@
+{
+  "version": 2,
+  "instance": "ValidationReports/Scheduling/request.json",
+  "sha256": "a7a83c05c9945255f517012b833b1bc253b68438a68369581fb8ed32ac1ed9e1",
+  "model": "qwen2.5:7b",
+  "seed": 42,
+  "ablate": false,
+  "created": "2026-12-15T06:36:27.395433+00:00",
+  "calls": 6,
+  "history": [
+    {
+      "generation": 1,
+      "stage": "协同",
+      "parents": [
+        "T",
+        "N+S:B"
+      ],
+      "evidence": "T 总时长 150 秒，N+S:B 总时长 150 秒。工件 MO-001-01 分别在 75、75 秒完工。",
+      "instruction": "结合双方有效特征，交叉出两个不同子代。",
+      "calls": 2,
+      "candidates": [
+        {
+          "program": "T-S:L",
+          "score": 150,
+          "valid": true,
+          "accepted": true,
+          "evaluation": 0.206928500000231
+        },
+        {
+          "program": "S-T:B",
+          "score": 150,
+          "valid": true,
+          "accepted": true,
+          "evaluation": 0.21916969999983849
+        }
+      ],
+      "reflectionPrompt": "T 总时长 150 秒，N+S:B 总时长 150 秒。工件 MO-001-01 分别在 75、75 秒完工。结合双方有效特征，交叉出两个不同子代。用中文一句话给出可能原因和改进方向，限45字。",
+      "reflectionSeconds": 1.4029491000001144,
+      "reflection": "优化机床分配，缩短累计负载，提高效率。",
+      "feedback": "T 总时长 150 秒，N+S:B 总时长 150 秒。工件 MO-001-01 分别在 75、75 秒完工。结合双方有效特征，交叉出两个不同子代。优化机床分配，缩短累计负载，提高效率。",
+      "generationPrompt": "T 总时长 150 秒，N+S:B 总时长 150 秒。工件 MO-001-01 分别在 75、75 秒完工。结合双方有效特征，交叉出两个不同子代。优化机床分配，缩短累计负载，提高效率。根据建议从每组选择一条新规则。{'child0': ['T-S:L', 'T/N:B', 'N/T:L', 'T-N:F', 'S*T:L', 'T/S:F', 'T/N:L', 'N*T:F', 'N-T:F', 'N-T:B', 'S/T:F', 'T-N:L', 'T-S:F', 'N*T:B', 'S-T:L', 'T-S:B'], 'child1': ['S-T:B', 'N/T:F', 'S-T:F', 'T/S:B', 'T/S:L', 'S/T:L', 'S*T:B', 'T/N:F', 'S+T:F', 'N*T:L', 'N/T:B', 'T-N:B', 'S+T:L', 'N+T:L', 'S/T:B', 'N+T:F']}",
+      "generationSeconds": 1.0551500999999917,
+      "elapsed": 2.8842961999998806,
+      "best": 150
+    },
+    {
+      "generation": 1,
+      "stage": "自身",
+      "parents": [
+        "T",
+        "T-S:L"
+      ],
+      "evidence": "父到子：T 总时长 150 秒，T-S:L 总时长 150 秒。工件 MO-001-01 分别在 75、75 秒完工。",
+      "instruction": "停滞或退步，反向调整，避免重复失败。",
+      "calls": 2,
+      "candidates": [
+        {
+          "program": "T-A:L",
+          "score": 150,
+          "valid": true,
+          "accepted": true,
+          "evaluation": 0.22225500000013199
+        }
+      ],
+      "reflectionPrompt": "父到子：T 总时长 150 秒，T-S:L 总时长 150 秒。工件 MO-001-01 分别在 75、75 秒完工。停滞或退步，反向调整，避免重复失败。用中文一句话给出可能原因和改进方向，限45字。",
+      "reflectionSeconds": 0.9932897000003322,
+      "reflection": "策略冲突导致停滞，优化机床分配，平衡急单与累积负载。",
+      "feedback": "父到子：T 总时长 150 秒，T-S:L 总时长 150 秒。工件 MO-001-01 分别在 75、75 秒完工。停滞或退步，反向调整，避免重复失败。策略冲突导致停滞，优化机床分配，平衡急单与累积负载。",
+      "generationPrompt": "父到子：T 总时长 150 秒，T-S:L 总时长 150 秒。工件 MO-001-01 分别在 75、75 秒完工。停滞或退步，反向调整，避免重复失败。策略冲突导致停滞，优化机床分配，平衡急单与累积负载。根据建议从每组选择一条新规则。{'child0': ['T-A:L', 'N-S:L', 'T-W:L', 'T-S:B', 'T-N:L', 'T-S:F', 'W-S:L', 'T-F:L', 'A-S:L', 'T-D:L', 'T/S:L', 'U-S:L', 'D-S:L', 'T-U:L', 'F-S:L']}",
+      "generationSeconds": 0.6189641000000847,
+      "elapsed": 1.834576300000208,
+      "best": 150
+    },
+    {
+      "generation": 1,
+      "stage": "集体",
+      "parents": [
+        "S"
+      ],
+      "evidence": "历代最佳 [150]，当前最优 S=150。协同 优化机床分配，缩短累计负载，提高效率。 实测 T-S:L=150,S-T:B=150。自身 策略冲突导致停滞，优化机床分配，平衡急单与累积负载。 实测 T-A:L=150",
+      "instruction": "总结有效和无效方向，变异当前最优。",
+      "calls": 2,
+      "candidates": [
+        {
+          "program": "S+T:B",
+          "score": 150,
+          "valid": true,
+          "accepted": true,
+          "evaluation": 0.21009679999997388
+        }
+      ],
+      "reflectionPrompt": "历代最佳 [150]，当前最优 S=150。协同 优化机床分配，缩短累计负载，提高效率。 实测 T-S:L=150,S-T:B=150。自身 策略冲突导致停滞，优化机床分配，平衡急单与累积负载。 实测 T-A:L=150总结有效和无效方向，变异当前最优。用中文一句话给出可能原因和改进方向，限45字。",
+      "reflectionSeconds": 1.1637461000000258,
+      "reflection": "机床分配策略冲突，需平衡急单与累计负载，优化分配。",
+      "feedback": "历代最佳 [150]，当前最优 S=150。协同 优化机床分配，缩短累计负载，提高效率。 实测 T-S:L=150,S-T:B=150。自身 策略冲突导致停滞，优化机床分配，平衡急单与累积负载。 实测 T-A:L=150总结有效和无效方向，变异当前最优。机床分配策略冲突，需平衡急单与累计负载，优化分配。",
+      "generationPrompt": "历代最佳 [150]，当前最优 S=150。协同 优化机床分配，缩短累计负载，提高效率。 实测 T-S:L=150,S-T:B=150。自身 策略冲突导致停滞，优化机床分配，平衡急单与累积负载。 实测 T-A:L=150总结有效和无效方向，变异当前最优。机床分配策略冲突，需平衡急单与累计负载，优化分配。根据建议从每组选择一条新规则。{'child0': ['A/S:F', 'D/S:B', 'S+T:B', 'S-W:L', 'F*S:B', 'A-S:L', 'S-D:L', 'S/D:F', 'A/S:B', 'W/S:L', 'S-N:F', 'W-S:F', 'D/S:F', 'S/W:F', 'S/W:L', 'D+S:B']}",
+      "generationSeconds": 0.5724605999998857,
+      "elapsed": 1.9463887000001705,
+      "best": 150
+    }
+  ],
+  "curve": [
+    150,
+    150
+  ],
+  "alerts": [],
+  "rounds": [
+    {
+      "seconds": 6.666993199999979,
+      "calls": 6,
+      "valid": 4
+    }
+  ],
+  "target": 60,
+  "completed": true,
+  "baseline": 150,
+  "warmStart": [
+    {
+      "rule": {
+        "name": "K-N+S:F",
+        "source": "Qwen2.5:7B",
+        "program": "N+S:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-N*S:F",
+        "source": "Qwen2.5:7B",
+        "program": "N*S:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-N*S:B",
+        "source": "Qwen2.5:7B",
+        "program": "N*S:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-N*S:L",
+        "source": "Qwen2.5:7B",
+        "program": "N*S:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-S-U:F",
+        "source": "Qwen2.5:7B",
+        "program": "S-U:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-N+S:B",
+        "source": "Qwen2.5:7B",
+        "program": "N+S:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-N+S:L",
+        "source": "Qwen2.5:7B",
+        "program": "N+S:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-S+W:B",
+        "source": "Qwen2.5:7B",
+        "program": "S+W:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-S+W:F",
+        "source": "Qwen2.5:7B",
+        "program": "S+W:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-S+W:L",
+        "source": "Qwen2.5:7B",
+        "program": "S+W:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-S*W:B",
+        "source": "Qwen2.5:7B",
+        "program": "S*W:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-S*W:F",
+        "source": "Qwen2.5:7B",
+        "program": "S*W:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-S*W:L",
+        "source": "Qwen2.5:7B",
+        "program": "S*W:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-S+U:F",
+        "source": "Qwen2.5:7B",
+        "program": "S+U:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-S+U:B",
+        "source": "Qwen2.5:7B",
+        "program": "S+U:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-F+S:F",
+        "source": "Qwen2.5:7B",
+        "program": "F+S:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-S*T:F",
+        "source": "Qwen2.5:7B",
+        "program": "S*T:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-S-U:L",
+        "source": "Qwen2.5:7B",
+        "program": "S-U:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-S/U:L",
+        "source": "Qwen2.5:7B",
+        "program": "S/U:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    },
+    {
+      "rule": {
+        "name": "K-A+S:F",
+        "source": "Qwen2.5:7B",
+        "program": "A+S:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "accepted": true
+    }
+  ],
+  "hardware": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "initialBest": 150,
+  "elite": {
+    "name": "SPT-v1",
+    "source": "人工",
+    "program": null,
+    "shortest": 1,
+    "earliest": 0,
+    "remaining": 0,
+    "urgent": 0
+  },
+  "elapsed": 11.765623100000084,
+  "size": 28,
+  "validRate": 1.0,
+  "library": [
+    {
+      "rule": {
+        "name": "SPT-v1",
+        "source": "人工",
+        "program": null,
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:27.617957+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "EDD-v1",
+        "source": "人工",
+        "program": null,
+        "shortest": 0,
+        "earliest": 1,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:27.841057+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "MOR-v1",
+        "source": "人工",
+        "program": null,
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 1,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:28.052464+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "急单优先-v1",
+        "source": "人工",
+        "program": null,
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 1
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:28.254425+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-N+S:F",
+        "source": "Qwen2.5:7B",
+        "program": "N+S:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:28.609718+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-N*S:F",
+        "source": "Qwen2.5:7B",
+        "program": "N*S:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:28.809750+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-N*S:B",
+        "source": "Qwen2.5:7B",
+        "program": "N*S:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:29.005639+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-N*S:L",
+        "source": "Qwen2.5:7B",
+        "program": "N*S:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:29.196519+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-S-U:F",
+        "source": "Qwen2.5:7B",
+        "program": "S-U:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:29.394240+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-N+S:B",
+        "source": "Qwen2.5:7B",
+        "program": "N+S:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:29.586932+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-N+S:L",
+        "source": "Qwen2.5:7B",
+        "program": "N+S:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:29.777369+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-S+W:B",
+        "source": "Qwen2.5:7B",
+        "program": "S+W:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:29.968767+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-S+W:F",
+        "source": "Qwen2.5:7B",
+        "program": "S+W:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:30.169153+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-S+W:L",
+        "source": "Qwen2.5:7B",
+        "program": "S+W:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:30.364611+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-S*W:B",
+        "source": "Qwen2.5:7B",
+        "program": "S*W:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:30.556988+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-S*W:F",
+        "source": "Qwen2.5:7B",
+        "program": "S*W:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:30.754852+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-S*W:L",
+        "source": "Qwen2.5:7B",
+        "program": "S*W:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:30.991049+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-S+U:F",
+        "source": "Qwen2.5:7B",
+        "program": "S+U:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:31.221454+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-S+U:B",
+        "source": "Qwen2.5:7B",
+        "program": "S+U:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:31.447575+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-F+S:F",
+        "source": "Qwen2.5:7B",
+        "program": "F+S:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:31.666369+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-S*T:F",
+        "source": "Qwen2.5:7B",
+        "program": "S*T:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:31.869726+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-S-U:L",
+        "source": "Qwen2.5:7B",
+        "program": "S-U:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:32.077728+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-S/U:L",
+        "source": "Qwen2.5:7B",
+        "program": "S/U:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:32.283611+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "K-A+S:F",
+        "source": "Qwen2.5:7B",
+        "program": "A+S:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:32.493559+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "Live1-10",
+        "source": "Qwen2.5:7B",
+        "program": "T-S:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:35.159542+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "Live1-11",
+        "source": "Qwen2.5:7B",
+        "program": "S-T:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:35.378718+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "Live1-20",
+        "source": "Qwen2.5:7B",
+        "program": "T-A:L",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:37.213921+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "Live1-30",
+        "source": "Qwen2.5:7B",
+        "program": "S+T:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 150,
+      "created": "2026-12-15T06:36:39.160525+00:00",
+      "version": 2
+    }
+  ],
+  "within60": 1.0
+}

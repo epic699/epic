@@ -44,6 +44,19 @@ public static class FactoryGUI
     {
         return new GUIStyle(GUI.skin.label){font=font,fontSize=size,normal={textColor=muted?Muted:new Color(.90f,.92f,.93f)}};
     }
+    public static Rect Workspace(float bottom)
+    {
+        float scale=Mathf.Clamp((bottom-142f)/722f,.05f,1872f/1528f);
+        return new Rect(960-764*scale,121+(bottom-142-722*scale)/2,1528*scale,722*scale);
+    }
+    // All console pages share the same margins, central gutter and input coordinates.
+    public static void Columns(float bottom,float split)
+    {
+        Rect r=Workspace(bottom);
+        GUI.matrix*=Matrix4x4.TRS(r.position,Quaternion.identity,Vector3.one*(r.width/1528));
+        Panel(new Rect(0,0,split-8,722));
+        Panel(new Rect(split+8,0,1520-split,722));
+    }
     public static void Panel(Rect rect)
     {
         if(panelStyle==null)panelStyle=new GUIStyle{normal={background=Background(new Color(.075f,.09f,.105f,.95f))},border=new RectOffset(6,6,6,6)};

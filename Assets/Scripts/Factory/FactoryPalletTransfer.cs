@@ -192,7 +192,7 @@ public partial class FactoryPalletTransfer : MonoBehaviour
         string error=DeliveryError(area,held,out _,out _,out _,out bool queued);
         var state=error!=null?FactoryPlacementPreview.State.Blocked
             :queued || DockDistance(held,area)>DockRange?FactoryPlacementPreview.State.Approach:FactoryPlacementPreview.State.Ready;
-        area.guidance.Show(held.groundOnly?area.preview:area.trayPreview,state);
+        area.guidance.Show(held.groundOnly?area.preview:area.trayPreview,state,held);
     }
 
     public int AreaOf(FactoryMachineStation station)

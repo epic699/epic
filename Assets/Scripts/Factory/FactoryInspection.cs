@@ -282,15 +282,19 @@ public sealed class FactoryInspection : MonoBehaviour
     {
         var keyboard=Keyboard.current;
         if(keyboard==null)return;
-        if(keyboard.f10Key.wasPressedThisFrame)expanded=!expanded;
-        if(!expanded)return;
+        if(keyboard.f10Key.wasPressedThisFrame)
+        {
+            if(DirectFactoryControls.ConsoleVisible)line.GetComponent<DirectFactoryControls>()?.ShowMonitor(!DirectFactoryControls.MonitorVisible);
+            else expanded=!expanded;
+        }
+        if(!expanded || DirectFactoryControls.ConsoleVisible)return;
         if(keyboard.rightBracketKey.wasPressedThisFrame)selected++;
         if(keyboard.leftBracketKey.wasPressedThisFrame)selected--;
         if(keyboard.iKey.wasPressedThisFrame)ScanNow();
     }
     void OnGUI()
     {
-        if(!line || Application.isBatchMode || DirectFactoryControls.MonitorVisible || (!expanded && Count==0 && line.ControlError==null))return;
+        if(!line || Application.isBatchMode || DirectFactoryControls.ConsoleVisible || (!expanded && Count==0 && line.ControlError==null))return;
         if(!font)font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",20);
         GUI.depth=-100;
         float w=Mathf.Min(Screen.width-20,610);

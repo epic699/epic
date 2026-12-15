@@ -38,7 +38,15 @@ public sealed class FactoryItemSocket : MonoBehaviour
 
     void Awake() => generatedId=FactoryObjectIdentity.PathFor(transform);
 
-    public bool Accepts(FactoryCarryable item) => item && !item.groundOnly && item.Kind==accepts;
+    public bool IsOutput {get;private set;}
+    internal void ConfigureOutput(int id)
+    {
+        accepts=FactoryCarryable.ItemKind.RawMaterial;
+        slotId=$"FG-{id:00}";
+        IsOutput=true;
+        canRecoverHere=false;
+    }
+    public bool Accepts(FactoryCarryable item) => item && !item.groundOnly && item.Kind==accepts && (!IsOutput || item.IsFinishedPart);
 
     public bool CanReceive(FactoryCarryable item)
     {
@@ -119,8 +127,22 @@ internal sealed class FactoryPlacementPreview
     State state;
     readonly MaterialPropertyBlock tint=new MaterialPropertyBlock();
 
-    public void Show(GameObject model,State next)
+    public void Show(GameObject model,State next,FactoryCarryable tray=null)
     {
+        // Keep the authored dock pose and hologram material. Copy only the visible tooling.
+        if(model && tray && !tray.groundOnly && next!=State.Hidden && !model.transform.Find("SingleSlot"))
+        {
+            var old=model.transform.Find("_0261_SA02");
+            var source=tray.transform.Find("SingleSlot");
+            var surface=old?old.GetComponentInChildren<MeshRenderer>(true):null;
+            if(source && surface)
+            {
+                var view=Object.Instantiate(source,model.transform,false);
+                view.name=source.name;
+                foreach(var r in view.GetComponentsInChildren<MeshRenderer>())r.sharedMaterial=surface.sharedMaterial;
+                old.gameObject.SetActive(false);
+            }
+        }
         if(current==model && state==next && (!model || model.activeSelf==(next!=State.Hidden)))return;
         if(current && current!=model)current.SetActive(false);
         current=model;

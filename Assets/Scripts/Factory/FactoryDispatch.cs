@@ -9,7 +9,7 @@ public sealed class FactoryDispatch
         public readonly string Number;
         public readonly List<Job> Jobs=new List<Job>();
         public readonly double Arrival;
-        public readonly bool Urgent;
+        public bool Urgent {get;internal set;}
         public int Delivered=>Jobs.Count(j=>j.Claimed);
         public Ticket(int serial,int count,double arrival,bool urgent)
         {
@@ -22,16 +22,18 @@ public sealed class FactoryDispatch
 
     public sealed class Job
     {
+        internal int Rank=int.MaxValue;
         public string Code {get;internal set;}
         public FactoryMachineStation Station {get;internal set;}
         public FactoryCarryable Material {get;internal set;}
         public FactoryCarryable Tray {get;internal set;}
         public bool Committed {get;internal set;}
         public bool Finished {get;internal set;}
+        public bool Delivered {get;internal set;}
         public bool Claimed {get;internal set;}
         public bool Suspended {get;internal set;}
         public bool Editable=>!Suspended && !Committed && !Finished && !Claimed;
-        public string State=>Suspended?"巡检挂起":Claimed?"已领取":Finished?"已加工 · 待领取":
+        public string State=>Suspended?"巡检挂起":Delivered?"已交付":Claimed?"已领取 · 待上架":Finished?"已加工 · 待领取":
             Committed?(!Station || Station.HasFault?"故障 · 等待退盘":Station.State==FactoryStationState.Processing?"加工中":"转运中"):
             Station && Station.HasFault?"故障 · 请改派":!Station?"待指定机床":Material?"已装夹 · 待送料":"待装夹";
     }
@@ -40,12 +42,84 @@ public sealed class FactoryDispatch
     readonly List<Ticket> tickets=new List<Ticket>();
     readonly Dictionary<string,Job> byMaterial=new Dictionary<string,Job>();
     public IReadOnlyList<Ticket> Tickets=>tickets;
+    public FactorySchedule.Rule ActiveRule {get;private set;}
+    public void Priority(Ticket t)
+    {
+        if(!tickets.Contains(t)||!t.Jobs.Any(j=>j.Editable))return;
+        var cmd=line.Commands.Submit("Priority","OriginalComputer",t.Number,null);
+        if(!cmd.Accepted)return;
+        t.Urgent=!t.Urgent;
+        line.Commands.Complete(cmd,null);
+        line.Record("Priority","OriginalComputer",t.Number,t.Urgent?"加急":"普通");
+        dirty=true;
+    }
+    bool dirty;
+    int offlineMask;
+    int OfflineMask()
+    {
+        int mask=0;
+        foreach(var station in line.AllStations)if(station.HasFault)mask|=1<<station.id;
+        return mask;
+    }
+    void CheckChanges()
+    {
+        if(ActiveRule==null || !line.Running || line.Paused || line.Failed || line.ControlError!=null)return;
+        int mask=OfflineMask();
+        if(!dirty && mask==offlineMask)return;
+        var timer=System.Diagnostics.Stopwatch.StartNew();
+        offlineMask=mask;
+        dirty=false;
+        var input=FactorySchedulePanel.Snapshot(line);
+        if(input.jobs.Length>100 || input.jobs.Any(j=>j.route[0].options.Length==0))
+        {
+            line.Record("ScheduleWait",ActiveRule.name,"Line","超出现场上限或无兼容机床");
+            return;
+        }
+        var plan=FactorySchedule.Run(input,ActiveRule);
+        if(plan.waiting.Length>0)
+        {
+            line.Record("ScheduleWait",ActiveRule.name,"Line","无可用机床 "+string.Join(",",plan.waiting));
+            return;
+        }
+        int n=Apply(plan);
+        line.Record("ScheduleUpdate",ActiveRule.name,"Line",$"更新 {n} 件，检测到提交 {timer.Elapsed.TotalMilliseconds:F2} ms");
+    }
+    public void Manual()
+    {
+        ActiveRule=null;
+        foreach(var t in tickets)foreach(var j in t.Jobs)j.Rank=int.MaxValue;
+    }
+    public int Apply(FactorySchedule.Result plan)
+    {
+        if(line.ControlError!=null||line.Failed||line.Finished||plan.waiting.Length!=0)return 0;
+        var map=tickets.SelectMany(t=>t.Jobs).ToDictionary(j=>j.Code);
+        Manual();
+        ActiveRule=plan.rule;
+        offlineMask=OfflineMask();
+        dirty=false;
+        int count=0;
+        foreach(var bar in plan.bars)
+        {
+            if(bar.step!=1||!map.TryGetValue(bar.job,out var j)||!j.Editable)continue;
+            var m=line.AllStations.FirstOrDefault(x=>x.id+1==bar.machine);
+            if(!Assign(j,m,"Schedule/"+plan.rule.name))continue;
+            j.Rank=count++;
+            line.Record("ScheduleDecision",plan.rule.name,j.Code,UnityEngine.JsonUtility.ToJson(bar));
+        }
+        return count;
+    }
     // Urgency precedes assignment. Within a priority, prefer a job with a usable
     // manual assignment and preserve arrival order for equivalent jobs.
     public Job Next
     {
         get
         {
+            if(ActiveRule!=null)
+            {
+                var chosen=tickets.SelectMany(t=>t.Jobs).Where(j=>j.Editable && !j.Material &&
+                    j.Rank<int.MaxValue && j.Station && !j.Station.HasFault).OrderBy(j=>j.Rank).FirstOrDefault();
+                if(chosen!=null)return chosen;
+            }
             Job best=null;
             int priority=-1;
             foreach(var ticket in tickets)
@@ -64,6 +138,7 @@ public sealed class FactoryDispatch
     public FactoryDispatch(FactoryProductionLine line)
     {
         this.line=line;
+        line.FrameCompleted+=CheckChanges;
         tickets.Add(new Ticket(1,line.Target,0,false));
     }
 
@@ -75,6 +150,7 @@ public sealed class FactoryDispatch
         int target=line.Target+quantity;
         var ticket=new Ticket(tickets.Count+1,quantity,line.Simulation.Now,urgent);
         tickets.Add(ticket);
+        dirty=true;
         line.Target+=quantity;
         line.Simulation.Order?.Append(quantity);
         if(!line.Commands.Complete(receipt,tickets.Contains(ticket) && ticket.Jobs.Count==quantity && line.Target==target &&
@@ -89,12 +165,13 @@ public sealed class FactoryDispatch
     public bool Assign(Job job,FactoryMachineStation station,string source="OriginalComputer")
     {
         bool rejected=job==null || !job.Editable || line.Finished || !station || station.HasFault
-            || !line.AllStations.Contains(station) || !station.Supports(job.Material?job.Material.Operation:0)
+            || !line.AllStations.Contains(station) || !line.Compatible(job,job.Material?job.Material.Operation:0,station)
             || !tickets.Any(t=>t.Jobs.Contains(job));
         string reason=rejected?"工单不可派工或机床不可用":job.Tray?station.PalletError(job.Tray,true):null;
         var receipt=line.Commands.Submit("AssignOperation",source,job?.Code??"Line",reason);
         if(!receipt.Accepted)return false;
         var before=job.Station?job.Station.name:"未分配";
+        if(ActiveRule!=null && !source.StartsWith("Schedule/"))Manual();
         job.Station=station;
         if(!line.Commands.Complete(receipt,job.Station==station && !job.Station.HasFault?null:"派工回读不一致"))return false;
         line.Record("AssignOperation",source,job.Code,before+" → "+station.name);

@@ -50,6 +50,16 @@ public class FactoryMachineStation : MonoBehaviour
     public string Capabilities=>string.Join(" / ",supportedOperations.Select(step=>(step+1).ToString()));
     public bool HasFault=>Unavailable || line.faults.Blocked(FactoryFaultKind.DoorSensor,id);
 
+    public bool Maintenance {get;private set;}
+    public void SetMaintenance(bool value)
+    {
+        if(value && (HasFault || State!=FactoryStationState.Idle || machine.IsBusy || Pallet))return;
+        if(!value && !Maintenance)return;
+        SetUnavailable(value,"Maintenance");
+        if(Unavailable!=value)return;
+        Maintenance=value;
+        line.Record("Maintenance","OriginalComputer",name,value?"开始维护":"结束维护");
+    }
     public void SetUnavailable(bool offline)=>SetUnavailable(offline,"OriginalComputer");
     internal void SetUnavailable(bool offline,string source)
     {
@@ -58,6 +68,7 @@ public class FactoryMachineStation : MonoBehaviour
             line.Finished?"订单已结束":null);
         if(!command.Accepted)return;
         Unavailable=offline;
+        if(!offline)Maintenance=false;
         if(!offline)line.Experiment.Restored(this);
         if(offline && machine.IsBusy && (State==FactoryStationState.Loading || State==FactoryStationState.Processing))
             ReturnUnfinished=true;

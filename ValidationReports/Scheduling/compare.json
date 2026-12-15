@@ -1,0 +1,82 @@
+[
+  {
+    "path": "ValidationReports/Scheduling/42.json",
+    "rule": 0,
+    "makespan": 74052,
+    "planned": 643440,
+    "actual": 642469,
+    "utilization": 0.8675916923243127,
+    "wallSeconds": 0.11047000000007756,
+    "gapToBestOfFour": 0.0
+  },
+  {
+    "path": "ValidationReports/Scheduling/42.json",
+    "rule": 1,
+    "makespan": 93194,
+    "planned": 714240,
+    "actual": 713269,
+    "utilization": 0.7653593578985771,
+    "wallSeconds": 0.11727059999975609,
+    "gapToBestOfFour": 0.25849403122130393
+  },
+  {
+    "path": "ValidationReports/Scheduling/42.json",
+    "rule": 2,
+    "makespan": 82079,
+    "planned": 709980,
+    "actual": 709009,
+    "utilization": 0.8638129119506817,
+    "wallSeconds": 0.12024120000023686,
+    "gapToBestOfFour": 0.10839680224706963
+  },
+  {
+    "path": "ValidationReports/Scheduling/42.json",
+    "rule": 3,
+    "makespan": 90146,
+    "planned": 720060,
+    "actual": 719089,
+    "utilization": 0.7976937412641715,
+    "wallSeconds": 0.10574380000025485,
+    "gapToBestOfFour": 0.2173337654621077
+  },
+  {
+    "path": "ValidationReports/Scheduling/43.json",
+    "rule": 0,
+    "makespan": 301438,
+    "planned": 1273620,
+    "actual": 1273892,
+    "utilization": 0.8452099602571673,
+    "wallSeconds": 0.12662920000002487,
+    "gapToBestOfFour": 0.0
+  },
+  {
+    "path": "ValidationReports/Scheduling/43.json",
+    "rule": 1,
+    "makespan": 321632,
+    "planned": 1369500,
+    "actual": 1369772,
+    "utilization": 0.8517635061187941,
+    "wallSeconds": 0.12411310000015874,
+    "gapToBestOfFour": 0.06699221730505112
+  },
+  {
+    "path": "ValidationReports/Scheduling/43.json",
+    "rule": 2,
+    "makespan": 316174,
+    "planned": 1384440,
+    "actual": 1384712,
+    "utilization": 0.8759176908917242,
+    "wallSeconds": 0.13619109999990542,
+    "gapToBestOfFour": 0.04888567466610049
+  },
+  {
+    "path": "ValidationReports/Scheduling/43.json",
+    "rule": 3,
+    "makespan": 333772,
+    "planned": 1364160,
+    "actual": 1364432,
+    "utilization": 0.8175832604292751,
+    "wallSeconds": 0.12093659999982265,
+    "gapToBestOfFour": 0.10726583907801936
+  }
+]
