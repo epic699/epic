@@ -4,18 +4,21 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 MODEL='qwen2.5:7b'
-LANG=('最小化全体完工秒数，越小越好。规则如 W+S:F，冒号前得分最高的工件先做。'
+LANG=('最小化全体完工秒数，越小越好。规则如 W+S:F，最多两个运算符且从左到右计算，冒号前得分最高的工件先做。'
       'W剩余总工时 N剩余工序 S短工时 U急单 A订单等待 T交期紧迫 F机床稀缺 D长工时。'
       '/表示除以(1+右项)。冒号后机床策略 F最快 L累计负载最低 B负载加工时最低。')
 BASE={'SPT-v1':'S','EDD-v1':'T','MOR-v1':'N','急单优先-v1':'U'}
 def code(r):
     return r['rule'].get('program') or BASE[r['rule']['name']]
 
-def programs():
+def programs(deep=False):
     for a,b in itertools.permutations('WNSUATFD',2):
         for op,m in itertools.product('+-*/','FLB'):
             if op in '+*' and a>b:continue
             yield a+op+b+':'+m
+            if deep:
+                for c in 'UFT':
+                    if c not in (a,b):yield a+op+b+'+'+c+':'+m
 
 def ask(prompt,schema,seed,timeout):
     data=dict(model=MODEL,stream=False,prompt=LANG+prompt,format=schema,
@@ -30,7 +33,10 @@ def compare(a,b):
         return {bar['job']:bar['end'] for bar in r['bars']}
     x,y=ends(a),ends(b)
     j=max(x,key=lambda k:abs(x[k]-y[k]))
-    return (f"{code(a)} 总时长 {a['makespan']} 秒，{code(b)} 总时长 {b['makespan']} 秒。"
+    def trace(r):
+        bar=max((v for v in r['bars'] if v['job']==j),key=lambda v:v['end'])
+        return f"机床{bar['machine']} 开始{bar['start']} 物流{bar['handling']}秒"
+    return (f"以下是观测，原因只是假设。{trace(a)} 对比 {trace(b)}。{code(a)} 总时长 {a['makespan']} 秒，{code(b)} 总时长 {b['makespan']} 秒。"
             f"工件 {j} 分别在 {x[j]}、{y[j]} 秒完工。")
 
 def evolve(path,rounds,local,run,save,out,*,ablate=False,seeds=(),seed=42,discover=False):
@@ -163,13 +169,13 @@ def evolve(path,rounds,local,run,save,out,*,ablate=False,seeds=(),seed=42,discov
             if title!='集体' and valid:
                 memory.append(f"{title} {row['reflection']} 实测 "+','.join(f"{code(r)}={r['makespan']}" for r in valid))
             return valid
-        universe=list(programs())
+        universe=list(programs(deep=True))
         def genes(r):return set(code(r)[:3:2])
         def crosses(r,s):
             return [p for p in universe if set(p[:3:2])&genes(r) and set(p[:3:2])&genes(s)]
         def nearby(r):
             if len(code(r))==1:return [p for p in universe if code(r) in p[:3:2]]
-            return [p for p in universe if sum(x!=y for x,y in zip(p,code(r)))==1]
+            return [p for p in universe if len(p)==len(code(r)) and sum(x!=y for x,y in zip(p,code(r)))==1]
         step=1
         cross=crosses(a,b)
         # Disjoint menus prevent identical siblings.

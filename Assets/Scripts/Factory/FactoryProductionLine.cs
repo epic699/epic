@@ -8,6 +8,15 @@ public class FactoryProductionLine : MonoBehaviour
 {
     public FactoryMachineStation[] stations;
     public FactoryRobotExecutor mover;
+    internal RobotGrabController[] Arms=Array.Empty<RobotGrabController>();
+    public RobotGrabController DamagedArm=>Array.Find(Arms,r=>r && r.IsDamaged) ??
+        (mover.robot.IsDamaged?mover.robot:null);
+    public string ArmName(RobotGrabController robot)
+    {
+        int index=Array.IndexOf(Arms,robot);
+        return index<0?"机械臂":$"{index+1} 号机械臂";
+    }
+    bool pausedByRobot;
     public FactoryFaultManager faults;
     public GameObject blankTemplate,shaftTemplate;
     public Transform partsRoot;
@@ -253,6 +262,7 @@ public class FactoryProductionLine : MonoBehaviour
     public bool StepSimulation(string source)
     {
         if(ControlError!=null)return Reply("StepSimulation",source,false,ControlError);
+        if(DamagedArm)return Reply("StepSimulation",source,false,"请先修复机械臂");
         if(!Paused || Failed)return Reply("StepSimulation",source,false,"仿真须处于暂停状态");
         if(!Simulation.HasPendingActions)return Reply("StepSimulation",source,false,"当前没有待推进的事件");
         var command=Commands.Submit("StepSimulation",source,"Line");
@@ -279,6 +289,7 @@ public class FactoryProductionLine : MonoBehaviour
         if(Failed)return Reply("StartOrder",source,false,"已安全停止，请检查原因后重新开始");
         if(Running)return Reply("StartOrder",source,false,"订单已在运行，不能重复启动");
         if(Finished)return Reply("StartOrder",source,false,"订单已完成，请重新开始");
+        if(DamagedArm)return Reply("StartOrder",source,false,ArmName(DamagedArm)+"故障，请双击修复");
         if(usePalletOrder)return StartPalletOrder(source);
         var railRobots=mover.carriage.parent.GetComponentsInChildren<RobotGrabController>();
         if(railRobots.Length!=1 || railRobots[0]!=mover.robot || !mover.robot.isActiveAndEnabled || !mover.robot.transform.IsChildOf(mover.carriage))return Reply("StartOrder",source,false,"轨道机械臂配置异常：仅允许一套活动机械臂，请重新打开主场景");
@@ -432,6 +443,7 @@ public class FactoryProductionLine : MonoBehaviour
     {
         if(ControlError!=null)return Reply(pause?"Pause":"Resume",source,false,ControlError);
         if(!CanPauseSimulation)return Reply(pause?"Pause":"Resume",source,false,Failed?"安全停止不能直接继续，请检查原因后重新开始":"当前没有运行中的仿真动作");
+        if(!pause && DamagedArm)return Reply("Resume",source,false,"请先修复机械臂");
         if(Paused==pause)return Reply(pause?"Pause":"Resume",source,false,pause?"订单已经暂停":"订单已经在运行");
         var command=Commands.Submit(pause?"Pause":"Resume",source,"Line");
         Paused=pause;Simulation.Paused=pause;Time.timeScale=pause?0:1;if(pause)GetComponent<FactoryMachiningAudio>()?.Silence();
@@ -456,15 +468,25 @@ public class FactoryProductionLine : MonoBehaviour
         var okay=Commands.Complete(command,WorkflowTiming.PlaybackSpeed==speed?null:"倍速回读不一致");
         return Reply("SetSpeed",source,okay,okay?"演示倍速已设为 "+speed+"×":"倍速回读不一致");
     }
-    public bool ToggleRobotFault(string source="API")
+    public bool ToggleRobotFault(string source="API")=>ToggleArmFault(mover.robot,source);
+    public bool ToggleArmFault(RobotGrabController robot,string source)
     {
+        if(!robot || (robot!=mover.robot && !Arms.Contains(robot)))return false;
         if(ControlError!=null)return Reply("RobotFault",source,false,ControlError);
         if(Failed)return Reply("RobotFault",source,false,"安全停止后不能直接复位，请检查原因后重新开始");
-        bool requested=!mover.robot.IsDamaged;
-        var command=Commands.Submit("RobotFault",source,mover.carriage.name);
-        mover.robot.ToggleDamage();
-        bool okay=Commands.Complete(command,mover.robot.IsDamaged==requested?null:"故障状态回读不一致");
-        return Reply("RobotFault",source,okay,okay?(requested?"机械臂故障已置入，运动联锁保持":"机械臂故障已复位"):"故障状态回读不一致");
+        bool requested=!robot.IsDamaged;
+        string name=ArmName(robot);
+        var command=Commands.Submit("RobotFault",source,name);
+        robot.ToggleDamage();
+        bool okay=Commands.Complete(command,robot.IsDamaged==requested?null:"故障状态回读不一致");
+        if(!okay)return Reply("RobotFault",source,false,"故障状态回读不一致");
+        if(requested && Running && !Paused)pausedByRobot=SetPaused(true,source);
+        if(!requested && pausedByRobot && !DamagedArm)
+        {
+            pausedByRobot=false;
+            if(Paused)SetPaused(false,source);
+        }
+        return Reply("RobotFault",source,true,name+(requested?"已损坏，再次双击修复":"已修复"));
     }
     public bool ResolveAlarm(FactoryAlarm alarm,int choice,string source="API")
     {

@@ -5,14 +5,17 @@ using System.Collections.Generic;
 // Pure data shared by the console and the isolated evaluator. Times in seconds.
 public static class FactorySchedule
 {
-    [Serializable] public class Option { public int machine; public double seconds,handling; }
-    [Serializable] public class Operation { public Option[] options; public double delta,handling; }
+    // Seconds, rounded from the 12-part SPT calibration trace. Split times are design values.
+    public const double Load=49,Store=16,Retrieve=34,Finish=47,ArmLeg=42,Pickup=8;
+    [Serializable] public class Option { public int machine,area; public double seconds,handling,setup; }
+    [Serializable] public class Operation { public Option[] options; public double delta,handling; public bool prepare; }
     [Serializable] public class Job { public string id; public double arrival,due; public bool urgent; public Operation[] route; }
     [Serializable] public class Machine { public int id; public double busy; public bool offline; }
     [Serializable] public class Event { public double at; public string kind,job; public int machine; }
     [Serializable] public class Instance
     {
         public int seed;
+        public bool liveRoute;
         public double origin;
         public Machine[] machines;
         public Job[] jobs;
@@ -22,7 +25,7 @@ public static class FactorySchedule
     [Serializable] public class Rule
     {
         public string name,source,program;
-        // Program grammar: feature operator feature : machine policy. Legacy rules use weights.
+        // Program grammar: feature operator feature [operator feature] : machine policy. Legacy rules use weights.
         const string Features="WNSUATFD";
         static readonly string[] Terms={"剩余工时","剩余工序","短工时","急单","等待订单","交期紧迫","机床稀缺","长工时"};
         public double Priority(Job j,int step,double seconds,double now,bool rush)
@@ -43,21 +46,25 @@ public static class FactorySchedule
                     default:return seconds/1800;
                 }
             }
-            var a=Feature(program[0]);var b=Feature(program[2]);
-            switch(program[1]){case '+':return a+b;case '-':return a-b;case '*':return a*b;default:return a/(1+b);}
+            double Apply(double a,char op,double b) {
+            switch(op){case '+':return a+b;case '-':return a-b;case '*':return a*b;default:return a/(1+b);}
+            }
+            double value=Apply(Feature(program[0]),program[1],Feature(program[2]));
+            return program.Length==7?Apply(value,program[3],Feature(program[4])):value;
         }
         public double Cost(Option o,double load)
         {
-            if(string.IsNullOrEmpty(program)||program[4]=='F')return o.seconds+o.handling;
-            return program[4]=='L'?load:load+o.seconds+o.handling;
+            if(string.IsNullOrEmpty(program)||program[program.Length-1]=='F')return o.seconds+o.handling;
+            return program[program.Length-1]=='L'?load:load+o.seconds+o.handling;
         }
         public int shortest,earliest,remaining,urgent;
         public void Validate()
         {
             if(!string.IsNullOrEmpty(program))
             {
-                if(program.Length!=5||!Features.Contains(program[0])||!Features.Contains(program[2])||
-                    program[0]==program[2]||!"+-*/".Contains(program[1])||program[3]!=':'||!"FLB".Contains(program[4])||
+                if((program.Length!=5 && program.Length!=7)||
+                    (program.Length==7 && (!"+-*/".Contains(program[3])||!Features.Contains(program[4])))||!Features.Contains(program[0])||!Features.Contains(program[2])||
+                    program[0]==program[2]||!"+-*/".Contains(program[1])||program[program.Length-2]!=':'||!"FLB".Contains(program[program.Length-1])||
                     shortest!=0||earliest!=0||remaining!=0||urgent!=0)
                     throw new ArgumentException("Invalid scheduling program");
             }
@@ -67,8 +74,18 @@ public static class FactorySchedule
         }
         public double Score(Job j,int left,double duration) =>
             (j.urgent?urgent:0)+remaining*left-shortest*duration/60-earliest*j.due/3600;
+        string Expression()
+        {
+            string value=Terms[Features.IndexOf(program[0])];
+            for(int i=1;i<program.Length-2;i+=2)
+            {
+                string rhs=Terms[Features.IndexOf(program[i+1])];
+                value=program[i]=='/'?$"({value} / (1 + {rhs}))":$"({value} {program[i]} {rhs})";
+            }
+            return value;
+        }
         public string Explain()=>!string.IsNullOrEmpty(program)?
-            $"{name} · {source}    {Terms[Features.IndexOf(program[0])]} {program[1]} {(program[1]=='/'?"(1 + ":"")}{Terms[Features.IndexOf(program[2])]}{(program[1]=='/'?")":"")}    /    {(program[4]=='F'?"最快机床":program[4]=='L'?"累计负载最低":"累计负载与工时之和最低")}" : $"{name} · {source}   加急 × {urgent} + 剩余工序 × {remaining} − 工时(分) × {shortest} − 交期(时) × {earliest}   /   空闲机中优先短工时";
+            $"{name} · {source}    {Expression()}    /    {(program[program.Length-1]=='F'?"最快机床":program[program.Length-1]=='L'?"累计负载最低":"累计负载与工时之和最低")}" : $"{name} · {source}   加急 × {urgent} + 剩余工序 × {remaining} − 工时(分) × {shortest} − 交期(时) × {earliest}   /   空闲机中优先短工时";
     }
     public static Rule[] Baselines()=>new[]{
         new Rule{name="SPT-v1",source="人工",shortest=1},
@@ -166,9 +183,27 @@ public static class FactorySchedule
                 }
             });
         double operatorFree=0;
+        var bookings=new Dictionary<string,List<(double start,double end)>>();
+        var pallets=new Dictionary<string,string>();
+        double Reserve(double earliest,double duration,params string[] resources)
+        {
+            double start=earliest;
+            // Future returns must not prevent earlier work in a free gap.
+            foreach(var key in resources)if(!bookings.ContainsKey(key))bookings[key]=new List<(double,double)>();
+            double before;
+            do
+            {
+                before=start;
+                foreach(var key in resources)
+                foreach(var slot in bookings[key])
+                    if(start<slot.end && start+duration>slot.start)start=slot.end;
+            }while(start>before);
+            foreach(var key in resources)bookings[key].Add((start,start+duration));
+            return start+duration;
+        }
         while(true)
         {
-            var pool=ready.Where(id=>!held.Contains(id)).Select(id=>{
+            var pool=ready.Where(id=>!held.Contains(id) && (!input.liveRoute || pallets.ContainsKey(id) || pallets.Count<2)).Select(id=>{
                 var j=jobs[id];
                 var op=j.route[index[id]];
                 var pick=op.options.Where(o=>!machines[o.machine].busy&&!machines[o.machine].down)
@@ -210,7 +245,37 @@ public static class FactorySchedule
                 result.actual+=bar.actual;
                 result.planned+=bar.plan;
                 if(++index[id]<win.j.route.Length)ready.Add(id);
+                else pallets.Remove(id);
             };
+            if(input.liveRoute)
+            {
+                // Reserve each leg separately. The cart can leave during a cut.
+                if(!pallets.TryGetValue(id,out var pallet))
+                    pallets[id]=pallet=pallets.ContainsValue("P1")?"P2":"P1";
+                string robot="arm"+win.pick.area, dock="dock"+win.pick.area;
+                double t=clock.Now;
+                if(win.op.prepare)
+                {
+                    t=Reserve(t,Load-18,"operator","hoist",pallet);
+                    t=Reserve(t,18,"operator","cart","inlet",pallet);
+                    t=Reserve(t,Store,"stacker","inlet",pallet);
+                    t=Reserve(t,Retrieve-12,"stacker","outlet",pallet);
+                    t=Reserve(t,12,"operator","cart","outlet",pallet);
+                }
+                t=Reserve(t,bar.handling,"operator","cart",dock,pallet);
+                t=Reserve(t,ArmLeg,robot,dock,pallet);
+                t=Reserve(t,win.pick.setup+bar.actual,pallet);
+                t=Reserve(t,ArmLeg,robot,dock,pallet);
+                t=Reserve(t,Pickup,"operator","cart",dock,pallet);
+                if(index[id]+1==win.j.route.Length)
+                {
+                    t=Reserve(t,bar.handling,"operator","cart",pallet);
+                    t=Reserve(t,Finish,"operator","hoist","rack",pallet);
+                }
+                bar.handling=t-clock.Now-bar.actual;
+                resource.timer=After(t-clock.Now,"Operation",id,resource.finish);
+                continue;
+            }
             double wait=bar.handling>0?Math.Max(0,operatorFree-clock.Now):0;
             if(bar.handling>0)operatorFree=clock.Now+wait+bar.handling;
             resource.timer=After(wait+bar.handling+bar.actual,"Operation",id,resource.finish);

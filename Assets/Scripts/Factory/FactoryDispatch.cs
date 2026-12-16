@@ -66,11 +66,13 @@ public sealed class FactoryDispatch
         if(ActiveRule==null || !line.Running || line.Paused || line.Failed || line.ControlError!=null)return;
         int mask=OfflineMask();
         if(!dirty && mask==offlineMask)return;
+        var tracked=tickets.SelectMany(t=>t.Jobs).Where(j=>j.Committed && !j.Finished).ToDictionary(j=>j,j=>j.Station);
+        line.Record("ReplanSnapshot",ActiveRule.name,"Line","锁定 "+string.Join(",",tracked.Keys.Select(j=>j.Code))+" / 待排 "+string.Join(",",tickets.SelectMany(t=>t.Jobs).Where(j=>j.Editable).Select(j=>j.Code)));
         var timer=System.Diagnostics.Stopwatch.StartNew();
         offlineMask=mask;
         dirty=false;
         var input=FactorySchedulePanel.Snapshot(line);
-        if(input.jobs.Length>100 || input.jobs.Any(j=>j.route[0].options.Length==0))
+        if(input.jobs.Length>100 || input.jobs.Any(j=>j.route.Any(o=>o.options.Length==0)))
         {
             line.Record("ScheduleWait",ActiveRule.name,"Line","超出现场上限或无兼容机床");
             return;
@@ -82,6 +84,7 @@ public sealed class FactoryDispatch
             return;
         }
         int n=Apply(plan);
+        if(tracked.Any(p=>p.Key.Station!=p.Value))throw new System.InvalidOperationException("重排改动已交接任务");
         line.Record("ScheduleUpdate",ActiveRule.name,"Line",$"更新 {n} 件，检测到提交 {timer.Elapsed.TotalMilliseconds:F2} ms");
     }
     public void Manual()

@@ -8,7 +8,11 @@ public static class FactoryRouteBatchValidation
     static FactoryProductionLine line;
     static int frame;
     static double started;
-    static bool edd,overflow;
+    static bool edd,overflow,stress,frozen,model;
+    static FactoryMachineStation interrupted;
+    static double restore;
+    static bool repaired;
+    static string expectedFirst,interruptedTray;
     static int last=-1;
     static Vector3 pausedAt;
     static Vector3 previous;
@@ -21,6 +25,9 @@ public static class FactoryRouteBatchValidation
     public static void RunBatch()
     {
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/FactoryLayout.unity");
+        stress=Environment.GetCommandLineArgs().Contains("-stress");
+        model=Environment.GetCommandLineArgs().Contains("-modelRule");
+        frozen=Environment.GetCommandLineArgs().Contains("-frozen");
         edd=Environment.GetCommandLineArgs().Contains("-edd");
         overflow=Environment.GetCommandLineArgs().Contains("-overflow");
         EditorApplication.update+=Tick;
@@ -52,13 +59,57 @@ public static class FactoryRouteBatchValidation
             if(++frame==1)
             {
                 CheckAisles();
+                CheckWorkspace();
                 cart=UnityEngine.Object.FindObjectsByType<FactoryCarryable>(FindObjectsSortMode.None)
                     .First(i=>i.groundOnly && i.enabled && i.transform.position.z<0);
-                var rule=FactorySchedule.Baselines()[edd?1:0];
+                var rule=frozen?new FactorySchedule.Rule{name="SW-v1",source="人工组合",program="S*W:F"}:FactorySchedule.Baselines()[edd?1:0];
+                if(model)
+                {
+                    int index=Array.IndexOf(Environment.GetCommandLineArgs(),"-modelRule");
+                    var path=Environment.GetCommandLineArgs()[index+1];
+                    rule=JsonUtility.FromJson<FactorySchedule.Rule>(System.IO.File.ReadAllText(path));
+                    rule.Validate();
+                    if(string.IsNullOrEmpty(rule.program))throw new Exception("缺少候选表达式");
+                    Debug.Log("AUTO PROGRAM "+rule.program+" "+rule.source);
+                }
+                var preview=FactorySchedule.Run(FactorySchedulePanel.Snapshot(line,true),rule);
+                if(preview.bars.Count!=24 || preview.waiting.Length>0)throw new Exception("全线预览工序不完整");
+                Debug.Log("AUTO preview "+preview.makespan);
                 line.Dispatch.Apply(FactorySchedule.Run(FactorySchedulePanel.Snapshot(line),rule));
-                demo.StartDemo();
+                if(Environment.GetCommandLineArgs().Contains("-takeover"))
+                {
+                    if(!line.StartOrder("ManualTest") || !demo.CanTakeOver)throw new Exception("人工订单启动失败");
+                    var order=line.Simulation.Order;
+                    line.Dispatch.Apply(FactorySchedule.Run(FactorySchedulePanel.Snapshot(line),FactorySchedule.Baselines()[0]));
+                    demo.StartDemo(rule);
+                    if(order!=line.Simulation.Order || demo.CanTakeOver)throw new Exception("重复启动订单");
+                    Debug.Log("AUTO takeover "+rule.name);
+                }
+                else demo.StartDemo();
+                if(Environment.GetCommandLineArgs().Contains("-armClicks"))CheckDoubleClick();
+                expectedFirst=line.Dispatch.Next?.Code;
                 if(!demo.Busy || line.Dispatch.ActiveRule!=rule)
                     throw new Exception(demo.Status+" / "+line.LastCommandMessage);
+            }
+            if(stress && !interrupted)
+            {
+                var m=line.AllStations.FirstOrDefault(x=>x.State==FactoryStationState.Processing && x.progress>.15f);
+                if(m)
+                {
+                    interrupted=m;
+                    interruptedTray=m.Pallet.ItemId;
+                    restore=line.Simulation.Now+30;
+                    m.SetUnavailable(true);
+                    if(!m.Unavailable || line.Dispatch.Add(1,true)==null || line.Dispatch.Add(1,true)==null)
+                        throw new Exception("故障或连续急单注入失败");
+                    demo.Delay();
+                    Debug.Log("AUTO interruption "+m.name);
+                }
+            }
+            if(stress && interrupted && !repaired && line.Simulation.Now>=restore)
+            {
+                interrupted.SetUnavailable(false);
+                repaired=!interrupted.Unavailable;
             }
             if(overflow && line.Target==12 && line.PlacedOutput==11 && line.Dispatch.Add(1,false)==null)
                 throw new Exception("追加订单失败");
@@ -88,12 +139,20 @@ public static class FactoryRouteBatchValidation
                 last=line.DeliveredCount;
                 Debug.Log("AUTO claimed="+last+" stock="+line.StockRemaining+" at="+line.Simulation.Now);
             }
-            if(line.Failed || line.Inspection.Detected>0 || line.Simulation.RejectedWrites>0 || line.Commands.FailedCount>0 ||
+            if(line.Failed || line.Inspection.Detected>0 || line.Simulation.RejectedWrites>0 || line.Commands.FailedCount>(stress && interrupted?1:0) ||
+                line.Commands.Failures.Any(r=>!stress || r.Command!="DeliverPallet" || r.Subject!=interruptedTray ||
+                    r.Reason==null || !r.Reason.StartsWith("本次加工中断")) ||
                 EditorApplication.timeSinceStartup-started>360 || frame>90000)
                 throw new Exception(line.Task+" / "+demo.Status+" / "+line.Inspection.LastCommandFailure+" / "+line.Log.DirectoryPath);
             if(demo.Busy)return;
             var used=line.AllStations.Count(m=>m.CompletedCount>0);
-            int target=overflow?13:12;
+            int target=stress?14:overflow?13:12;
+            if(stress && (!repaired || line.Commands.FailedCount!=1 ||
+                !line.Experiment.History.Any(c=>c.tray==interruptedTray && !c.completed) || line.Experiment.History.Count(c=>!c.completed)!=1 ||
+                line.Experiment.History.Count(c=>c.completed)!=target*2))throw new Exception("退盘重做数量不符");
+            var visuals=line.Dispatch.Tickets.SelectMany(t=>t.Jobs).Where(j=>j.Material && j.Material.ProductVisual)
+                .Select(j=>j.Material.ProductVisual.GetComponentInChildren<MeshFilter>(true).sharedMesh.name).Distinct().ToArray();
+            if(!stress && !overflow && visuals.Length!=3)throw new Exception("成品模型未按产品区分 "+string.Join(",",visuals));
             if(overflow && (line.Products.Count!=1 || line.Products.Records.Count(r=>r.dispatched)!=12))
                 throw new Exception("整架发运或复用失败");
             Debug.Log($"AUTO HOIST parallel={line.MaxParallelMachines} lifts={lifts} peakGap={peakGap:F5} peakPlate={peakPlate:F3}");
@@ -103,12 +162,64 @@ public static class FactoryRouteBatchValidation
                 !line.Finished || demo.Operations!=target*2 || line.PlacedOutput!=target || used<2)
                 throw new Exception("结单或派工不符 "+used+" "+line.CompletionError());
             var first=line.Products.Records[0].code;
-            if(first!=(edd?"MO-001-01":"MO-001-03"))throw new Exception("首件与策略不符 "+first);
+            if(first!=((frozen || model)?expectedFirst:edd?"MO-001-01":"MO-001-03"))throw new Exception("首件与策略不符 "+first);
             Debug.Log("AUTO FIRST "+first);
             Debug.Log("AUTO PASS "+line.Dispatch.ActiveRule.name+" "+string.Join(",",line.AllStations.Select(m=>m.CompletedCount)));
             EditorApplication.Exit(0);
         }
         catch(Exception e){Debug.LogError("AUTO FAIL "+e);EditorApplication.Exit(1);}
+    }
+
+    static void CheckDoubleClick()
+    {
+        var controls=line.GetComponent<DirectFactoryControls>();
+        var robots=UnityEngine.Object.FindObjectsByType<RobotGrabController>(FindObjectsSortMode.None);
+        if(robots.Length!=3 || !controls)throw new Exception("机械臂数量 "+robots.Length);
+        Physics.SyncTransforms();
+        Ray Pick(RobotGrabController robot)
+        {
+            foreach(var c in robot.GetComponentsInChildren<MeshRenderer>().OrderByDescending(c=>c.bounds.size.sqrMagnitude))
+            {
+                var ray=new Ray(c.bounds.center+Vector3.up*10,Vector3.down);
+                if(robot.PickingDistance(ray)<30)return ray;
+            }
+            throw new Exception("俯视无法选中 "+robot.name);
+        }
+        var rays=robots.Select(Pick).ToArray();
+        void Twice(int i){controls.RobotRay(rays[i]);controls.RobotRay(rays[i]);}
+        controls.RobotRay(rays[0]);controls.RobotRay(rays[1]);
+        if(line.DamagedArm)throw new Exception("跨机械臂误判双击");
+        Twice(0);Twice(1);Twice(2);
+        if(!line.Paused || robots.Any(r=>!r.IsDamaged))throw new Exception("故障未生效");
+        Twice(2);Twice(0);
+        if(!line.Paused || line.DamagedArm!=robots[1])throw new Exception("多臂故障提前恢复");
+        Twice(1);
+        if(line.DamagedArm || line.Paused)throw new Exception("修复后没有恢复");
+        line.SetPaused(true,"Validation");
+        Twice(0);Twice(0);
+        if(!line.Paused || line.DamagedArm)throw new Exception("修复覆盖手动暂停");
+        line.SetPaused(false,"Validation");
+        Debug.Log("AUTO three arm double-click PASS");
+    }
+
+    static void CheckWorkspace()
+    {
+        foreach(var size in new[]{new Vector2(1280,720),new Vector2(1366,768),new Vector2(1920,1080),
+            new Vector2(2560,1440),new Vector2(2560,1080),new Vector2(1600,1200)})
+        {
+            float bottom=size.y*1920/size.x-116;
+            Rect rect=FactoryGUI.Workspace(bottom);
+            if(rect.xMin<23.99f || rect.xMax>1896.01f || rect.yMin<120.99f || rect.yMax>bottom-20.99f)
+                throw new Exception("控制台超出可用空间 "+size);
+        }
+        var walker=UnityEngine.Object.FindAnyObjectByType<FirstPersonWalker>();
+        if(!walker)throw new Exception("缺少漫游控制器");
+        walker.SetFirstPerson(true);
+        if(!walker.IsFirstPerson || !Camera.main)throw new Exception("第一人称切换失败");
+        walker.SetFirstPerson(false);
+        if(walker.IsFirstPerson || !Camera.main)throw new Exception("总览切换失败");
+        Camera.main.enabled=false;
+        Debug.Log("AUTO layout bounds x6 and camera toggles PASS");
     }
 
     static GameObject crossing;
@@ -272,6 +383,20 @@ public static class FactoryRouteBatchValidation
             if(zones.Any(z=>z.WalkingFraction(from,to-from)<1) ||
                 !zones.Any(z=>z.WalkingFraction(to,Vector3.right*(x<0?-2:2))<1))
                 throw new Exception("通道或地轨边界错误 "+x);
+            // Diagonal input toward the rail must retain its component along the aisle.
+            foreach(int sign in new[]{-1,1})
+            {
+                var point=from+Vector3.forward*4;
+                var start=point;
+                for(int i=0;i<40;i++)
+                {
+                    var step=new Vector3(Mathf.Sign(x)*.04f,-.01f,sign*.04f);
+                    foreach(var zone in zones)step=zone.Slide(point,step);
+                    point+=step;
+                }
+                if(Mathf.Abs(point.z-start.z-sign*1.6f)>.001f || Mathf.Abs(point.x-start.x)>.30f ||
+                    Mathf.Abs(point.y-start.y+.4f)>.001f)throw new Exception("贴轨移动受阻或越界 "+point);
+            }
             controller.enabled=false;
             player.transform.position=from;
             controller.enabled=true;

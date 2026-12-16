@@ -178,7 +178,7 @@ public sealed class FactoryRunLog
     }
     public bool Export()
     {
-        var snapshot=new Snapshot{context=context,runId=runId,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,target=line.Target,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed,playbackSpeed=WorkflowTiming.PlaybackSpeed,robotFault=line.mover.robot.IsDamaged,carriagePosition=line.mover.carriage.position,
+        var snapshot=new Snapshot{context=context,runId=runId,state=line.Status,created=line.CreatedCount,delivered=line.DeliveredCount,target=line.Target,runningSeconds=line.Elapsed,workflowSeconds=line.WorkflowElapsed,playbackSpeed=WorkflowTiming.PlaybackSpeed,robotFault=line.DamagedArm!=null,carriagePosition=line.mover.carriage.position,
             scene=line.gameObject.scene.path,unityVersion=Application.unityVersion,task=line.Task,consistencyError=line.StateConsistencyError()??"",heldPart=line.mover.Held?line.mover.Held.Id:"",directStockPickup=line.directStockPickup,faultExercise=line.faultsEnabled,faultSeed=line.SimulationSeed,
             logistics=line.Simulation.Snapshot(),machineLedger=line.Simulation.MachineSnapshot(),simulationSeconds=line.Simulation.Now,
             machiningCycles=line.Experiment.History.ToArray(),cycleRiskPercent=line.Experiment.Probability,

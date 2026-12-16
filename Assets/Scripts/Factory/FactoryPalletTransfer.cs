@@ -64,6 +64,7 @@ public partial class FactoryPalletTransfer : MonoBehaviour
 
     void Awake()
     {
+        if(line)line.Arms=new[]{arm1?.robot,arm2?.robot,arm3?.robot};
         ShowDockPreview(null);
         foreach(var arm in new[]{arm1,arm2,arm3})
         {

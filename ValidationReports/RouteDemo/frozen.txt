@@ -1,0 +1,4 @@
+AUTO HOIST parallel=2 lifts=51 peakGap=0.00001 peakPlate=1.666
+AUTO INTERLOCK parallelFrames=1724 yields=1 stopped=23 weak=1
+AUTO FIRST MO-001-02
+AUTO PASS SW-v1 12,0,0,7,0,0,5

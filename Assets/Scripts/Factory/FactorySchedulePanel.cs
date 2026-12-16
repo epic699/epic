@@ -43,7 +43,7 @@ public sealed class FactorySchedulePanel
                 UseShellExecute=false,CreateNoWindow=true});
             message="SeEvo 正在评测现场快照，原派工规则继续运行";
         }
-        catch(Exception e){message="启动失败，保留当前派工 · "+e.Message;}
+        catch(Exception e){message="请检查 Python 是否在 PATH，保留当前派工 · "+e.Message;}
     }
     [Serializable] class Scores { public double GP=0,GEP=0,SeEvo=0,fourBaseline=0; }
     [Serializable] class Trial { public int seed=0; public Scores scores=null; }
@@ -104,7 +104,7 @@ public sealed class FactorySchedulePanel
     void Training()
     {
         if(comparing){CompareTable();return;}
-        Label(26,184,356,online?"SeEvo    /    现场快照":ModelStart?"SeEvo    /    模型初始化":"SeEvo    /    基线训练",false,23);
+        Label(26,184,230,online?"SeEvo    /    现场快照":ModelStart?"SeEvo    /    模型初始化":"SeEvo    /    基线训练",false,19);
         if(Button(264,182,124,"算法对照"))LoadComparison();
         GUI.enabled=!online && worker==null;
         if(Button(400,182,178,ModelStart?"切换基线训练":"切换模型初始化"))
@@ -140,7 +140,7 @@ public sealed class FactorySchedulePanel
             Label(185,y,610,scores.Length>0?scores:"未生成有效候选");
             Label(805,y,250,$"{row.calls} 次请求     {row.elapsed:F1} s",true);
             string note=row.reflection??"本阶段未取得反思，详见报告";
-            Label(26,y+40,1030,"模型建议   "+(note.Length>51?note.Substring(0,50)+"…":note),true);
+            Label(26,y+40,1030,"原因假设   "+(note.Length>48?note.Substring(0,47)+"…":note),true);
         }
         Label(26,610,1030,"得分高者先加工    /    F 最快机床    L 累计负载最低    B 负载与工时之和最低    /    仅通过复评的候选可选",true,16);
     }
@@ -153,24 +153,28 @@ public sealed class FactorySchedulePanel
     Font font;
     static string Folder=>Path.Combine(Application.isEditor?Directory.GetCurrentDirectory():Application.persistentDataPath,"ValidationReports","Scheduling");
 
-    // The handoff scene has one machining step. Busy stations stay excluded until release.
-    public static Instance Snapshot(FactoryProductionLine line)
+    bool previewRoute;
+    public static Instance Snapshot(FactoryProductionLine line,bool preview=false)
     {
         double now=line.Simulation.Now;
         var stations=line.AllStations.OrderBy(m=>m.id).ToArray();
+        var demo=FactoryRouteDemo.For(line);
+        bool automatic=line.RouteMode || (preview && demo && (!line.Running || demo.CanTakeOver) && !line.Finished && !line.Failed);
+        if(automatic && !line.RouteMode)demo.PreparePreview();
         return new Instance{
-            seed=line.SimulationSeed,origin=now,
+            seed=line.SimulationSeed,origin=now,liveRoute=automatic,
             machines=stations.Select(m=>new Machine{id=m.id+1,offline=m.HasFault,
                 busy=m.State==FactoryStationState.Idle?0:Math.Max(.1,m.processSeconds*(1-Mathf.Clamp01(m.progress)))}).ToArray(),
             jobs=line.Dispatch.Tickets.SelectMany(t=>t.Jobs.Where(j=>j.Editable).Select(j=>new Job{
-                id=j.Code,urgent=t.Urgent,arrival=line.RouteMode?line.GetComponent<FactoryRouteDemo>().ReleaseDelay:0,due=t.Arrival+(t.Urgent?600:3600)-now,
+                id=j.Code,urgent=t.Urgent,arrival=automatic?demo.ReleaseDelay:0,due=t.Arrival+(t.Urgent?600:3600)-now,
                 route=Enumerable.Range(j.Material?j.Material.Operation:0,
-                    line.OperationCount(j)-(j.Material?j.Material.Operation:0)).Select(step=>new Operation{
-                    options=stations.Where(m=>line.Compatible(j,step,m)
+                    (automatic?FactoryRouteDemo.Steps(j):line.OperationCount(j))-(j.Material?j.Material.Operation:0)).Select(step=>new Operation{
+                    options=stations.Where(m=>(automatic?demo.Compatible(j,step,m):line.Compatible(j,step,m))
                     && (!j.Tray || m.PalletError(j.Tray,true)==null)).Select(m=>new Option{
-                        machine=m.id+1,seconds=line.RouteMode?FactoryRouteDemo.Seconds(j,step,m):m.processSeconds,
-                        handling=line.RouteMode?line.GetComponent<FactoryRouteDemo>().EstimateHandling(m):0}).ToArray(),
-                    handling=0
+                        machine=m.id+1,seconds=automatic?FactoryRouteDemo.Seconds(j,step,m):m.processSeconds,
+                        area=automatic?demo.Area(m):0,setup=automatic?m.SetupSeconds:0,
+                        handling=automatic?demo.EstimateHandling(m,step):0}).ToArray(),
+                    prepare=automatic && !j.Material && step==0, handling=0
                 }).ToArray()
 
             })).ToArray()
@@ -179,10 +183,16 @@ public sealed class FactorySchedulePanel
     public void Refresh(FactoryProductionLine line)
     {
         refreshAt=Time.unscaledTime+2;
-        input=Snapshot(line);
+        try{input=Snapshot(line,previewRoute);}
+        catch(Exception e) when(previewRoute && !line.RouteMode)
+        {
+            previewRoute=false;
+            message="自动预览不可用，已切回人工 · "+e.Message;
+            input=Snapshot(line);
+        }
         plans.Clear();
         if(input.jobs.Length>100){message="超过 100 件，请导出后使用离线评测";return;}
-        if(input.jobs.Any(j=>j.route[0].options.Length==0)){message="等待兼容机床或夹具";return;}
+        if(input.jobs.Any(j=>j.route.Any(o=>o.options.Length==0))){message="等待兼容机床或夹具";return;}
         foreach(var r in Baselines())plans.Add(Run(input,r));
         study=null;
         try
@@ -191,13 +201,18 @@ public sealed class FactorySchedulePanel
             {
                 online=worker.ExitCode==0;
                 worker.Dispose();worker=null;generation=0;
-                message=online?"现场评测已结束，当前派工保持不变":"进化进程失败，保留当前派工";
+                message=online?"现场评测已结束，当前派工保持不变":"进化失败，请检查 Python、.NET SDK 和 Ollama，保留当前派工";
             }
             var file=Path.Combine(Folder,online?"online.json":ModelStart?"discover.json":"study.json");
-            if(File.Exists(file))
+            if(!File.Exists(file))message="缺少 "+Path.GetFileName(file)+"，可继续使用人工规则";
+            else
             {
                 study=JsonUtility.FromJson<Study>(File.ReadAllText(file));
-                if(study!=null && study.completed && (!online||(study.within60>=1 && study.elapsed<=60)))
+                if(study?.history==null || study.curve==null || study.library==null ||
+                    study.history.Any(row=>row==null || row.candidates?.Any(c=>c==null)==true) ||
+                    study.curve.Length<2 || study.history.Length<3)
+                    throw new InvalidDataException("训练报告缺少代次、规则库或成绩");
+                if(study.completed && (!online||(study.within60>=1 && study.elapsed<=60)))
                 {
                     var candidate=(study.library??Array.Empty<Entry>()).Select(x=>x.rule)
                         .Where(r=>r!=null && !string.IsNullOrEmpty(r.program))
@@ -206,14 +221,30 @@ public sealed class FactorySchedulePanel
                         .OrderBy(r=>r.makespan).ThenByDescending(r=>r.rule.source=="Qwen2.5:7B").FirstOrDefault();
                     if(candidate!=null)plans.Add(candidate);
                 }
-                else if(online)message="现场进化超时或阶段未完成，保留原规则";
+                else {study=null;message="报告不完整或已超时，保留原规则";}
             }
         }
         catch(Exception e){study=null;message="研究结果不可用，保留基线 · "+e.Message;}
         if(selected>=plans.Count)selected=0;
     }
     void Label(int x,int y,int w,string s,bool muted=false,int size=17)
-        =>GUI.Label(new Rect(x,y,w,32),s,FactoryGUI.Text(font,size,muted));
+    {
+        var style=FactoryGUI.Text(font,size,muted);
+        style.wordWrap=false;
+        style.clipping=TextClipping.Clip;
+        if(!string.IsNullOrEmpty(s) && style.CalcSize(new GUIContent(s)).x>w)
+        {
+            int n=0,hi=s.Length;
+            while(hi-n>1)
+            {
+                int mid=(n+hi)/2;
+                if(style.CalcSize(new GUIContent(s.Substring(0,mid)+"…")).x>w)hi=mid;
+                else n=mid;
+            }
+            GUI.Label(new Rect(x,y,w,32),new GUIContent(s.Substring(0,n)+"…",s),style);
+        }
+        else GUI.Label(new Rect(x,y,w,32),s,style);
+    }
     bool Button(int x,int y,int w,string s,bool on=false)
         =>GUI.Button(new Rect(x,y,w,35),s,FactoryGUI.Button(font,16,on));
     public void Draw(FactoryProductionLine line,Font face,float bottom)
@@ -225,10 +256,22 @@ public sealed class FactorySchedulePanel
         try
         {
             Label(26,20,190,"排产预览",false,26);
-            Label(202,25,448,$"待派工 {input.jobs.Length} 件     当前  {line.Dispatch.ActiveRule?.name??"人工"}",true,18);
+            Label(202,25,292,$"待派工 {input.jobs.Length} 件     当前  {line.Dispatch.ActiveRule?.name??"人工"}",true,18);
             Label(1138,20,346,"派工详情",false,25);
             if(detail==2 && !comparing && study?.alerts?.Length>0)
                 Label(1300,20,215,"连续失败告警  "+study.alerts.Length,true,16);
+            var demo=FactoryRouteDemo.For(line);
+            bool canStart=demo && !line.Finished && !line.Failed && (!line.Running || demo.CanTakeOver);
+            if(canStart)
+            {
+                if(Button(506,21,138,input.liveRoute?"切换人工预览":"切换全线预览",input.liveRoute))
+                {
+                    previewRoute=!input.liveRoute;
+                    selected=barIndex=page=0;
+                    message=null;
+                    Refresh(line);
+                }
+            }
             GUI.enabled=!line.RouteMode;
             if(Button(656,21,130,"恢复人工")){line.Dispatch.Manual();message="已恢复人工排序，保留机床分配";}
             GUI.enabled=true;
@@ -244,14 +287,27 @@ public sealed class FactorySchedulePanel
                 }
                 catch(Exception e){message=e.Message;}
             }
-            Label(26,664,1040,message??(detail==2?"模型建议是待验证的推测，曲线从初始种群开始。返回排产预览后，选择规则并确认应用。":"点选工件查看派工详情。预计时间仅包含机加工，普通单交期为 60 分钟，急单为 10 分钟。"),true);
+            Label(26,664,1040,!string.IsNullOrEmpty(GUI.tooltip)?GUI.tooltip:message??(detail==2?"训练曲线仅供参考。执行全线使用上方选中的规则，启动后自动返回车间。":"点选工件查看派工详情。联动预测含运输与上架，未计临时故障，普通单交期为 60 分钟，急单为 10 分钟。"),true);
             if(plans.Count==0)return;
             for(int i=0;i<plans.Count;i++)
                 if(Button(26+i*(1048/plans.Count),82,1048/plans.Count-10,plans[i].rule.name,selected==i)){selected=i;barIndex=page=0;}
             var p=plans[selected];
-            Label(26,134,1044,p.waiting.Length>0?"等待可用机床":$"预计加工与物流预约  {p.makespan:F1} s       加工利用率  {p.utilization:P1}       仿真时间  {line.Simulation.Now:F1} s       每 2 秒刷新",true,18);
+            Label(26,134,1044,p.waiting.Length>0?"等待可用机床":$"{(input.liveRoute?"全线预约（待排）":"人工加工预计")}  {p.makespan:F1} s       加工利用率  {p.utilization:P1}       仿真时间  {line.Simulation.Now:F1} s       每 2 秒刷新",true,18);
+            GUI.enabled=line.ControlError==null && !line.Paused && p.waiting.Length==0 && p.bars.Count>0;
+            if(canStart && GUI.Button(new Rect(1278,644,224,52),"全线执行 "+p.rule.name,FactoryGUI.Button(font,17,true)))
+            {
+                demo.StartDemo(p.rule);
+                if(demo.Busy)
+                {
+                    message=null;
+                    refreshAt=0;
+                    line.GetComponent<DirectFactoryControls>()?.ShowMonitor(false);
+                    return;
+                }
+                message=demo.Status;
+            }
             GUI.enabled=detail!=2 && line.ControlError==null && !line.Failed && !line.Finished && p.waiting.Length==0 && p.bars.Count>0;
-            if(detail!=2 && GUI.Button(new Rect(1138,644,364,52),"应用排产",FactoryGUI.Button(font,21,true)))
+            if(detail!=2 && GUI.Button(new Rect(1138,644,canStart?130:364,52),canStart?"仅派工":"应用排产",FactoryGUI.Button(font,18,!canStart)))
             {
                 var timer=System.Diagnostics.Stopwatch.StartNew();
                 Refresh(line);
@@ -291,7 +347,13 @@ public sealed class FactorySchedulePanel
                     var b=p.bars[i];
                     float w=(float)((b.end-b.start)/horizon*840);
                     var rect=new Rect(216+(float)(b.start/horizon*840),224+(b.machine-1)*56,Mathf.Max(1,w-2),40);
-                    if(GUI.Button(rect,w>115?b.job:"",FactoryGUI.Button(font,17,i==barIndex)))
+                    string caption=w>115?b.job:"";
+                    if(input.liveRoute && w<=115 && w>=31)
+                        caption=b.job.Substring(b.job.LastIndexOf('-')+1);
+                    var cell=FactoryGUI.Button(font,w>60?17:14,i==barIndex);
+                    cell.padding=new RectOffset(1,1,0,0);
+                    var hint=$"{b.job}  ·  工序 {b.step}  ·  CNC {b.machine:D2}  ·  {b.start:F1} – {b.end:F1} s";
+                    if(GUI.Button(rect,new GUIContent(caption,hint),cell))
                     {
                         barIndex=i;page=detail=0;
                         var station=line.AllStations.First(m=>m.id+1==b.machine);
@@ -313,7 +375,7 @@ public sealed class FactorySchedulePanel
             var job=p.bars[barIndex];
             Label(1138,86,364,$"{job.job}    →    CNC {job.machine:D2}",false,21);
             Label(1138,134,364,$"预计工时     {job.plan:F1} s      /     {job.start:F0} – {job.end:F0} s");
-            Label(1138,175,364,$"选择概率     {job.probability:P1}");
+            Label(1138,175,364,$"同机候选相对权重     {job.probability:P1}");
             var stationNow=line.AllStations.First(x=>x.id+1==job.machine);
             GUI.enabled=!line.Failed&&!line.Finished&&line.ControlError==null && (stationNow.Maintenance||(!stationNow.HasFault&&stationNow.State==FactoryStationState.Idle&&!stationNow.machine.IsBusy));
             if(Button(1138,219,364,stationNow.name+(stationNow.Maintenance?"  ·  结束维护":"  ·  置为维护")))stationNow.SetMaintenance(!stationNow.Maintenance);
@@ -343,7 +405,7 @@ public sealed class FactorySchedulePanel
             }
             else
             {
-                if(Button(1138,650,364,"返回排产预览")){detail=0;comparing=false;message=null;}
+                if(Button(1138,650,canStart?130:364,"返回排产预览")){detail=0;comparing=false;message=null;}
                 if(comparing){CompareSummary();return;}
                 var curve=study?.curve;
                 if(curve==null || curve.Length<2){Label(1138,364,364,"尚无训练记录",true);return;}
@@ -358,8 +420,8 @@ public sealed class FactorySchedulePanel
                     var a=new Vector2(1142+(i-1)*dx,523-(float)((curve[i-1]-low)*98/span));
                     var v=new Vector2(dx,(float)((curve[i-1]-curve[i])*98/span));
                     var matrix=GUI.matrix;
-                    GUIUtility.RotateAroundPivot(Mathf.Atan2(v.y,v.x)*Mathf.Rad2Deg,a);
-                    FactoryGUI.Fill(new Rect(a.x,a.y,v.magnitude,3),FactoryGUI.Accent);
+                    GUI.matrix=matrix*Matrix4x4.TRS(a,Quaternion.Euler(0,0,Mathf.Atan2(v.y,v.x)*Mathf.Rad2Deg),Vector3.one);
+                    FactoryGUI.Fill(new Rect(0,0,v.magnitude,3),FactoryGUI.Accent);
                     GUI.matrix=matrix;
                 }
 

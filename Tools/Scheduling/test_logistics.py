@@ -20,5 +20,24 @@ with tempfile.TemporaryDirectory() as tmp:
     try:run(path,0)
     except ValueError:pass
     else:raise AssertionError('negative transport accepted')
+    # A stopped line must wait for repair. A second job can use the other pallet
+    # during a cut, but the third must wait for one of the two to return.
+    data.update(liveRoute=True,events=[dict(kind=k,at=a,machine=m)
+        for m in (1,2,3) for k,a in [('down',0),('up',30)]],
+        machines=[dict(id=i) for i in (1,2,3)],
+        jobs=[dict(id=str(i),arrival=1,route=[dict(prepare=True,options=[
+            dict(machine=i,seconds=200,area=i,handling=10,setup=2)])]) for i in (1,2,3)])
+    save(path,data)
+    result=run(path,0)
+    a,b,c=result['bars']
+    assert a['start']==b['start']==30 and c['start']==min(a['end'],b['end'])
+    assert a['end']==30+49+16+34+10+42+202+42+8+10+47
+    assert b['end']>a['end'] and result['makespan']==c['end']
+    assert result==run(path,0)
+    data['events']=[e for e in data['events'] if e['kind']=='down']
+    save(path,data)
+    try:run(path,0)
+    except ValueError as e:assert 'unfinished' in str(e)
+    else:raise AssertionError('offline line finished')
 print('Shared operator reservations, delayed release and validation passed')
 

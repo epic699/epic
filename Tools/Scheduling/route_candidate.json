@@ -1,0 +1,9 @@
+{
+  "name": "SE1-30",
+  "source": "Qwen2.5:7B",
+  "program": "S*W:B",
+  "shortest": 0,
+  "earliest": 0,
+  "remaining": 0,
+  "urgent": 0
+}
