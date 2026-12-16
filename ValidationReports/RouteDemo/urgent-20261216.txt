@@ -1,0 +1,5 @@
+True
+
+联动演示完成
+target=2 inspection=0 commandFailures=0 ops=4 delivered=2 travel=325.259988069534 waiting=810.029970288277
+订单完成：2 件已上架交付

@@ -1,0 +1,8559 @@
+{
+  "seed": 1010,
+  "machines": [
+    {
+      "id": 1
+    },
+    {
+      "id": 2
+    },
+    {
+      "id": 3
+    },
+    {
+      "id": 4
+    },
+    {
+      "id": 5
+    },
+    {
+      "id": 6
+    },
+    {
+      "id": 7
+    },
+    {
+      "id": 8
+    },
+    {
+      "id": 9
+    },
+    {
+      "id": 10
+    }
+  ],
+  "jobs": [
+    {
+      "id": "01-01",
+      "arrival": 0,
+      "due": 21600,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 1740
+            },
+            {
+              "machine": 7,
+              "seconds": 2820
+            }
+          ],
+          "delta": 103
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 3120
+            }
+          ],
+          "delta": -29
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 3480
+            },
+            {
+              "machine": 9,
+              "seconds": 2580
+            },
+            {
+              "machine": 10,
+              "seconds": 3180
+            }
+          ],
+          "delta": -101
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1740
+            },
+            {
+              "machine": 3,
+              "seconds": 1740
+            },
+            {
+              "machine": 4,
+              "seconds": 3120
+            }
+          ],
+          "delta": 112
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1560
+            },
+            {
+              "machine": 2,
+              "seconds": 1260
+            },
+            {
+              "machine": 4,
+              "seconds": 3600
+            }
+          ],
+          "delta": 117
+        }
+      ]
+    },
+    {
+      "id": "01-02",
+      "arrival": 0,
+      "due": 75600,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1920
+            },
+            {
+              "machine": 1,
+              "seconds": 2040
+            },
+            {
+              "machine": 2,
+              "seconds": 1440
+            }
+          ],
+          "delta": -62
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1980
+            },
+            {
+              "machine": 7,
+              "seconds": 2460
+            },
+            {
+              "machine": 10,
+              "seconds": 1680
+            }
+          ],
+          "delta": -38
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1320
+            },
+            {
+              "machine": 5,
+              "seconds": 2580
+            },
+            {
+              "machine": 2,
+              "seconds": 1860
+            }
+          ],
+          "delta": -101
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1560
+            },
+            {
+              "machine": 3,
+              "seconds": 1320
+            },
+            {
+              "machine": 1,
+              "seconds": 2640
+            }
+          ],
+          "delta": 39
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 1380
+            },
+            {
+              "machine": 5,
+              "seconds": 1560
+            }
+          ],
+          "delta": 120
+        }
+      ]
+    },
+    {
+      "id": "01-03",
+      "arrival": 0,
+      "due": 75600,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1560
+            }
+          ],
+          "delta": 8
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3540
+            }
+          ],
+          "delta": 14
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1320
+            },
+            {
+              "machine": 2,
+              "seconds": 2100
+            },
+            {
+              "machine": 1,
+              "seconds": 1980
+            }
+          ],
+          "delta": -55
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2220
+            },
+            {
+              "machine": 7,
+              "seconds": 2160
+            }
+          ],
+          "delta": 6
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2880
+            }
+          ],
+          "delta": -107
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1800
+            },
+            {
+              "machine": 9,
+              "seconds": 1260
+            },
+            {
+              "machine": 8,
+              "seconds": 2100
+            }
+          ],
+          "delta": 42
+        }
+      ]
+    },
+    {
+      "id": "01-04",
+      "arrival": 0,
+      "due": 50400,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 3300
+            },
+            {
+              "machine": 5,
+              "seconds": 2040
+            },
+            {
+              "machine": 3,
+              "seconds": 1500
+            }
+          ],
+          "delta": -60
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3300
+            },
+            {
+              "machine": 8,
+              "seconds": 2880
+            }
+          ],
+          "delta": -23
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1200
+            },
+            {
+              "machine": 5,
+              "seconds": 2460
+            },
+            {
+              "machine": 2,
+              "seconds": 2640
+            }
+          ],
+          "delta": 33
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2220
+            }
+          ],
+          "delta": -94
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2640
+            }
+          ],
+          "delta": -100
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1560
+            },
+            {
+              "machine": 3,
+              "seconds": 1740
+            }
+          ],
+          "delta": -43
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2700
+            },
+            {
+              "machine": 9,
+              "seconds": 1860
+            },
+            {
+              "machine": 7,
+              "seconds": 3180
+            }
+          ],
+          "delta": 111
+        }
+      ]
+    },
+    {
+      "id": "01-05",
+      "arrival": 0,
+      "due": 46800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2880
+            }
+          ],
+          "delta": 72
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2580
+            },
+            {
+              "machine": 4,
+              "seconds": 2820
+            }
+          ],
+          "delta": -18
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1440
+            }
+          ],
+          "delta": -36
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1980
+            },
+            {
+              "machine": 4,
+              "seconds": 3240
+            }
+          ],
+          "delta": 78
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1920
+            },
+            {
+              "machine": 4,
+              "seconds": 3060
+            },
+            {
+              "machine": 2,
+              "seconds": 1680
+            }
+          ],
+          "delta": -118
+        }
+      ]
+    },
+    {
+      "id": "01-06",
+      "arrival": 0,
+      "due": 86400,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3180
+            },
+            {
+              "machine": 3,
+              "seconds": 3180
+            }
+          ],
+          "delta": -20
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1980
+            }
+          ],
+          "delta": 37
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 3180
+            },
+            {
+              "machine": 7,
+              "seconds": 2700
+            },
+            {
+              "machine": 6,
+              "seconds": 1260
+            }
+          ],
+          "delta": 34
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2040
+            },
+            {
+              "machine": 4,
+              "seconds": 3360
+            },
+            {
+              "machine": 3,
+              "seconds": 3420
+            }
+          ],
+          "delta": -81
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 3360
+            },
+            {
+              "machine": 3,
+              "seconds": 2940
+            }
+          ],
+          "delta": 53
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1680
+            }
+          ],
+          "delta": 42
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 3540
+            }
+          ],
+          "delta": 104
+        }
+      ]
+    },
+    {
+      "id": "01-07",
+      "arrival": 0,
+      "due": 25200,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3480
+            },
+            {
+              "machine": 4,
+              "seconds": 3240
+            }
+          ],
+          "delta": -68
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1920
+            },
+            {
+              "machine": 10,
+              "seconds": 2940
+            },
+            {
+              "machine": 9,
+              "seconds": 3540
+            }
+          ],
+          "delta": -38
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1380
+            },
+            {
+              "machine": 8,
+              "seconds": 2400
+            }
+          ],
+          "delta": 9
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2280
+            },
+            {
+              "machine": 8,
+              "seconds": 2100
+            },
+            {
+              "machine": 7,
+              "seconds": 1500
+            }
+          ],
+          "delta": 80
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1620
+            },
+            {
+              "machine": 3,
+              "seconds": 2280
+            },
+            {
+              "machine": 2,
+              "seconds": 2940
+            }
+          ],
+          "delta": 106
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1620
+            }
+          ],
+          "delta": 75
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1620
+            }
+          ],
+          "delta": 36
+        }
+      ]
+    },
+    {
+      "id": "01-08",
+      "arrival": 0,
+      "due": 46800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1320
+            },
+            {
+              "machine": 6,
+              "seconds": 2880
+            },
+            {
+              "machine": 9,
+              "seconds": 3360
+            }
+          ],
+          "delta": 70
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1560
+            },
+            {
+              "machine": 6,
+              "seconds": 1380
+            }
+          ],
+          "delta": 56
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2160
+            },
+            {
+              "machine": 10,
+              "seconds": 2340
+            }
+          ],
+          "delta": -106
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2520
+            },
+            {
+              "machine": 1,
+              "seconds": 3420
+            }
+          ],
+          "delta": 114
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3180
+            },
+            {
+              "machine": 5,
+              "seconds": 2100
+            }
+          ],
+          "delta": 20
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2580
+            },
+            {
+              "machine": 9,
+              "seconds": 3060
+            },
+            {
+              "machine": 6,
+              "seconds": 1500
+            }
+          ],
+          "delta": -30
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3420
+            },
+            {
+              "machine": 5,
+              "seconds": 3000
+            },
+            {
+              "machine": 4,
+              "seconds": 1560
+            }
+          ],
+          "delta": -19
+        }
+      ]
+    },
+    {
+      "id": "01-09",
+      "arrival": 0,
+      "due": 46800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1800
+            },
+            {
+              "machine": 8,
+              "seconds": 1620
+            },
+            {
+              "machine": 9,
+              "seconds": 1800
+            }
+          ],
+          "delta": 93
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2100
+            },
+            {
+              "machine": 3,
+              "seconds": 1980
+            },
+            {
+              "machine": 2,
+              "seconds": 2580
+            }
+          ],
+          "delta": 117
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1620
+            },
+            {
+              "machine": 2,
+              "seconds": 2040
+            }
+          ],
+          "delta": -44
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2220
+            }
+          ],
+          "delta": -95
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2820
+            }
+          ],
+          "delta": 39
+        }
+      ]
+    },
+    {
+      "id": "01-10",
+      "arrival": 0,
+      "due": 43200,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 3240
+            },
+            {
+              "machine": 7,
+              "seconds": 3360
+            },
+            {
+              "machine": 6,
+              "seconds": 1500
+            }
+          ],
+          "delta": 22
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2040
+            }
+          ],
+          "delta": 61
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 3480
+            },
+            {
+              "machine": 3,
+              "seconds": 1980
+            }
+          ],
+          "delta": 15
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3060
+            }
+          ],
+          "delta": -51
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2040
+            },
+            {
+              "machine": 9,
+              "seconds": 2220
+            }
+          ],
+          "delta": -72
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1260
+            }
+          ],
+          "delta": 73
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3540
+            },
+            {
+              "machine": 10,
+              "seconds": 2820
+            }
+          ],
+          "delta": 103
+        }
+      ]
+    },
+    {
+      "id": "01-11",
+      "arrival": 0,
+      "due": 82800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3180
+            },
+            {
+              "machine": 1,
+              "seconds": 2040
+            },
+            {
+              "machine": 2,
+              "seconds": 1260
+            }
+          ],
+          "delta": -40
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3480
+            }
+          ],
+          "delta": 19
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2820
+            },
+            {
+              "machine": 1,
+              "seconds": 3120
+            }
+          ],
+          "delta": 65
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3180
+            }
+          ],
+          "delta": -114
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2340
+            }
+          ],
+          "delta": 29
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2760
+            },
+            {
+              "machine": 3,
+              "seconds": 2760
+            }
+          ],
+          "delta": 24
+        }
+      ]
+    },
+    {
+      "id": "01-12",
+      "arrival": 0,
+      "due": 25200,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1680
+            },
+            {
+              "machine": 8,
+              "seconds": 1800
+            }
+          ],
+          "delta": 91
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1320
+            },
+            {
+              "machine": 2,
+              "seconds": 3000
+            }
+          ],
+          "delta": 46
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2340
+            },
+            {
+              "machine": 3,
+              "seconds": 1740
+            }
+          ],
+          "delta": -2
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2160
+            },
+            {
+              "machine": 9,
+              "seconds": 1980
+            },
+            {
+              "machine": 10,
+              "seconds": 1440
+            }
+          ],
+          "delta": -85
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2700
+            },
+            {
+              "machine": 3,
+              "seconds": 3420
+            }
+          ],
+          "delta": -90
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2820
+            },
+            {
+              "machine": 9,
+              "seconds": 2700
+            }
+          ],
+          "delta": -48
+        }
+      ]
+    },
+    {
+      "id": "01-13",
+      "arrival": 0,
+      "due": 21600,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3000
+            },
+            {
+              "machine": 7,
+              "seconds": 1440
+            }
+          ],
+          "delta": -25
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2520
+            },
+            {
+              "machine": 10,
+              "seconds": 1740
+            }
+          ],
+          "delta": 70
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1620
+            }
+          ],
+          "delta": -19
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1320
+            },
+            {
+              "machine": 7,
+              "seconds": 1680
+            },
+            {
+              "machine": 10,
+              "seconds": 2760
+            }
+          ],
+          "delta": 7
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1920
+            }
+          ],
+          "delta": 74
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1620
+            },
+            {
+              "machine": 2,
+              "seconds": 2040
+            }
+          ],
+          "delta": 82
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3060
+            },
+            {
+              "machine": 4,
+              "seconds": 2580
+            },
+            {
+              "machine": 5,
+              "seconds": 1680
+            }
+          ],
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "01-14",
+      "arrival": 0,
+      "due": 64800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1620
+            },
+            {
+              "machine": 6,
+              "seconds": 3600
+            },
+            {
+              "machine": 7,
+              "seconds": 3180
+            }
+          ],
+          "delta": 73
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2640
+            }
+          ],
+          "delta": -28
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3120
+            },
+            {
+              "machine": 7,
+              "seconds": 2940
+            }
+          ],
+          "delta": 68
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1980
+            },
+            {
+              "machine": 6,
+              "seconds": 1920
+            },
+            {
+              "machine": 10,
+              "seconds": 1680
+            }
+          ],
+          "delta": -101
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2940
+            }
+          ],
+          "delta": -30
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 1260
+            },
+            {
+              "machine": 1,
+              "seconds": 3540
+            },
+            {
+              "machine": 5,
+              "seconds": 1860
+            }
+          ],
+          "delta": 68
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2580
+            },
+            {
+              "machine": 7,
+              "seconds": 2520
+            },
+            {
+              "machine": 10,
+              "seconds": 1980
+            }
+          ],
+          "delta": 76
+        }
+      ]
+    },
+    {
+      "id": "01-15",
+      "arrival": 0,
+      "due": 25200,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2460
+            },
+            {
+              "machine": 2,
+              "seconds": 1860
+            }
+          ],
+          "delta": 25
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 3300
+            },
+            {
+              "machine": 9,
+              "seconds": 1620
+            },
+            {
+              "machine": 6,
+              "seconds": 1740
+            }
+          ],
+          "delta": -65
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3540
+            },
+            {
+              "machine": 8,
+              "seconds": 2820
+            }
+          ],
+          "delta": -21
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3300
+            }
+          ],
+          "delta": 87
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2640
+            },
+            {
+              "machine": 3,
+              "seconds": 2880
+            },
+            {
+              "machine": 2,
+              "seconds": 2700
+            }
+          ],
+          "delta": -99
+        }
+      ]
+    },
+    {
+      "id": "01-16",
+      "arrival": 0,
+      "due": 36000,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1740
+            }
+          ],
+          "delta": 74
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2940
+            }
+          ],
+          "delta": -64
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1620
+            }
+          ],
+          "delta": -114
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3240
+            },
+            {
+              "machine": 6,
+              "seconds": 2220
+            },
+            {
+              "machine": 10,
+              "seconds": 3060
+            }
+          ],
+          "delta": -81
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2460
+            },
+            {
+              "machine": 3,
+              "seconds": 1560
+            },
+            {
+              "machine": 2,
+              "seconds": 1920
+            }
+          ],
+          "delta": -30
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1440
+            }
+          ],
+          "delta": -37
+        }
+      ]
+    },
+    {
+      "id": "01-17",
+      "arrival": 0,
+      "due": 86400,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1740
+            },
+            {
+              "machine": 2,
+              "seconds": 2760
+            },
+            {
+              "machine": 4,
+              "seconds": 1560
+            }
+          ],
+          "delta": 103
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2580
+            },
+            {
+              "machine": 10,
+              "seconds": 2880
+            }
+          ],
+          "delta": 87
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3240
+            },
+            {
+              "machine": 8,
+              "seconds": 1260
+            }
+          ],
+          "delta": 58
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1860
+            },
+            {
+              "machine": 8,
+              "seconds": 2640
+            },
+            {
+              "machine": 10,
+              "seconds": 1860
+            }
+          ],
+          "delta": 120
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1440
+            }
+          ],
+          "delta": 41
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3000
+            },
+            {
+              "machine": 1,
+              "seconds": 1380
+            }
+          ],
+          "delta": -76
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2040
+            }
+          ],
+          "delta": 37
+        }
+      ]
+    },
+    {
+      "id": "01-18",
+      "arrival": 0,
+      "due": 86400,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 3540
+            },
+            {
+              "machine": 4,
+              "seconds": 2400
+            }
+          ],
+          "delta": 44
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1860
+            }
+          ],
+          "delta": 106
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3600
+            }
+          ],
+          "delta": 8
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2700
+            },
+            {
+              "machine": 8,
+              "seconds": 2460
+            },
+            {
+              "machine": 9,
+              "seconds": 3000
+            }
+          ],
+          "delta": -57
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2400
+            },
+            {
+              "machine": 4,
+              "seconds": 1440
+            }
+          ],
+          "delta": 21
+        }
+      ]
+    },
+    {
+      "id": "02-01",
+      "arrival": 900,
+      "due": 51300,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2580
+            },
+            {
+              "machine": 2,
+              "seconds": 1320
+            }
+          ],
+          "delta": 47
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1680
+            }
+          ],
+          "delta": 35
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2220
+            },
+            {
+              "machine": 7,
+              "seconds": 2160
+            },
+            {
+              "machine": 8,
+              "seconds": 3420
+            }
+          ],
+          "delta": 36
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2460
+            },
+            {
+              "machine": 9,
+              "seconds": 2220
+            },
+            {
+              "machine": 7,
+              "seconds": 2460
+            }
+          ],
+          "delta": -46
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1740
+            },
+            {
+              "machine": 9,
+              "seconds": 2940
+            }
+          ],
+          "delta": -66
+        }
+      ]
+    },
+    {
+      "id": "02-02",
+      "arrival": 900,
+      "due": 54900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3060
+            },
+            {
+              "machine": 9,
+              "seconds": 2580
+            },
+            {
+              "machine": 8,
+              "seconds": 3000
+            }
+          ],
+          "delta": 64
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2160
+            }
+          ],
+          "delta": 72
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1500
+            },
+            {
+              "machine": 2,
+              "seconds": 3180
+            }
+          ],
+          "delta": 1
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1920
+            }
+          ],
+          "delta": -110
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1980
+            },
+            {
+              "machine": 1,
+              "seconds": 3120
+            }
+          ],
+          "delta": 28
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1980
+            }
+          ],
+          "delta": -17
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2880
+            },
+            {
+              "machine": 5,
+              "seconds": 2460
+            },
+            {
+              "machine": 1,
+              "seconds": 2820
+            }
+          ],
+          "delta": 99
+        }
+      ]
+    },
+    {
+      "id": "02-03",
+      "arrival": 900,
+      "due": 51300,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2100
+            },
+            {
+              "machine": 2,
+              "seconds": 2520
+            }
+          ],
+          "delta": 37
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3240
+            },
+            {
+              "machine": 7,
+              "seconds": 1260
+            },
+            {
+              "machine": 10,
+              "seconds": 1500
+            }
+          ],
+          "delta": -50
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3600
+            }
+          ],
+          "delta": -82
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2280
+            },
+            {
+              "machine": 1,
+              "seconds": 2880
+            }
+          ],
+          "delta": 65
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1740
+            }
+          ],
+          "delta": 7
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2400
+            }
+          ],
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "02-04",
+      "arrival": 900,
+      "due": 76500,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1260
+            }
+          ],
+          "delta": 22
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1200
+            }
+          ],
+          "delta": -23
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3120
+            },
+            {
+              "machine": 9,
+              "seconds": 1800
+            }
+          ],
+          "delta": -3
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3480
+            }
+          ],
+          "delta": -82
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1620
+            },
+            {
+              "machine": 9,
+              "seconds": 1380
+            },
+            {
+              "machine": 8,
+              "seconds": 1800
+            }
+          ],
+          "delta": 32
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1560
+            },
+            {
+              "machine": 2,
+              "seconds": 2100
+            }
+          ],
+          "delta": 5
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2460
+            },
+            {
+              "machine": 5,
+              "seconds": 1380
+            }
+          ],
+          "delta": 7
+        }
+      ]
+    },
+    {
+      "id": "02-05",
+      "arrival": 900,
+      "due": 29700,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3600
+            },
+            {
+              "machine": 10,
+              "seconds": 2100
+            },
+            {
+              "machine": 8,
+              "seconds": 3180
+            }
+          ],
+          "delta": -78
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2340
+            }
+          ],
+          "delta": 73
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2040
+            }
+          ],
+          "delta": -30
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3300
+            },
+            {
+              "machine": 2,
+              "seconds": 1380
+            }
+          ],
+          "delta": 21
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1980
+            },
+            {
+              "machine": 3,
+              "seconds": 1740
+            }
+          ],
+          "delta": 119
+        }
+      ]
+    },
+    {
+      "id": "02-06",
+      "arrival": 900,
+      "due": 72900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1380
+            },
+            {
+              "machine": 8,
+              "seconds": 1320
+            },
+            {
+              "machine": 6,
+              "seconds": 1560
+            }
+          ],
+          "delta": -119
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1380
+            },
+            {
+              "machine": 9,
+              "seconds": 2520
+            }
+          ],
+          "delta": 66
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1740
+            }
+          ],
+          "delta": -42
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2280
+            },
+            {
+              "machine": 6,
+              "seconds": 1560
+            }
+          ],
+          "delta": 2
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2340
+            },
+            {
+              "machine": 7,
+              "seconds": 3180
+            }
+          ],
+          "delta": -62
+        }
+      ]
+    },
+    {
+      "id": "02-07",
+      "arrival": 900,
+      "due": 72900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2100
+            },
+            {
+              "machine": 4,
+              "seconds": 3420
+            }
+          ],
+          "delta": 98
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 3240
+            },
+            {
+              "machine": 10,
+              "seconds": 3420
+            }
+          ],
+          "delta": 43
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 1320
+            },
+            {
+              "machine": 1,
+              "seconds": 1740
+            },
+            {
+              "machine": 3,
+              "seconds": 2400
+            }
+          ],
+          "delta": 114
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1380
+            },
+            {
+              "machine": 7,
+              "seconds": 1920
+            },
+            {
+              "machine": 10,
+              "seconds": 2280
+            }
+          ],
+          "delta": 57
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2340
+            },
+            {
+              "machine": 9,
+              "seconds": 2040
+            }
+          ],
+          "delta": -100
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1860
+            },
+            {
+              "machine": 2,
+              "seconds": 3540
+            },
+            {
+              "machine": 4,
+              "seconds": 2520
+            }
+          ],
+          "delta": -29
+        }
+      ]
+    },
+    {
+      "id": "02-08",
+      "arrival": 900,
+      "due": 58500,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2220
+            },
+            {
+              "machine": 3,
+              "seconds": 2940
+            }
+          ],
+          "delta": 31
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1680
+            },
+            {
+              "machine": 1,
+              "seconds": 3000
+            }
+          ],
+          "delta": 42
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 3000
+            },
+            {
+              "machine": 6,
+              "seconds": 1620
+            }
+          ],
+          "delta": -103
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 3420
+            },
+            {
+              "machine": 6,
+              "seconds": 2100
+            },
+            {
+              "machine": 10,
+              "seconds": 1560
+            }
+          ],
+          "delta": -29
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1440
+            }
+          ],
+          "delta": 75
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2220
+            },
+            {
+              "machine": 6,
+              "seconds": 1560
+            },
+            {
+              "machine": 10,
+              "seconds": 3420
+            }
+          ],
+          "delta": 7
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 3480
+            }
+          ],
+          "delta": -75
+        }
+      ]
+    },
+    {
+      "id": "02-09",
+      "arrival": 900,
+      "due": 26100,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 1620
+            },
+            {
+              "machine": 7,
+              "seconds": 3480
+            }
+          ],
+          "delta": 24
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2760
+            },
+            {
+              "machine": 2,
+              "seconds": 3000
+            }
+          ],
+          "delta": 52
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1740
+            },
+            {
+              "machine": 10,
+              "seconds": 1380
+            }
+          ],
+          "delta": -110
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2340
+            },
+            {
+              "machine": 10,
+              "seconds": 1980
+            }
+          ],
+          "delta": -119
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1860
+            }
+          ],
+          "delta": -95
+        }
+      ]
+    },
+    {
+      "id": "02-10",
+      "arrival": 900,
+      "due": 72900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2580
+            }
+          ],
+          "delta": -59
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1980
+            }
+          ],
+          "delta": 106
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2760
+            },
+            {
+              "machine": 1,
+              "seconds": 1380
+            }
+          ],
+          "delta": -19
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 3300
+            },
+            {
+              "machine": 4,
+              "seconds": 3540
+            },
+            {
+              "machine": 2,
+              "seconds": 2940
+            }
+          ],
+          "delta": -4
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2280
+            },
+            {
+              "machine": 4,
+              "seconds": 2520
+            }
+          ],
+          "delta": 120
+        }
+      ]
+    },
+    {
+      "id": "02-11",
+      "arrival": 900,
+      "due": 58500,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3300
+            }
+          ],
+          "delta": -99
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1860
+            }
+          ],
+          "delta": -72
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1860
+            },
+            {
+              "machine": 10,
+              "seconds": 1860
+            }
+          ],
+          "delta": 28
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1800
+            }
+          ],
+          "delta": -58
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3180
+            }
+          ],
+          "delta": 8
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2040
+            }
+          ],
+          "delta": -98
+        }
+      ]
+    },
+    {
+      "id": "02-12",
+      "arrival": 900,
+      "due": 76500,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2040
+            }
+          ],
+          "delta": 46
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 3360
+            },
+            {
+              "machine": 5,
+              "seconds": 1920
+            },
+            {
+              "machine": 3,
+              "seconds": 2520
+            }
+          ],
+          "delta": 54
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2460
+            }
+          ],
+          "delta": -113
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1440
+            },
+            {
+              "machine": 7,
+              "seconds": 2160
+            }
+          ],
+          "delta": -65
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 3480
+            }
+          ],
+          "delta": -8
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1440
+            },
+            {
+              "machine": 5,
+              "seconds": 2820
+            },
+            {
+              "machine": 2,
+              "seconds": 1200
+            }
+          ],
+          "delta": -40
+        }
+      ]
+    },
+    {
+      "id": "02-13",
+      "arrival": 900,
+      "due": 36900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2640
+            },
+            {
+              "machine": 9,
+              "seconds": 2760
+            },
+            {
+              "machine": 8,
+              "seconds": 2820
+            }
+          ],
+          "delta": -50
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1740
+            },
+            {
+              "machine": 7,
+              "seconds": 1440
+            },
+            {
+              "machine": 8,
+              "seconds": 2520
+            }
+          ],
+          "delta": -11
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1440
+            },
+            {
+              "machine": 9,
+              "seconds": 3360
+            }
+          ],
+          "delta": 59
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2160
+            },
+            {
+              "machine": 8,
+              "seconds": 3540
+            }
+          ],
+          "delta": 83
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3600
+            },
+            {
+              "machine": 2,
+              "seconds": 3480
+            },
+            {
+              "machine": 4,
+              "seconds": 3000
+            }
+          ],
+          "delta": -53
+        }
+      ]
+    },
+    {
+      "id": "02-14",
+      "arrival": 900,
+      "due": 47700,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1800
+            },
+            {
+              "machine": 6,
+              "seconds": 3000
+            },
+            {
+              "machine": 7,
+              "seconds": 3420
+            }
+          ],
+          "delta": -100
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 3420
+            },
+            {
+              "machine": 10,
+              "seconds": 3420
+            }
+          ],
+          "delta": 39
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1500
+            },
+            {
+              "machine": 6,
+              "seconds": 2280
+            },
+            {
+              "machine": 9,
+              "seconds": 1980
+            }
+          ],
+          "delta": -77
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2700
+            }
+          ],
+          "delta": 66
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1320
+            },
+            {
+              "machine": 2,
+              "seconds": 2940
+            }
+          ],
+          "delta": 37
+        }
+      ]
+    },
+    {
+      "id": "02-15",
+      "arrival": 900,
+      "due": 54900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2700
+            }
+          ],
+          "delta": 113
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2640
+            },
+            {
+              "machine": 8,
+              "seconds": 2340
+            }
+          ],
+          "delta": -120
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3600
+            }
+          ],
+          "delta": -3
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2100
+            },
+            {
+              "machine": 4,
+              "seconds": 2640
+            },
+            {
+              "machine": 3,
+              "seconds": 1320
+            }
+          ],
+          "delta": -70
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2400
+            },
+            {
+              "machine": 2,
+              "seconds": 1740
+            }
+          ],
+          "delta": 79
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2640
+            },
+            {
+              "machine": 6,
+              "seconds": 2700
+            }
+          ],
+          "delta": 48
+        }
+      ]
+    },
+    {
+      "id": "02-16",
+      "arrival": 900,
+      "due": 80100,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2700
+            }
+          ],
+          "delta": -34
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3600
+            },
+            {
+              "machine": 2,
+              "seconds": 3360
+            }
+          ],
+          "delta": -85
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1200
+            },
+            {
+              "machine": 2,
+              "seconds": 1860
+            }
+          ],
+          "delta": -111
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1260
+            },
+            {
+              "machine": 9,
+              "seconds": 1800
+            }
+          ],
+          "delta": 52
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2700
+            }
+          ],
+          "delta": -85
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1560
+            },
+            {
+              "machine": 7,
+              "seconds": 3180
+            }
+          ],
+          "delta": 86
+        }
+      ]
+    },
+    {
+      "id": "02-17",
+      "arrival": 900,
+      "due": 54900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2700
+            },
+            {
+              "machine": 6,
+              "seconds": 1500
+            },
+            {
+              "machine": 10,
+              "seconds": 1980
+            }
+          ],
+          "delta": -8
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2460
+            }
+          ],
+          "delta": 93
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2280
+            }
+          ],
+          "delta": 104
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2880
+            },
+            {
+              "machine": 10,
+              "seconds": 2760
+            },
+            {
+              "machine": 9,
+              "seconds": 3180
+            }
+          ],
+          "delta": -43
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2040
+            },
+            {
+              "machine": 1,
+              "seconds": 2880
+            },
+            {
+              "machine": 5,
+              "seconds": 2760
+            }
+          ],
+          "delta": -91
+        }
+      ]
+    },
+    {
+      "id": "02-18",
+      "arrival": 900,
+      "due": 26100,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 1980
+            },
+            {
+              "machine": 8,
+              "seconds": 2640
+            },
+            {
+              "machine": 10,
+              "seconds": 1980
+            }
+          ],
+          "delta": -100
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2820
+            },
+            {
+              "machine": 3,
+              "seconds": 2340
+            },
+            {
+              "machine": 2,
+              "seconds": 2100
+            }
+          ],
+          "delta": 40
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2280
+            }
+          ],
+          "delta": 75
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1200
+            },
+            {
+              "machine": 10,
+              "seconds": 2400
+            },
+            {
+              "machine": 7,
+              "seconds": 2160
+            }
+          ],
+          "delta": -69
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 1320
+            },
+            {
+              "machine": 6,
+              "seconds": 3180
+            },
+            {
+              "machine": 8,
+              "seconds": 3000
+            }
+          ],
+          "delta": 72
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3600
+            },
+            {
+              "machine": 5,
+              "seconds": 1920
+            }
+          ],
+          "delta": 76
+        }
+      ]
+    },
+    {
+      "id": "02-19",
+      "arrival": 900,
+      "due": 44100,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2700
+            },
+            {
+              "machine": 9,
+              "seconds": 1860
+            },
+            {
+              "machine": 8,
+              "seconds": 2220
+            }
+          ],
+          "delta": 113
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 1320
+            },
+            {
+              "machine": 1,
+              "seconds": 2640
+            },
+            {
+              "machine": 3,
+              "seconds": 1680
+            }
+          ],
+          "delta": -101
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2100
+            },
+            {
+              "machine": 6,
+              "seconds": 1740
+            }
+          ],
+          "delta": -94
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3420
+            },
+            {
+              "machine": 10,
+              "seconds": 1560
+            }
+          ],
+          "delta": -25
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2040
+            }
+          ],
+          "delta": 22
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1680
+            }
+          ],
+          "delta": -27
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1620
+            }
+          ],
+          "delta": 85
+        }
+      ]
+    },
+    {
+      "id": "02-20",
+      "arrival": 900,
+      "due": 58500,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3120
+            }
+          ],
+          "delta": 48
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2340
+            },
+            {
+              "machine": 6,
+              "seconds": 2520
+            },
+            {
+              "machine": 10,
+              "seconds": 2640
+            }
+          ],
+          "delta": -45
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3240
+            }
+          ],
+          "delta": -14
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1740
+            }
+          ],
+          "delta": -11
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2880
+            }
+          ],
+          "delta": 82
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3480
+            }
+          ],
+          "delta": -66
+        }
+      ]
+    },
+    {
+      "id": "03-01",
+      "arrival": 1800,
+      "due": 73800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2820
+            }
+          ],
+          "delta": -37
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 3120
+            },
+            {
+              "machine": 6,
+              "seconds": 2520
+            }
+          ],
+          "delta": 82
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1440
+            },
+            {
+              "machine": 8,
+              "seconds": 1260
+            },
+            {
+              "machine": 9,
+              "seconds": 1560
+            }
+          ],
+          "delta": 120
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2220
+            }
+          ],
+          "delta": -105
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3240
+            }
+          ],
+          "delta": -35
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1500
+            }
+          ],
+          "delta": 90
+        }
+      ]
+    },
+    {
+      "id": "03-02",
+      "arrival": 1800,
+      "due": 34200,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1920
+            },
+            {
+              "machine": 4,
+              "seconds": 3360
+            }
+          ],
+          "delta": -44
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2580
+            },
+            {
+              "machine": 7,
+              "seconds": 1800
+            }
+          ],
+          "delta": 96
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3540
+            },
+            {
+              "machine": 8,
+              "seconds": 1500
+            },
+            {
+              "machine": 6,
+              "seconds": 1920
+            }
+          ],
+          "delta": 11
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1620
+            },
+            {
+              "machine": 10,
+              "seconds": 2040
+            },
+            {
+              "machine": 7,
+              "seconds": 1980
+            }
+          ],
+          "delta": 102
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3540
+            },
+            {
+              "machine": 6,
+              "seconds": 1860
+            }
+          ],
+          "delta": -78
+        }
+      ]
+    },
+    {
+      "id": "03-03",
+      "arrival": 1800,
+      "due": 88200,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 1380
+            },
+            {
+              "machine": 5,
+              "seconds": 3060
+            },
+            {
+              "machine": 4,
+              "seconds": 1500
+            }
+          ],
+          "delta": 26
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 1440
+            },
+            {
+              "machine": 1,
+              "seconds": 2160
+            }
+          ],
+          "delta": -38
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2820
+            }
+          ],
+          "delta": 111
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2100
+            },
+            {
+              "machine": 7,
+              "seconds": 3180
+            }
+          ],
+          "delta": -106
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2760
+            },
+            {
+              "machine": 9,
+              "seconds": 1320
+            }
+          ],
+          "delta": 104
+        }
+      ]
+    },
+    {
+      "id": "03-04",
+      "arrival": 1800,
+      "due": 37800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3060
+            },
+            {
+              "machine": 2,
+              "seconds": 2220
+            }
+          ],
+          "delta": 74
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2760
+            },
+            {
+              "machine": 2,
+              "seconds": 2940
+            },
+            {
+              "machine": 4,
+              "seconds": 3300
+            }
+          ],
+          "delta": -17
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2100
+            }
+          ],
+          "delta": -12
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2100
+            }
+          ],
+          "delta": 32
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2040
+            },
+            {
+              "machine": 3,
+              "seconds": 1620
+            },
+            {
+              "machine": 5,
+              "seconds": 1800
+            }
+          ],
+          "delta": 97
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2760
+            },
+            {
+              "machine": 1,
+              "seconds": 2760
+            },
+            {
+              "machine": 2,
+              "seconds": 1860
+            }
+          ],
+          "delta": -3
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2520
+            },
+            {
+              "machine": 8,
+              "seconds": 3060
+            },
+            {
+              "machine": 7,
+              "seconds": 2400
+            }
+          ],
+          "delta": 25
+        }
+      ]
+    },
+    {
+      "id": "03-05",
+      "arrival": 1800,
+      "due": 59400,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3420
+            },
+            {
+              "machine": 10,
+              "seconds": 3420
+            },
+            {
+              "machine": 6,
+              "seconds": 3420
+            }
+          ],
+          "delta": 67
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2640
+            },
+            {
+              "machine": 9,
+              "seconds": 2640
+            }
+          ],
+          "delta": 44
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 1920
+            }
+          ],
+          "delta": 64
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1740
+            },
+            {
+              "machine": 5,
+              "seconds": 2280
+            }
+          ],
+          "delta": -25
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2100
+            },
+            {
+              "machine": 7,
+              "seconds": 1620
+            },
+            {
+              "machine": 10,
+              "seconds": 1500
+            }
+          ],
+          "delta": 6
+        }
+      ]
+    },
+    {
+      "id": "03-06",
+      "arrival": 1800,
+      "due": 63000,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 1320
+            },
+            {
+              "machine": 7,
+              "seconds": 3480
+            }
+          ],
+          "delta": 59
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3360
+            },
+            {
+              "machine": 7,
+              "seconds": 3480
+            },
+            {
+              "machine": 10,
+              "seconds": 2100
+            }
+          ],
+          "delta": -114
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2820
+            },
+            {
+              "machine": 6,
+              "seconds": 3600
+            }
+          ],
+          "delta": 57
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 1980
+            }
+          ],
+          "delta": -73
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2580
+            }
+          ],
+          "delta": 18
+        }
+      ]
+    },
+    {
+      "id": "03-07",
+      "arrival": 1800,
+      "due": 41400,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3540
+            }
+          ],
+          "delta": -82
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2940
+            },
+            {
+              "machine": 3,
+              "seconds": 1740
+            },
+            {
+              "machine": 4,
+              "seconds": 2580
+            }
+          ],
+          "delta": -79
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1320
+            },
+            {
+              "machine": 4,
+              "seconds": 2520
+            }
+          ],
+          "delta": 76
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1620
+            }
+          ],
+          "delta": 53
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2520
+            }
+          ],
+          "delta": 117
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2100
+            },
+            {
+              "machine": 5,
+              "seconds": 1920
+            },
+            {
+              "machine": 1,
+              "seconds": 1620
+            }
+          ],
+          "delta": -69
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2700
+            },
+            {
+              "machine": 6,
+              "seconds": 1680
+            }
+          ],
+          "delta": 18
+        }
+      ]
+    },
+    {
+      "id": "03-08",
+      "arrival": 1800,
+      "due": 41400,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 1200
+            },
+            {
+              "machine": 6,
+              "seconds": 3480
+            },
+            {
+              "machine": 7,
+              "seconds": 3240
+            }
+          ],
+          "delta": -56
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1680
+            },
+            {
+              "machine": 4,
+              "seconds": 1380
+            }
+          ],
+          "delta": -62
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 3600
+            },
+            {
+              "machine": 6,
+              "seconds": 1800
+            },
+            {
+              "machine": 9,
+              "seconds": 3000
+            }
+          ],
+          "delta": 41
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1500
+            }
+          ],
+          "delta": 49
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3420
+            }
+          ],
+          "delta": 74
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2220
+            },
+            {
+              "machine": 3,
+              "seconds": 3480
+            },
+            {
+              "machine": 2,
+              "seconds": 1980
+            }
+          ],
+          "delta": 118
+        }
+      ]
+    },
+    {
+      "id": "03-09",
+      "arrival": 1800,
+      "due": 84600,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2100
+            },
+            {
+              "machine": 5,
+              "seconds": 2040
+            },
+            {
+              "machine": 3,
+              "seconds": 1380
+            }
+          ],
+          "delta": -101
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2580
+            },
+            {
+              "machine": 10,
+              "seconds": 3540
+            }
+          ],
+          "delta": 30
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3540
+            },
+            {
+              "machine": 3,
+              "seconds": 1800
+            },
+            {
+              "machine": 2,
+              "seconds": 1200
+            }
+          ],
+          "delta": -94
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 1260
+            }
+          ],
+          "delta": -111
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1200
+            },
+            {
+              "machine": 10,
+              "seconds": 3600
+            }
+          ],
+          "delta": -108
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2160
+            },
+            {
+              "machine": 5,
+              "seconds": 2760
+            },
+            {
+              "machine": 1,
+              "seconds": 3540
+            }
+          ],
+          "delta": 64
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2880
+            },
+            {
+              "machine": 4,
+              "seconds": 2940
+            }
+          ],
+          "delta": -71
+        }
+      ]
+    },
+    {
+      "id": "03-10",
+      "arrival": 1800,
+      "due": 34200,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2040
+            }
+          ],
+          "delta": 34
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3240
+            }
+          ],
+          "delta": 58
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1200
+            },
+            {
+              "machine": 2,
+              "seconds": 1560
+            },
+            {
+              "machine": 5,
+              "seconds": 2220
+            }
+          ],
+          "delta": 6
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2100
+            },
+            {
+              "machine": 9,
+              "seconds": 3360
+            },
+            {
+              "machine": 10,
+              "seconds": 2460
+            }
+          ],
+          "delta": 17
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1380
+            }
+          ],
+          "delta": 58
+        }
+      ]
+    },
+    {
+      "id": "03-11",
+      "arrival": 1800,
+      "due": 52200,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1860
+            },
+            {
+              "machine": 5,
+              "seconds": 3600
+            },
+            {
+              "machine": 4,
+              "seconds": 2220
+            }
+          ],
+          "delta": 98
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2940
+            },
+            {
+              "machine": 5,
+              "seconds": 2040
+            }
+          ],
+          "delta": 50
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3480
+            },
+            {
+              "machine": 7,
+              "seconds": 2460
+            }
+          ],
+          "delta": -38
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2160
+            }
+          ],
+          "delta": 69
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2640
+            }
+          ],
+          "delta": 3
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2160
+            },
+            {
+              "machine": 1,
+              "seconds": 1440
+            },
+            {
+              "machine": 4,
+              "seconds": 2040
+            }
+          ],
+          "delta": -13
+        }
+      ]
+    },
+    {
+      "id": "03-12",
+      "arrival": 1800,
+      "due": 37800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1440
+            },
+            {
+              "machine": 9,
+              "seconds": 2880
+            }
+          ],
+          "delta": -68
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1620
+            },
+            {
+              "machine": 5,
+              "seconds": 3540
+            }
+          ],
+          "delta": -71
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1800
+            }
+          ],
+          "delta": 59
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2940
+            },
+            {
+              "machine": 10,
+              "seconds": 1260
+            },
+            {
+              "machine": 8,
+              "seconds": 2400
+            }
+          ],
+          "delta": -12
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3240
+            },
+            {
+              "machine": 5,
+              "seconds": 1620
+            }
+          ],
+          "delta": -42
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1800
+            },
+            {
+              "machine": 5,
+              "seconds": 2880
+            }
+          ],
+          "delta": -40
+        }
+      ]
+    },
+    {
+      "id": "03-13",
+      "arrival": 1800,
+      "due": 27000,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2160
+            },
+            {
+              "machine": 6,
+              "seconds": 3420
+            },
+            {
+              "machine": 7,
+              "seconds": 1440
+            }
+          ],
+          "delta": -79
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2700
+            },
+            {
+              "machine": 2,
+              "seconds": 1980
+            },
+            {
+              "machine": 5,
+              "seconds": 3600
+            }
+          ],
+          "delta": 74
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2040
+            },
+            {
+              "machine": 7,
+              "seconds": 1860
+            },
+            {
+              "machine": 8,
+              "seconds": 2880
+            }
+          ],
+          "delta": 118
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2700
+            }
+          ],
+          "delta": -89
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 1680
+            },
+            {
+              "machine": 5,
+              "seconds": 1380
+            }
+          ],
+          "delta": 43
+        }
+      ]
+    },
+    {
+      "id": "03-14",
+      "arrival": 1800,
+      "due": 37800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1860
+            },
+            {
+              "machine": 9,
+              "seconds": 3300
+            }
+          ],
+          "delta": 68
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 3000
+            },
+            {
+              "machine": 3,
+              "seconds": 2220
+            },
+            {
+              "machine": 5,
+              "seconds": 3480
+            }
+          ],
+          "delta": -23
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2460
+            },
+            {
+              "machine": 1,
+              "seconds": 1500
+            },
+            {
+              "machine": 4,
+              "seconds": 3600
+            }
+          ],
+          "delta": 95
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3540
+            }
+          ],
+          "delta": -34
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2040
+            },
+            {
+              "machine": 2,
+              "seconds": 1440
+            },
+            {
+              "machine": 1,
+              "seconds": 2640
+            }
+          ],
+          "delta": 47
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1440
+            }
+          ],
+          "delta": -3
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3600
+            }
+          ],
+          "delta": 105
+        }
+      ]
+    },
+    {
+      "id": "03-15",
+      "arrival": 1800,
+      "due": 66600,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2760
+            },
+            {
+              "machine": 1,
+              "seconds": 1260
+            },
+            {
+              "machine": 4,
+              "seconds": 3420
+            }
+          ],
+          "delta": -105
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1320
+            },
+            {
+              "machine": 8,
+              "seconds": 3180
+            },
+            {
+              "machine": 6,
+              "seconds": 3240
+            }
+          ],
+          "delta": 119
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1980
+            },
+            {
+              "machine": 7,
+              "seconds": 3240
+            },
+            {
+              "machine": 8,
+              "seconds": 3120
+            }
+          ],
+          "delta": 61
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1800
+            },
+            {
+              "machine": 5,
+              "seconds": 2040
+            },
+            {
+              "machine": 1,
+              "seconds": 3120
+            }
+          ],
+          "delta": -82
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1620
+            },
+            {
+              "machine": 9,
+              "seconds": 2580
+            }
+          ],
+          "delta": 9
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2400
+            },
+            {
+              "machine": 7,
+              "seconds": 2340
+            }
+          ],
+          "delta": -67
+        }
+      ]
+    },
+    {
+      "id": "03-16",
+      "arrival": 1800,
+      "due": 48600,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 3480
+            },
+            {
+              "machine": 3,
+              "seconds": 1320
+            }
+          ],
+          "delta": 67
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2520
+            },
+            {
+              "machine": 10,
+              "seconds": 2460
+            },
+            {
+              "machine": 8,
+              "seconds": 1800
+            }
+          ],
+          "delta": 82
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3120
+            }
+          ],
+          "delta": -78
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2340
+            }
+          ],
+          "delta": 45
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2880
+            }
+          ],
+          "delta": 106
+        }
+      ]
+    },
+    {
+      "id": "03-17",
+      "arrival": 1800,
+      "due": 88200,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1980
+            },
+            {
+              "machine": 9,
+              "seconds": 3000
+            }
+          ],
+          "delta": 9
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2400
+            }
+          ],
+          "delta": 89
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1620
+            }
+          ],
+          "delta": -27
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1860
+            },
+            {
+              "machine": 8,
+              "seconds": 2040
+            },
+            {
+              "machine": 9,
+              "seconds": 3120
+            }
+          ],
+          "delta": 81
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3180
+            },
+            {
+              "machine": 3,
+              "seconds": 2640
+            }
+          ],
+          "delta": -90
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3480
+            }
+          ],
+          "delta": -64
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2280
+            }
+          ],
+          "delta": -54
+        }
+      ]
+    },
+    {
+      "id": "04-01",
+      "arrival": 2700,
+      "due": 38700,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2640
+            }
+          ],
+          "delta": 20
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2340
+            },
+            {
+              "machine": 2,
+              "seconds": 2760
+            },
+            {
+              "machine": 4,
+              "seconds": 2760
+            }
+          ],
+          "delta": 78
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1500
+            }
+          ],
+          "delta": 107
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1680
+            }
+          ],
+          "delta": 114
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3540
+            },
+            {
+              "machine": 3,
+              "seconds": 3060
+            },
+            {
+              "machine": 2,
+              "seconds": 3060
+            }
+          ],
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "04-02",
+      "arrival": 2700,
+      "due": 38700,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3600
+            }
+          ],
+          "delta": -113
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3060
+            },
+            {
+              "machine": 3,
+              "seconds": 1260
+            }
+          ],
+          "delta": -12
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1680
+            },
+            {
+              "machine": 3,
+              "seconds": 1560
+            },
+            {
+              "machine": 1,
+              "seconds": 3180
+            }
+          ],
+          "delta": 81
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3600
+            },
+            {
+              "machine": 2,
+              "seconds": 1560
+            },
+            {
+              "machine": 1,
+              "seconds": 2700
+            }
+          ],
+          "delta": 31
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1920
+            }
+          ],
+          "delta": 77
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1440
+            },
+            {
+              "machine": 2,
+              "seconds": 2940
+            },
+            {
+              "machine": 1,
+              "seconds": 1860
+            }
+          ],
+          "delta": 88
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 3060
+            }
+          ],
+          "delta": 114
+        }
+      ]
+    },
+    {
+      "id": "04-03",
+      "arrival": 2700,
+      "due": 27900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 3420
+            }
+          ],
+          "delta": -109
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1620
+            },
+            {
+              "machine": 9,
+              "seconds": 3000
+            }
+          ],
+          "delta": -118
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1200
+            },
+            {
+              "machine": 7,
+              "seconds": 2640
+            }
+          ],
+          "delta": -17
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1860
+            },
+            {
+              "machine": 4,
+              "seconds": 1740
+            }
+          ],
+          "delta": -118
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 3120
+            },
+            {
+              "machine": 1,
+              "seconds": 2760
+            }
+          ],
+          "delta": 111
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1620
+            },
+            {
+              "machine": 1,
+              "seconds": 3420
+            }
+          ],
+          "delta": -120
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2040
+            },
+            {
+              "machine": 3,
+              "seconds": 3420
+            }
+          ],
+          "delta": 52
+        }
+      ]
+    },
+    {
+      "id": "04-04",
+      "arrival": 2700,
+      "due": 27900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3600
+            },
+            {
+              "machine": 2,
+              "seconds": 2700
+            },
+            {
+              "machine": 4,
+              "seconds": 3240
+            }
+          ],
+          "delta": -88
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2580
+            }
+          ],
+          "delta": 103
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 3300
+            },
+            {
+              "machine": 3,
+              "seconds": 1260
+            }
+          ],
+          "delta": -64
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1980
+            },
+            {
+              "machine": 2,
+              "seconds": 1200
+            }
+          ],
+          "delta": -99
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 3120
+            },
+            {
+              "machine": 6,
+              "seconds": 2520
+            }
+          ],
+          "delta": -96
+        }
+      ]
+    },
+    {
+      "id": "04-05",
+      "arrival": 2700,
+      "due": 67500,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2100
+            },
+            {
+              "machine": 10,
+              "seconds": 2340
+            },
+            {
+              "machine": 9,
+              "seconds": 1680
+            }
+          ],
+          "delta": -32
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1380
+            },
+            {
+              "machine": 9,
+              "seconds": 2100
+            },
+            {
+              "machine": 10,
+              "seconds": 2700
+            }
+          ],
+          "delta": 56
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1920
+            },
+            {
+              "machine": 10,
+              "seconds": 1560
+            },
+            {
+              "machine": 7,
+              "seconds": 2820
+            }
+          ],
+          "delta": -78
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3540
+            },
+            {
+              "machine": 8,
+              "seconds": 2940
+            },
+            {
+              "machine": 10,
+              "seconds": 2520
+            }
+          ],
+          "delta": -120
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1500
+            },
+            {
+              "machine": 2,
+              "seconds": 2760
+            }
+          ],
+          "delta": -5
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2340
+            },
+            {
+              "machine": 8,
+              "seconds": 1200
+            }
+          ],
+          "delta": 17
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 3120
+            },
+            {
+              "machine": 9,
+              "seconds": 3300
+            },
+            {
+              "machine": 10,
+              "seconds": 2640
+            }
+          ],
+          "delta": -49
+        }
+      ]
+    },
+    {
+      "id": "04-06",
+      "arrival": 2700,
+      "due": 89100,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2940
+            },
+            {
+              "machine": 9,
+              "seconds": 3480
+            },
+            {
+              "machine": 10,
+              "seconds": 2160
+            }
+          ],
+          "delta": -105
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1500
+            },
+            {
+              "machine": 4,
+              "seconds": 3060
+            }
+          ],
+          "delta": -71
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2760
+            },
+            {
+              "machine": 4,
+              "seconds": 2820
+            },
+            {
+              "machine": 5,
+              "seconds": 2520
+            }
+          ],
+          "delta": 13
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3540
+            },
+            {
+              "machine": 10,
+              "seconds": 1980
+            }
+          ],
+          "delta": 81
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2940
+            },
+            {
+              "machine": 6,
+              "seconds": 1800
+            },
+            {
+              "machine": 7,
+              "seconds": 3540
+            }
+          ],
+          "delta": -30
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3000
+            },
+            {
+              "machine": 3,
+              "seconds": 3000
+            }
+          ],
+          "delta": 4
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3600
+            },
+            {
+              "machine": 5,
+              "seconds": 1200
+            },
+            {
+              "machine": 1,
+              "seconds": 3540
+            }
+          ],
+          "delta": 97
+        }
+      ]
+    },
+    {
+      "id": "04-07",
+      "arrival": 2700,
+      "due": 78300,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1380
+            },
+            {
+              "machine": 1,
+              "seconds": 1200
+            },
+            {
+              "machine": 2,
+              "seconds": 1800
+            }
+          ],
+          "delta": -43
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2280
+            },
+            {
+              "machine": 10,
+              "seconds": 1740
+            }
+          ],
+          "delta": -31
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2280
+            },
+            {
+              "machine": 8,
+              "seconds": 1860
+            },
+            {
+              "machine": 7,
+              "seconds": 3540
+            }
+          ],
+          "delta": 4
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2700
+            }
+          ],
+          "delta": 65
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1860
+            },
+            {
+              "machine": 9,
+              "seconds": 1860
+            },
+            {
+              "machine": 10,
+              "seconds": 3540
+            }
+          ],
+          "delta": 24
+        }
+      ]
+    },
+    {
+      "id": "04-08",
+      "arrival": 2700,
+      "due": 42300,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3000
+            },
+            {
+              "machine": 8,
+              "seconds": 3300
+            },
+            {
+              "machine": 7,
+              "seconds": 3360
+            }
+          ],
+          "delta": -115
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2340
+            },
+            {
+              "machine": 10,
+              "seconds": 2580
+            }
+          ],
+          "delta": 46
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2700
+            }
+          ],
+          "delta": 59
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2940
+            },
+            {
+              "machine": 9,
+              "seconds": 1860
+            },
+            {
+              "machine": 10,
+              "seconds": 3420
+            }
+          ],
+          "delta": -66
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1800
+            }
+          ],
+          "delta": -99
+        }
+      ]
+    },
+    {
+      "id": "04-09",
+      "arrival": 2700,
+      "due": 78300,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1440
+            }
+          ],
+          "delta": 117
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 1920
+            }
+          ],
+          "delta": 73
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1800
+            }
+          ],
+          "delta": 20
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3000
+            },
+            {
+              "machine": 10,
+              "seconds": 1200
+            },
+            {
+              "machine": 8,
+              "seconds": 2820
+            }
+          ],
+          "delta": -68
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 1200
+            },
+            {
+              "machine": 1,
+              "seconds": 2280
+            },
+            {
+              "machine": 3,
+              "seconds": 3420
+            }
+          ],
+          "delta": 9
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2640
+            }
+          ],
+          "delta": 34
+        }
+      ]
+    },
+    {
+      "id": "04-10",
+      "arrival": 2700,
+      "due": 27900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1860
+            },
+            {
+              "machine": 10,
+              "seconds": 1560
+            },
+            {
+              "machine": 6,
+              "seconds": 1620
+            }
+          ],
+          "delta": -40
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 3180
+            },
+            {
+              "machine": 10,
+              "seconds": 3420
+            }
+          ],
+          "delta": 70
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2700
+            },
+            {
+              "machine": 7,
+              "seconds": 2220
+            },
+            {
+              "machine": 6,
+              "seconds": 2100
+            }
+          ],
+          "delta": 81
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1740
+            }
+          ],
+          "delta": -36
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 1800
+            },
+            {
+              "machine": 7,
+              "seconds": 2100
+            },
+            {
+              "machine": 6,
+              "seconds": 1560
+            }
+          ],
+          "delta": 102
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2100
+            },
+            {
+              "machine": 5,
+              "seconds": 2640
+            }
+          ],
+          "delta": 76
+        }
+      ]
+    },
+    {
+      "id": "05-01",
+      "arrival": 3600,
+      "due": 79200,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2460
+            },
+            {
+              "machine": 6,
+              "seconds": 1440
+            },
+            {
+              "machine": 10,
+              "seconds": 1380
+            }
+          ],
+          "delta": -120
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3600
+            },
+            {
+              "machine": 10,
+              "seconds": 3480
+            },
+            {
+              "machine": 9,
+              "seconds": 3540
+            }
+          ],
+          "delta": 17
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 3300
+            },
+            {
+              "machine": 1,
+              "seconds": 1620
+            }
+          ],
+          "delta": 89
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3420
+            },
+            {
+              "machine": 9,
+              "seconds": 3540
+            },
+            {
+              "machine": 8,
+              "seconds": 1920
+            }
+          ],
+          "delta": 13
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1380
+            }
+          ],
+          "delta": -42
+        }
+      ]
+    },
+    {
+      "id": "05-02",
+      "arrival": 3600,
+      "due": 82800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1440
+            },
+            {
+              "machine": 2,
+              "seconds": 2160
+            },
+            {
+              "machine": 1,
+              "seconds": 1500
+            }
+          ],
+          "delta": -10
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 3000
+            },
+            {
+              "machine": 4,
+              "seconds": 2520
+            }
+          ],
+          "delta": -107
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 3180
+            },
+            {
+              "machine": 1,
+              "seconds": 3000
+            },
+            {
+              "machine": 5,
+              "seconds": 2340
+            }
+          ],
+          "delta": -60
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 3180
+            },
+            {
+              "machine": 10,
+              "seconds": 2280
+            },
+            {
+              "machine": 9,
+              "seconds": 1680
+            }
+          ],
+          "delta": -38
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1740
+            },
+            {
+              "machine": 1,
+              "seconds": 3600
+            }
+          ],
+          "delta": 112
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2580
+            }
+          ],
+          "delta": -43
+        }
+      ]
+    },
+    {
+      "id": "05-03",
+      "arrival": 3600,
+      "due": 36000,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1440
+            }
+          ],
+          "delta": -117
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2280
+            }
+          ],
+          "delta": 59
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1980
+            }
+          ],
+          "delta": -118
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1500
+            },
+            {
+              "machine": 7,
+              "seconds": 2580
+            }
+          ],
+          "delta": -52
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2220
+            },
+            {
+              "machine": 2,
+              "seconds": 2760
+            },
+            {
+              "machine": 5,
+              "seconds": 2760
+            }
+          ],
+          "delta": -85
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2700
+            },
+            {
+              "machine": 5,
+              "seconds": 1620
+            }
+          ],
+          "delta": 10
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3540
+            },
+            {
+              "machine": 8,
+              "seconds": 3000
+            },
+            {
+              "machine": 10,
+              "seconds": 2040
+            }
+          ],
+          "delta": 109
+        }
+      ]
+    },
+    {
+      "id": "05-04",
+      "arrival": 3600,
+      "due": 50400,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2940
+            },
+            {
+              "machine": 4,
+              "seconds": 2640
+            },
+            {
+              "machine": 1,
+              "seconds": 2040
+            }
+          ],
+          "delta": -22
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1620
+            },
+            {
+              "machine": 2,
+              "seconds": 2460
+            },
+            {
+              "machine": 5,
+              "seconds": 3120
+            }
+          ],
+          "delta": 74
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3120
+            },
+            {
+              "machine": 7,
+              "seconds": 2040
+            }
+          ],
+          "delta": -3
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2400
+            }
+          ],
+          "delta": 54
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3600
+            }
+          ],
+          "delta": 117
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3000
+            }
+          ],
+          "delta": 10
+        }
+      ]
+    },
+    {
+      "id": "05-05",
+      "arrival": 3600,
+      "due": 46800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2280
+            },
+            {
+              "machine": 6,
+              "seconds": 3360
+            },
+            {
+              "machine": 9,
+              "seconds": 1860
+            }
+          ],
+          "delta": -28
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2460
+            },
+            {
+              "machine": 3,
+              "seconds": 2640
+            }
+          ],
+          "delta": 3
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2700
+            },
+            {
+              "machine": 1,
+              "seconds": 3000
+            },
+            {
+              "machine": 3,
+              "seconds": 1740
+            }
+          ],
+          "delta": 13
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2640
+            },
+            {
+              "machine": 2,
+              "seconds": 3480
+            }
+          ],
+          "delta": 110
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2700
+            }
+          ],
+          "delta": 61
+        }
+      ]
+    },
+    {
+      "id": "05-06",
+      "arrival": 3600,
+      "due": 86400,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1260
+            },
+            {
+              "machine": 7,
+              "seconds": 2640
+            },
+            {
+              "machine": 9,
+              "seconds": 2220
+            }
+          ],
+          "delta": 106
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1560
+            },
+            {
+              "machine": 2,
+              "seconds": 3000
+            },
+            {
+              "machine": 3,
+              "seconds": 2580
+            }
+          ],
+          "delta": 64
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2820
+            },
+            {
+              "machine": 2,
+              "seconds": 3180
+            }
+          ],
+          "delta": -120
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3180
+            },
+            {
+              "machine": 5,
+              "seconds": 3240
+            }
+          ],
+          "delta": 66
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1740
+            },
+            {
+              "machine": 8,
+              "seconds": 1920
+            },
+            {
+              "machine": 10,
+              "seconds": 2940
+            }
+          ],
+          "delta": -111
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2700
+            },
+            {
+              "machine": 2,
+              "seconds": 2880
+            },
+            {
+              "machine": 1,
+              "seconds": 3180
+            }
+          ],
+          "delta": 102
+        }
+      ]
+    },
+    {
+      "id": "05-07",
+      "arrival": 3600,
+      "due": 79200,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2700
+            },
+            {
+              "machine": 4,
+              "seconds": 3360
+            },
+            {
+              "machine": 5,
+              "seconds": 1740
+            }
+          ],
+          "delta": -40
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2580
+            }
+          ],
+          "delta": 98
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2040
+            },
+            {
+              "machine": 9,
+              "seconds": 1620
+            }
+          ],
+          "delta": -115
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2520
+            },
+            {
+              "machine": 7,
+              "seconds": 3540
+            }
+          ],
+          "delta": -74
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1320
+            }
+          ],
+          "delta": -19
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3060
+            },
+            {
+              "machine": 8,
+              "seconds": 3480
+            }
+          ],
+          "delta": 8
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1380
+            },
+            {
+              "machine": 9,
+              "seconds": 3420
+            }
+          ],
+          "delta": 118
+        }
+      ]
+    },
+    {
+      "id": "05-08",
+      "arrival": 3600,
+      "due": 61200,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 3480
+            }
+          ],
+          "delta": 89
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3120
+            },
+            {
+              "machine": 9,
+              "seconds": 2940
+            }
+          ],
+          "delta": -53
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3480
+            },
+            {
+              "machine": 9,
+              "seconds": 1620
+            },
+            {
+              "machine": 10,
+              "seconds": 3300
+            }
+          ],
+          "delta": -99
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1860
+            }
+          ],
+          "delta": 3
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1200
+            },
+            {
+              "machine": 3,
+              "seconds": 2400
+            },
+            {
+              "machine": 1,
+              "seconds": 3120
+            }
+          ],
+          "delta": 111
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1440
+            },
+            {
+              "machine": 4,
+              "seconds": 2580
+            },
+            {
+              "machine": 1,
+              "seconds": 1440
+            }
+          ],
+          "delta": -25
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2400
+            },
+            {
+              "machine": 10,
+              "seconds": 2340
+            }
+          ],
+          "delta": -88
+        }
+      ]
+    },
+    {
+      "id": "05-09",
+      "arrival": 3600,
+      "due": 68400,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2580
+            },
+            {
+              "machine": 2,
+              "seconds": 1320
+            }
+          ],
+          "delta": -117
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2940
+            },
+            {
+              "machine": 3,
+              "seconds": 2760
+            },
+            {
+              "machine": 5,
+              "seconds": 3180
+            }
+          ],
+          "delta": -110
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2160
+            }
+          ],
+          "delta": -53
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1620
+            },
+            {
+              "machine": 9,
+              "seconds": 1980
+            }
+          ],
+          "delta": 46
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2220
+            },
+            {
+              "machine": 2,
+              "seconds": 1920
+            },
+            {
+              "machine": 3,
+              "seconds": 1740
+            }
+          ],
+          "delta": -2
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2880
+            },
+            {
+              "machine": 5,
+              "seconds": 3540
+            },
+            {
+              "machine": 1,
+              "seconds": 2640
+            }
+          ],
+          "delta": -28
+        }
+      ]
+    },
+    {
+      "id": "05-10",
+      "arrival": 3600,
+      "due": 82800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1440
+            },
+            {
+              "machine": 7,
+              "seconds": 2160
+            },
+            {
+              "machine": 8,
+              "seconds": 3360
+            }
+          ],
+          "delta": 33
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2640
+            }
+          ],
+          "delta": 22
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1800
+            }
+          ],
+          "delta": -12
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2280
+            },
+            {
+              "machine": 1,
+              "seconds": 2460
+            },
+            {
+              "machine": 4,
+              "seconds": 3480
+            }
+          ],
+          "delta": -99
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1620
+            },
+            {
+              "machine": 2,
+              "seconds": 2400
+            },
+            {
+              "machine": 1,
+              "seconds": 1260
+            }
+          ],
+          "delta": -85
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1500
+            },
+            {
+              "machine": 5,
+              "seconds": 1380
+            },
+            {
+              "machine": 4,
+              "seconds": 1920
+            }
+          ],
+          "delta": 100
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1440
+            },
+            {
+              "machine": 2,
+              "seconds": 1920
+            }
+          ],
+          "delta": -86
+        }
+      ]
+    },
+    {
+      "id": "05-11",
+      "arrival": 3600,
+      "due": 64800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1560
+            },
+            {
+              "machine": 1,
+              "seconds": 1920
+            }
+          ],
+          "delta": -34
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2160
+            },
+            {
+              "machine": 5,
+              "seconds": 1260
+            }
+          ],
+          "delta": -49
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2280
+            },
+            {
+              "machine": 3,
+              "seconds": 2340
+            }
+          ],
+          "delta": -18
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3480
+            },
+            {
+              "machine": 5,
+              "seconds": 3180
+            }
+          ],
+          "delta": -61
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1380
+            },
+            {
+              "machine": 9,
+              "seconds": 1980
+            },
+            {
+              "machine": 10,
+              "seconds": 3120
+            }
+          ],
+          "delta": -35
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2400
+            },
+            {
+              "machine": 4,
+              "seconds": 2220
+            }
+          ],
+          "delta": -43
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2160
+            },
+            {
+              "machine": 7,
+              "seconds": 2160
+            }
+          ],
+          "delta": 93
+        }
+      ]
+    },
+    {
+      "id": "05-12",
+      "arrival": 3600,
+      "due": 64800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2940
+            },
+            {
+              "machine": 7,
+              "seconds": 2040
+            },
+            {
+              "machine": 9,
+              "seconds": 1500
+            }
+          ],
+          "delta": 18
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 3360
+            },
+            {
+              "machine": 9,
+              "seconds": 2520
+            }
+          ],
+          "delta": 23
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3600
+            },
+            {
+              "machine": 1,
+              "seconds": 1620
+            }
+          ],
+          "delta": -57
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2580
+            },
+            {
+              "machine": 10,
+              "seconds": 3180
+            }
+          ],
+          "delta": -94
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2820
+            }
+          ],
+          "delta": 16
+        }
+      ]
+    },
+    {
+      "id": "05-13",
+      "arrival": 3600,
+      "due": 54000,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2580
+            }
+          ],
+          "delta": 110
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1680
+            },
+            {
+              "machine": 3,
+              "seconds": 2700
+            }
+          ],
+          "delta": 65
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2400
+            },
+            {
+              "machine": 8,
+              "seconds": 2640
+            },
+            {
+              "machine": 9,
+              "seconds": 2880
+            }
+          ],
+          "delta": -85
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2100
+            }
+          ],
+          "delta": -120
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1980
+            },
+            {
+              "machine": 3,
+              "seconds": 3060
+            },
+            {
+              "machine": 2,
+              "seconds": 3120
+            }
+          ],
+          "delta": 82
+        }
+      ]
+    },
+    {
+      "id": "05-14",
+      "arrival": 3600,
+      "due": 36000,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1380
+            },
+            {
+              "machine": 9,
+              "seconds": 2400
+            },
+            {
+              "machine": 6,
+              "seconds": 1800
+            }
+          ],
+          "delta": 89
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1920
+            },
+            {
+              "machine": 7,
+              "seconds": 2820
+            },
+            {
+              "machine": 9,
+              "seconds": 2340
+            }
+          ],
+          "delta": 106
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3060
+            },
+            {
+              "machine": 8,
+              "seconds": 3600
+            },
+            {
+              "machine": 7,
+              "seconds": 2760
+            }
+          ],
+          "delta": -19
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2280
+            }
+          ],
+          "delta": 75
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3360
+            },
+            {
+              "machine": 1,
+              "seconds": 2520
+            }
+          ],
+          "delta": 14
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2760
+            },
+            {
+              "machine": 1,
+              "seconds": 1260
+            }
+          ],
+          "delta": -43
+        }
+      ]
+    },
+    {
+      "id": "05-15",
+      "arrival": 3600,
+      "due": 82800,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3360
+            }
+          ],
+          "delta": 79
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2580
+            },
+            {
+              "machine": 9,
+              "seconds": 3240
+            },
+            {
+              "machine": 10,
+              "seconds": 3540
+            }
+          ],
+          "delta": 0
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2880
+            },
+            {
+              "machine": 5,
+              "seconds": 1740
+            },
+            {
+              "machine": 3,
+              "seconds": 3600
+            }
+          ],
+          "delta": 120
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1620
+            }
+          ],
+          "delta": -46
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 3180
+            },
+            {
+              "machine": 4,
+              "seconds": 2820
+            },
+            {
+              "machine": 5,
+              "seconds": 2940
+            }
+          ],
+          "delta": -50
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1920
+            },
+            {
+              "machine": 7,
+              "seconds": 1680
+            },
+            {
+              "machine": 10,
+              "seconds": 2700
+            }
+          ],
+          "delta": 37
+        }
+      ]
+    },
+    {
+      "id": "05-16",
+      "arrival": 3600,
+      "due": 39600,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3480
+            },
+            {
+              "machine": 10,
+              "seconds": 3180
+            },
+            {
+              "machine": 7,
+              "seconds": 2760
+            }
+          ],
+          "delta": -36
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3360
+            }
+          ],
+          "delta": 13
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 3300
+            },
+            {
+              "machine": 4,
+              "seconds": 1860
+            },
+            {
+              "machine": 2,
+              "seconds": 1620
+            }
+          ],
+          "delta": -24
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2760
+            },
+            {
+              "machine": 3,
+              "seconds": 1920
+            },
+            {
+              "machine": 5,
+              "seconds": 2640
+            }
+          ],
+          "delta": -82
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2760
+            },
+            {
+              "machine": 8,
+              "seconds": 3120
+            }
+          ],
+          "delta": 98
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 3000
+            }
+          ],
+          "delta": 120
+        }
+      ]
+    },
+    {
+      "id": "05-17",
+      "arrival": 3600,
+      "due": 86400,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 2280
+            }
+          ],
+          "delta": -16
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 3420
+            },
+            {
+              "machine": 4,
+              "seconds": 2040
+            },
+            {
+              "machine": 2,
+              "seconds": 1440
+            }
+          ],
+          "delta": -46
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2340
+            },
+            {
+              "machine": 2,
+              "seconds": 1680
+            },
+            {
+              "machine": 5,
+              "seconds": 2340
+            }
+          ],
+          "delta": -3
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2460
+            },
+            {
+              "machine": 10,
+              "seconds": 1740
+            }
+          ],
+          "delta": -73
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3600
+            }
+          ],
+          "delta": 11
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 3060
+            },
+            {
+              "machine": 2,
+              "seconds": 3600
+            }
+          ],
+          "delta": 44
+        }
+      ]
+    },
+    {
+      "id": "06-01",
+      "arrival": 4500,
+      "due": 72900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1440
+            },
+            {
+              "machine": 9,
+              "seconds": 2640
+            },
+            {
+              "machine": 7,
+              "seconds": 3540
+            }
+          ],
+          "delta": -92
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2460
+            },
+            {
+              "machine": 3,
+              "seconds": 1620
+            },
+            {
+              "machine": 5,
+              "seconds": 1260
+            }
+          ],
+          "delta": -114
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1980
+            }
+          ],
+          "delta": 63
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2160
+            },
+            {
+              "machine": 9,
+              "seconds": 2520
+            }
+          ],
+          "delta": 68
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1800
+            },
+            {
+              "machine": 2,
+              "seconds": 1620
+            },
+            {
+              "machine": 3,
+              "seconds": 3120
+            }
+          ],
+          "delta": 117
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2460
+            },
+            {
+              "machine": 6,
+              "seconds": 3120
+            },
+            {
+              "machine": 8,
+              "seconds": 2580
+            }
+          ],
+          "delta": -68
+        }
+      ]
+    },
+    {
+      "id": "06-02",
+      "arrival": 4500,
+      "due": 58500,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2040
+            },
+            {
+              "machine": 10,
+              "seconds": 2100
+            },
+            {
+              "machine": 9,
+              "seconds": 1440
+            }
+          ],
+          "delta": -38
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3420
+            }
+          ],
+          "delta": 116
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 1440
+            },
+            {
+              "machine": 10,
+              "seconds": 2040
+            }
+          ],
+          "delta": 46
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1560
+            },
+            {
+              "machine": 9,
+              "seconds": 1920
+            }
+          ],
+          "delta": -58
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2640
+            },
+            {
+              "machine": 2,
+              "seconds": 3600
+            }
+          ],
+          "delta": -15
+        }
+      ]
+    },
+    {
+      "id": "06-03",
+      "arrival": 4500,
+      "due": 33300,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2520
+            }
+          ],
+          "delta": -31
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3120
+            },
+            {
+              "machine": 5,
+              "seconds": 2220
+            },
+            {
+              "machine": 3,
+              "seconds": 2760
+            }
+          ],
+          "delta": 84
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3600
+            }
+          ],
+          "delta": 44
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2280
+            }
+          ],
+          "delta": -26
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2520
+            }
+          ],
+          "delta": -45
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 3600
+            },
+            {
+              "machine": 1,
+              "seconds": 1620
+            }
+          ],
+          "delta": -90
+        }
+      ]
+    },
+    {
+      "id": "06-04",
+      "arrival": 4500,
+      "due": 54900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3240
+            },
+            {
+              "machine": 8,
+              "seconds": 1440
+            },
+            {
+              "machine": 7,
+              "seconds": 3240
+            }
+          ],
+          "delta": 60
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 3480
+            }
+          ],
+          "delta": 56
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 1620
+            },
+            {
+              "machine": 3,
+              "seconds": 2340
+            }
+          ],
+          "delta": 70
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3600
+            }
+          ],
+          "delta": -14
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2760
+            },
+            {
+              "machine": 7,
+              "seconds": 3300
+            },
+            {
+              "machine": 8,
+              "seconds": 2820
+            }
+          ],
+          "delta": 111
+        }
+      ]
+    },
+    {
+      "id": "06-05",
+      "arrival": 4500,
+      "due": 69300,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2100
+            },
+            {
+              "machine": 3,
+              "seconds": 2160
+            },
+            {
+              "machine": 5,
+              "seconds": 3360
+            }
+          ],
+          "delta": 16
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2580
+            }
+          ],
+          "delta": -81
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2400
+            }
+          ],
+          "delta": 89
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1320
+            },
+            {
+              "machine": 3,
+              "seconds": 1500
+            },
+            {
+              "machine": 5,
+              "seconds": 2100
+            }
+          ],
+          "delta": 105
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2580
+            }
+          ],
+          "delta": 80
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2280
+            },
+            {
+              "machine": 4,
+              "seconds": 1800
+            }
+          ],
+          "delta": 0
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1680
+            },
+            {
+              "machine": 8,
+              "seconds": 2220
+            },
+            {
+              "machine": 10,
+              "seconds": 3600
+            }
+          ],
+          "delta": -109
+        }
+      ]
+    },
+    {
+      "id": "06-06",
+      "arrival": 4500,
+      "due": 87300,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3000
+            },
+            {
+              "machine": 7,
+              "seconds": 3540
+            },
+            {
+              "machine": 10,
+              "seconds": 3420
+            }
+          ],
+          "delta": -61
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3180
+            },
+            {
+              "machine": 9,
+              "seconds": 2580
+            }
+          ],
+          "delta": -48
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2160
+            }
+          ],
+          "delta": -91
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3000
+            },
+            {
+              "machine": 6,
+              "seconds": 2100
+            }
+          ],
+          "delta": 44
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2880
+            }
+          ],
+          "delta": -31
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1920
+            },
+            {
+              "machine": 4,
+              "seconds": 3420
+            }
+          ],
+          "delta": 111
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 1620
+            },
+            {
+              "machine": 3,
+              "seconds": 1380
+            }
+          ],
+          "delta": -62
+        }
+      ]
+    },
+    {
+      "id": "06-07",
+      "arrival": 4500,
+      "due": 83700,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1440
+            }
+          ],
+          "delta": -86
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2880
+            },
+            {
+              "machine": 3,
+              "seconds": 2220
+            },
+            {
+              "machine": 2,
+              "seconds": 1560
+            }
+          ],
+          "delta": -37
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1620
+            }
+          ],
+          "delta": 110
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 1980
+            },
+            {
+              "machine": 5,
+              "seconds": 1680
+            }
+          ],
+          "delta": -89
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2760
+            }
+          ],
+          "delta": -90
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1920
+            },
+            {
+              "machine": 9,
+              "seconds": 3420
+            },
+            {
+              "machine": 10,
+              "seconds": 1200
+            }
+          ],
+          "delta": 20
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1560
+            }
+          ],
+          "delta": -79
+        }
+      ]
+    },
+    {
+      "id": "06-08",
+      "arrival": 4500,
+      "due": 80100,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3480
+            }
+          ],
+          "delta": 8
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 3000
+            }
+          ],
+          "delta": 47
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1800
+            }
+          ],
+          "delta": -94
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2580
+            },
+            {
+              "machine": 8,
+              "seconds": 1560
+            }
+          ],
+          "delta": -95
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3360
+            }
+          ],
+          "delta": 32
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 3120
+            },
+            {
+              "machine": 6,
+              "seconds": 2760
+            },
+            {
+              "machine": 9,
+              "seconds": 1200
+            }
+          ],
+          "delta": -68
+        }
+      ]
+    },
+    {
+      "id": "06-09",
+      "arrival": 4500,
+      "due": 26100,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3240
+            }
+          ],
+          "delta": 49
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1320
+            },
+            {
+              "machine": 6,
+              "seconds": 2280
+            },
+            {
+              "machine": 9,
+              "seconds": 2820
+            }
+          ],
+          "delta": 92
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2400
+            }
+          ],
+          "delta": 61
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 2700
+            }
+          ],
+          "delta": 70
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1560
+            },
+            {
+              "machine": 3,
+              "seconds": 3060
+            }
+          ],
+          "delta": -73
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1260
+            }
+          ],
+          "delta": 34
+        }
+      ]
+    },
+    {
+      "id": "06-10",
+      "arrival": 4500,
+      "due": 36900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2340
+            }
+          ],
+          "delta": 61
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1800
+            },
+            {
+              "machine": 7,
+              "seconds": 3300
+            }
+          ],
+          "delta": 65
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2640
+            }
+          ],
+          "delta": -66
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 1560
+            }
+          ],
+          "delta": 63
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 3240
+            },
+            {
+              "machine": 2,
+              "seconds": 2340
+            },
+            {
+              "machine": 3,
+              "seconds": 1500
+            }
+          ],
+          "delta": -77
+        }
+      ]
+    },
+    {
+      "id": "06-11",
+      "arrival": 4500,
+      "due": 40500,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2940
+            },
+            {
+              "machine": 4,
+              "seconds": 2460
+            }
+          ],
+          "delta": -72
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2400
+            },
+            {
+              "machine": 2,
+              "seconds": 1260
+            }
+          ],
+          "delta": -89
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1560
+            }
+          ],
+          "delta": 95
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 3420
+            },
+            {
+              "machine": 6,
+              "seconds": 3180
+            }
+          ],
+          "delta": -19
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3180
+            },
+            {
+              "machine": 5,
+              "seconds": 3540
+            }
+          ],
+          "delta": -10
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2940
+            },
+            {
+              "machine": 4,
+              "seconds": 2160
+            }
+          ],
+          "delta": 15
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 3120
+            }
+          ],
+          "delta": 118
+        }
+      ]
+    },
+    {
+      "id": "06-12",
+      "arrival": 4500,
+      "due": 51300,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1260
+            },
+            {
+              "machine": 9,
+              "seconds": 1920
+            },
+            {
+              "machine": 10,
+              "seconds": 2880
+            }
+          ],
+          "delta": -26
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1800
+            }
+          ],
+          "delta": 59
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2280
+            },
+            {
+              "machine": 1,
+              "seconds": 2280
+            },
+            {
+              "machine": 3,
+              "seconds": 2160
+            }
+          ],
+          "delta": 42
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 3180
+            },
+            {
+              "machine": 1,
+              "seconds": 2700
+            },
+            {
+              "machine": 2,
+              "seconds": 2700
+            }
+          ],
+          "delta": 10
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 1440
+            },
+            {
+              "machine": 9,
+              "seconds": 1740
+            },
+            {
+              "machine": 6,
+              "seconds": 1680
+            }
+          ],
+          "delta": -63
+        }
+      ]
+    },
+    {
+      "id": "06-13",
+      "arrival": 4500,
+      "due": 36900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 2760
+            },
+            {
+              "machine": 5,
+              "seconds": 3180
+            },
+            {
+              "machine": 3,
+              "seconds": 3000
+            }
+          ],
+          "delta": -19
+        },
+        {
+          "options": [
+            {
+              "machine": 9,
+              "seconds": 3060
+            },
+            {
+              "machine": 7,
+              "seconds": 3060
+            }
+          ],
+          "delta": -44
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2760
+            },
+            {
+              "machine": 4,
+              "seconds": 3120
+            },
+            {
+              "machine": 3,
+              "seconds": 1560
+            }
+          ],
+          "delta": 117
+        },
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 2100
+            }
+          ],
+          "delta": 110
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 1560
+            }
+          ],
+          "delta": -36
+        }
+      ]
+    },
+    {
+      "id": "06-14",
+      "arrival": 4500,
+      "due": 54900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2640
+            },
+            {
+              "machine": 10,
+              "seconds": 2040
+            },
+            {
+              "machine": 9,
+              "seconds": 1320
+            }
+          ],
+          "delta": 13
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2280
+            },
+            {
+              "machine": 9,
+              "seconds": 3000
+            },
+            {
+              "machine": 7,
+              "seconds": 1440
+            }
+          ],
+          "delta": 48
+        },
+        {
+          "options": [
+            {
+              "machine": 3,
+              "seconds": 2340
+            },
+            {
+              "machine": 5,
+              "seconds": 3300
+            }
+          ],
+          "delta": 42
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 3000
+            },
+            {
+              "machine": 8,
+              "seconds": 1200
+            },
+            {
+              "machine": 9,
+              "seconds": 2040
+            }
+          ],
+          "delta": 108
+        },
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 2280
+            },
+            {
+              "machine": 9,
+              "seconds": 1680
+            },
+            {
+              "machine": 8,
+              "seconds": 1380
+            }
+          ],
+          "delta": 119
+        }
+      ]
+    },
+    {
+      "id": "06-15",
+      "arrival": 4500,
+      "due": 72900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 7,
+              "seconds": 1440
+            },
+            {
+              "machine": 8,
+              "seconds": 1680
+            }
+          ],
+          "delta": 81
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 1800
+            }
+          ],
+          "delta": 4
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 2580
+            }
+          ],
+          "delta": -69
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2640
+            }
+          ],
+          "delta": 62
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1320
+            },
+            {
+              "machine": 5,
+              "seconds": 3360
+            },
+            {
+              "machine": 3,
+              "seconds": 2520
+            }
+          ],
+          "delta": -34
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 3180
+            }
+          ],
+          "delta": -1
+        },
+        {
+          "options": [
+            {
+              "machine": 6,
+              "seconds": 3360
+            },
+            {
+              "machine": 7,
+              "seconds": 2280
+            }
+          ],
+          "delta": -107
+        }
+      ]
+    },
+    {
+      "id": "06-16",
+      "arrival": 4500,
+      "due": 72900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1560
+            }
+          ],
+          "delta": 1
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 2940
+            },
+            {
+              "machine": 3,
+              "seconds": 2580
+            },
+            {
+              "machine": 4,
+              "seconds": 2520
+            }
+          ],
+          "delta": 93
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 3540
+            },
+            {
+              "machine": 6,
+              "seconds": 2400
+            },
+            {
+              "machine": 10,
+              "seconds": 1200
+            }
+          ],
+          "delta": -75
+        },
+        {
+          "options": [
+            {
+              "machine": 8,
+              "seconds": 2940
+            },
+            {
+              "machine": 7,
+              "seconds": 2340
+            },
+            {
+              "machine": 9,
+              "seconds": 3120
+            }
+          ],
+          "delta": -112
+        },
+        {
+          "options": [
+            {
+              "machine": 5,
+              "seconds": 1320
+            },
+            {
+              "machine": 1,
+              "seconds": 3180
+            }
+          ],
+          "delta": 40
+        }
+      ]
+    },
+    {
+      "id": "06-17",
+      "arrival": 4500,
+      "due": 72900,
+      "urgent": false,
+      "route": [
+        {
+          "options": [
+            {
+              "machine": 2,
+              "seconds": 3180
+            },
+            {
+              "machine": 3,
+              "seconds": 2460
+            }
+          ],
+          "delta": -56
+        },
+        {
+          "options": [
+            {
+              "machine": 10,
+              "seconds": 1800
+            },
+            {
+              "machine": 9,
+              "seconds": 3600
+            },
+            {
+              "machine": 6,
+              "seconds": 2220
+            }
+          ],
+          "delta": -76
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2820
+            }
+          ],
+          "delta": 86
+        },
+        {
+          "options": [
+            {
+              "machine": 4,
+              "seconds": 2460
+            },
+            {
+              "machine": 1,
+              "seconds": 1920
+            },
+            {
+              "machine": 3,
+              "seconds": 3480
+            }
+          ],
+          "delta": -62
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 3540
+            },
+            {
+              "machine": 5,
+              "seconds": 2760
+            }
+          ],
+          "delta": 51
+        },
+        {
+          "options": [
+            {
+              "machine": 1,
+              "seconds": 1980
+            },
+            {
+              "machine": 4,
+              "seconds": 2220
+            }
+          ],
+          "delta": -42
+        }
+      ]
+    }
+  ],
+  "events": []
+}

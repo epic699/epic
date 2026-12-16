@@ -9,11 +9,11 @@ path=P/'demo.json'
 def rule(p):
     return dict(name='probe',program=p,source='test')
 
-for bad in ('S*S:F','S+W:X','file:','S+W:F!','S?W:F','A+Y:F'):
+for bad in ('S*W+A+U:F','S*W?A:B','S*S:F','S+W:X','file:','S+W:F!','S?W:F','A+Y:F'):
     try:run(path,rule(bad))
     except ValueError:pass
     else:raise AssertionError(bad)
-for p in ('S*W:L','F/T:B','N-A:F','D+U:F'):
+for p in ('S*W+U:L','S-F/T:B','S*W:L','F/T:B','N-A:F','D+U:F'):
     a=run(path,rule(p))
     assert a==run(path,rule(p))
     assert all(abs(sum(b['probabilities'])-1)<1e-8 for b in a['bars'])

@@ -1,0 +1,32 @@
+﻿CAP 为录制副本的实际采样。sim 为场景时钟，injected 与 restored 使用从自动运行起算的相对秒数。两次事件相隔约 30 秒。下列帧号为原始采样序号，成片已变速和剪辑。
+CAP setup 1280x720 bench=(0.75, 0.64, -7.60) cnc=(-8.25, -0.02, 4.22) cart=(-1.79, 1.07, -4.08)
+CAP frame=0 sim=0.47 rule= status=联动演示待启动
+CAP frame=40 sim=8.27 rule= status=联动演示待启动
+CAP frame=80 sim=16.07 rule= status=联动演示待启动
+CAP frame=120 sim=23.87 rule= status=联动演示待启动
+CAP frame=160 sim=31.67 rule= status=联动演示待启动
+CAP frame=200 sim=39.47 rule= status=联动演示待启动
+CAP frame=240 sim=48.83 rule=SPT-v1 status=装夹 MO-001-03
+CAP frame=280 sim=64.43 rule=SPT-v1 status=装夹 MO-001-03
+CAP frame=320 sim=80.03 rule=SPT-v1 status=装夹 MO-001-03
+CAP frame=360 sim=95.63 rule=SPT-v1 status=装夹 MO-001-03
+CAP frame=400 sim=111.23 rule=SPT-v1 status=装夹 MO-001-03
+CAP frame=440 sim=126.83 rule=SPT-v1 status=堆垛机入库 · MO-001-03
+CAP frame=480 sim=142.43 rule=SPT-v1 status=堆垛机入库 · MO-001-03
+CAP frame=520 sim=158.03 rule=SPT-v1 status=等待出库口落盘
+CAP frame=560 sim=173.63 rule=SPT-v1 status=MO-001-03 · 工序 1 → CNC 01
+CAP frame=600 sim=189.23 rule=SPT-v1 status=装夹 MO-001-06
+CAP frame=640 sim=204.83 rule=SPT-v1 status=装夹 MO-001-06
+CAP frame=680 sim=220.43 rule=SPT-v1 status=装夹 MO-001-06
+CAP injected 717 at 188.954993069172
+CAP frame=720 sim=235.25 rule=EDD-v1 status=装夹 MO-001-06
+CAP frame=760 sim=243.05 rule=EDD-v1 status=装夹 MO-001-06
+CAP frame=800 sim=250.85 rule=EDD-v1 status=装夹 MO-001-06
+CAP frame=840 sim=258.65 rule=EDD-v1 status=装夹 MO-001-06
+CAP restored 871 at 218.984991967678
+CAP frame=880 sim=266.45 rule=K-S*W:F status=装夹 MO-001-06
+CAP frame=920 sim=274.25 rule=K-S*W:F status=堆垛机入库 · MO-001-06
+CAP frame=960 sim=282.05 rule=K-S*W:F status=堆垛机入库 · MO-001-06
+CAP frame=1000 sim=294.92 rule=K-S*W:F status=等待退盘 · MO-001-03
+CAP frame=1040 sim=310.52 rule=K-S*W:F status=等待退盘 · MO-001-03
+CAP complete frames=1044 rule=K-S*W:F reviews=3 status=等待退盘 · MO-001-03

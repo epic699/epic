@@ -61,27 +61,38 @@ public sealed class FactoryDispatch
         foreach(var station in line.AllStations)if(station.HasFault)mask|=1<<station.id;
         return mask;
     }
-    void CheckChanges()
+    internal void CheckChanges()
     {
         if(ActiveRule==null || !line.Running || line.Paused || line.Failed || line.ControlError!=null)return;
         int mask=OfflineMask();
         if(!dirty && mask==offlineMask)return;
+        var demo=line.RouteMode?FactoryRouteDemo.For(line):null;
+        if(demo)demo.MarkChange();
+        var tracked=tickets.SelectMany(t=>t.Jobs).Where(j=>j.Committed && !j.Finished).ToDictionary(j=>j,j=>j.Station);
+        line.Record("ReplanSnapshot",ActiveRule.name,"Line","锁定 "+string.Join(",",tracked.Keys.Select(j=>j.Code))+" / 待排 "+string.Join(",",tickets.SelectMany(t=>t.Jobs).Where(j=>j.Editable).Select(j=>j.Code)));
         var timer=System.Diagnostics.Stopwatch.StartNew();
         offlineMask=mask;
         dirty=false;
         var input=FactorySchedulePanel.Snapshot(line);
-        if(input.jobs.Length>100 || input.jobs.Any(j=>j.route[0].options.Length==0))
+        if(input.jobs.Length>100 || input.jobs.Any(j=>j.route.Any(o=>o.options.Length==0)))
         {
             line.Record("ScheduleWait",ActiveRule.name,"Line","超出现场上限或无兼容机床");
             return;
         }
-        var plan=FactorySchedule.Run(input,ActiveRule);
+        if(input.jobs.Length==0)return;
+        var plan=demo && demo.Adaptive?demo.Replan(input):FactorySchedule.Run(input,ActiveRule);
+        if(plan==null)
+        {
+            line.Record("ScheduleWait",ActiveRule.name,"Line","所有规则均无完整方案");
+            return;
+        }
         if(plan.waiting.Length>0)
         {
             line.Record("ScheduleWait",ActiveRule.name,"Line","无可用机床 "+string.Join(",",plan.waiting));
             return;
         }
         int n=Apply(plan);
+        if(tracked.Any(p=>p.Key.Station!=p.Value))throw new System.InvalidOperationException("重排改动已交接任务");
         line.Record("ScheduleUpdate",ActiveRule.name,"Line",$"更新 {n} 件，检测到提交 {timer.Elapsed.TotalMilliseconds:F2} ms");
     }
     public void Manual()

@@ -36,7 +36,7 @@ public class DirectFactoryControls : MonoBehaviour
     string Source=>walker && walker.IsFirstPerson?walker.GetComponent<FactoryPlayerInteraction>().CommandSource:"OverviewPanel";
     FirstPersonWalker walker;
     float lastRobotClick=-10;
-    bool clickPending;
+    RobotGrabController pendingArm;
     static readonly float[] speeds={.5f,1f,1.5f,2f,3f};
     static readonly string[] speedNames={"0.5×","1×","1.5×","2×","3×"};
     void Awake(){active=this;walker=FindFirstObjectByType<FirstPersonWalker>();font=Font.CreateDynamicFontFromOSFont("Microsoft YaHei",21);var panel=GetComponent<FactoryMachinePanel>();if(!panel)panel=gameObject.AddComponent<FactoryMachinePanel>();panel.line=line;}
@@ -53,16 +53,39 @@ public class DirectFactoryControls : MonoBehaviour
                 nextNoticeScan=Time.unscaledTime+(visible?.16f:.5f);
             }
         }
-        if(walker && walker.IsFirstPerson){clickPending=false;return;}
-        if(clickPending && Time.unscaledTime-lastRobotClick>.32f){clickPending=false;line.StartOrder("RobotClick");}
+        if(walker && walker.IsFirstPerson){pendingArm=null;return;}
+        if(pendingArm && Time.unscaledTime-lastRobotClick>.38f)
+        {
+            if(pendingArm==line.mover.robot && !pendingArm.IsDamaged && !line.Running && !line.Finished)
+                line.StartOrder("RobotClick");
+            pendingArm=null;
+        }
         var k=Keyboard.current;if(k!=null && k.pKey.wasPressedThisFrame)line.SetPaused(!line.Paused,"Keyboard:P");
         if(k!=null && k.nKey.wasPressedThisFrame && line.Paused)line.StepSimulation("Keyboard:N");
     }
     public void RobotClick(Vector2 position)
     {
-        if(!Camera.main || !Physics.Raycast(Camera.main.ScreenPointToRay(position),out var hit) || !hit.transform.IsChildOf(line.mover.robot.transform))return;
-        if(Time.unscaledTime-lastRobotClick<.32f){clickPending=false;lastRobotClick=-10;line.ToggleRobotFault("RobotDoubleClick");}
-        else{lastRobotClick=Time.unscaledTime;clickPending=true;}
+        if(Camera.main)RobotRay(Camera.main.ScreenPointToRay(position));
+    }
+    public void RobotRay(Ray ray)
+    {
+        RobotGrabController robot=null;
+        float nearest=float.PositiveInfinity;
+        foreach(var arm in line.Arms)
+        {
+            if(!arm)continue;
+            float distance=arm.PickingDistance(ray);
+            if(distance<nearest){nearest=distance;robot=arm;}
+        }
+        if(line.Arms.Length==0 && line.mover.robot.PickingDistance(ray)<nearest)robot=line.mover.robot;
+        if(!robot || (robot!=line.mover.robot && System.Array.IndexOf(line.Arms,robot)<0))
+        {pendingArm=null;return;}
+        if(robot==pendingArm && Time.unscaledTime-lastRobotClick<=.38f)
+        {
+            pendingArm=null;
+            line.ToggleArmFault(robot,"RobotDoubleClick");
+        }
+        else{lastRobotClick=Time.unscaledTime;pendingArm=robot;}
     }
     void OpenNotice(FactoryConsoleNotices.Entry entry)
     {
@@ -135,7 +158,7 @@ public class DirectFactoryControls : MonoBehaviour
             }
             GUI.enabled=true;
             GUI.Label(new Rect(1094,30,320,28),"策略 · "+(line.Dispatch.ActiveRule?.name??"知识库择优"),FactoryGUI.Text(font,17));
-            GUI.Label(new Rect(1094,58,320,26),"调度管理 → 选策略 → 应用排产",FactoryGUI.Text(font,15,true));
+            GUI.Label(new Rect(1094,58,320,26),"调度管理 → 选策略 → 全线执行",FactoryGUI.Text(font,15,true));
         }
         else if(demo && demo.Enabled)
         {
@@ -185,12 +208,20 @@ public class DirectFactoryControls : MonoBehaviour
         if((hasReply && !line.LastCommandAccepted) || line.HasLogError)feedback.normal.textColor=new Color(.94f,.53f,.38f);
         string message=hasReply?line.LastCommandMessage:line.Failed?line.Task:line.mover.robot.IsDamaged?"机械臂故障 · 请复位后继续":line.Task;
         if(demo && !line.Running && !line.Finished && !line.Failed && !demo.Enabled && demo.Status!="联动演示待启动")message=demo.Status;
+        if(demo && demo.Busy && !line.Failed)
+            message=$"{(demo.Adaptive?"自动复评 "+demo.ReviewCount+" 次":"固定规则")} · {line.Dispatch.ActiveRule?.name}   已完成 {demo.Operations} 道工序   已上架 {line.PlacedOutput}/{line.Target}";
+        var damaged=line.DamagedArm;
+        if(damaged && !line.Failed)
+        {
+            message=line.ArmName(damaged)+"已损坏 · 再次双击红色机械臂修复";
+            feedback.normal.textColor=new Color(1f,.42f,.32f);
+        }
         if(line.HasLogError)message="记录未保存，请修复后重试导出。 "+message;
         if(line.ControlError!=null)message=line.Failed?line.Task:"设备通信中断，已冻结生产。请在左上角「产线监测」恢复通信并全量同步。";
-        GUI.Label(new Rect(44,bottom+46,line.mover.robot.IsDamaged?718:880,44),message,feedback);
+        GUI.Label(new Rect(44,bottom+46,damaged?718:880,44),message,feedback);
         if(GUI.Button(new Rect(950,bottom+24,150,46),"导出运行记录",FactoryGUI.Button(font,17)))line.ExportRun(Source);
         GUI.enabled=line.ControlError==null;
-        if(line.mover.robot.IsDamaged && GUI.Button(new Rect(773,bottom+49,145,34),"复位机械臂",FactoryGUI.Button(font,17)))line.ToggleRobotFault(Source);
+        if(damaged && GUI.Button(new Rect(773,bottom+49,145,34),"复位机械臂",FactoryGUI.Button(font,17)))line.ToggleArmFault(damaged,Source);
         if(!line.Running && !line.Finished && !line.Paused)
         {
             if(GUI.Button(new Rect(1112,bottom+24,137,46),"启动订单",FactoryGUI.Button(font,18,true)))line.StartOrder(Source);

@@ -64,6 +64,7 @@ public partial class FactoryPalletTransfer : MonoBehaviour
 
     void Awake()
     {
+        if(line)line.Arms=new[]{arm1?.robot,arm2?.robot,arm3?.robot};
         ShowDockPreview(null);
         foreach(var arm in new[]{arm1,arm2,arm3})
         {
@@ -193,6 +194,11 @@ public partial class FactoryPalletTransfer : MonoBehaviour
         var state=error!=null?FactoryPlacementPreview.State.Blocked
             :queued || DockDistance(held,area)>DockRange?FactoryPlacementPreview.State.Approach:FactoryPlacementPreview.State.Ready;
         area.guidance.Show(held.groundOnly?area.preview:area.trayPreview,state,held);
+    }
+
+    public bool RequiresRelay(FactoryMachineStation station)
+    {
+        return arm3!=null && AssignedArm(StationSeat(station))==arm3;
     }
 
     public int AreaOf(FactoryMachineStation station)

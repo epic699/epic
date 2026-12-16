@@ -1,0 +1,6 @@
+AUTO layout bounds x6 and camera toggles PASS
+AUTO PROGRAM S*W:B Qwen2.5:7B
+AUTO HOIST parallel=2 lifts=51 peakGap=0.00001 peakPlate=1.666
+AUTO INTERLOCK parallelFrames=2502 yields=1 stopped=23 weak=1
+AUTO FIRST MO-001-02
+AUTO PASS SE1-30 12,0,0,2,2,5,3

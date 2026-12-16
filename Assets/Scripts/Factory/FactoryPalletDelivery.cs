@@ -54,6 +54,12 @@ public partial class FactoryPalletTransfer
             if(station && line.IsPalletOrder)entry=line.Dispatch.Find(tray.Cargo);
         }
 
+        void Trace(string stage)
+        {
+            if(entry!=null && line && line.RouteMode)
+                FactoryRouteDemo.For(line).Transition(entry,stage);
+        }
+
         void SetStatus(string message)
         {
             Status=message;
@@ -136,6 +142,7 @@ public partial class FactoryPalletTransfer
             tray.SetTransferLocked(true);
             ReleaseCart();
             SetStatus("托盘已交接，空车可推走");
+            Trace("等待上料臂");
             if(!line.Simulation.Publish(Unit,input.SlotId,"PalletReady",tray.ItemId,owner.signalTimeout))
                 Stop("原料位存在未处理信号");
             else line.Record("SignalPublished","Logistics",tray.ItemId,Unit+" / PalletReady");
@@ -152,6 +159,7 @@ public partial class FactoryPalletTransfer
             if(!failed)
             {
                 LockArms();
+                Trace("机械臂上料");
                 yield return Run(activeArea,activeArea==area2);
             }
             if(!failed)yield break;
@@ -175,11 +183,13 @@ public partial class FactoryPalletTransfer
         IEnumerator ReacquireForUnload()
         {
             waitingToReturn=true;
+            Trace("等待退盘平台与机械臂");
             SetStatus("等待空平台及机械臂取盘");
             while(line.Paused || owner.Reserved(activeArea) || activeArea.Infeed.Occupant ||
                 !owner.ArmsReady(jobArm) || owner.jobs.Find(j=>j.activeArea==activeArea && j.waitingToReturn)!=this)
                 yield return null;
             waitingToReturn=false;
+            Trace("机械臂退盘");
             platform=true;
             LockArms();
             var direction=activeArea==area2?Vector3.right:Vector3.left;
@@ -194,6 +204,8 @@ public partial class FactoryPalletTransfer
             ReleaseCart();
             ReleaseArms();
             if(tray)tray.FinishTransfer();
+            if(jobStation && tray && tray.CanPickUp && activeArea.Infeed.Occupant==tray)
+                Trace("等待推车");
             if(entry!=null)entry.Committed=false;
             owner.jobs.Remove(this);
             var error=failed || interrupted?Status??"交接中断":destination?destination.Readback(tray,line):"交接目标丢失";
@@ -249,6 +261,7 @@ public partial class FactoryPalletTransfer
             if(handoff)
             {
                 SetStatus("2号机械臂放盘到交接辊道");
+                Trace("接力送料");
                 yield return Travel(arm2,bridgeRail2);
                 yield return Face(arm2,Vector3.left);
                 yield return PutOn(arm2,bridge2,Vector3.left);
@@ -260,8 +273,10 @@ public partial class FactoryPalletTransfer
                 SetStatus("3号机械臂从交接辊道接盘");
                 yield return Pick(arm3,Vector3.left);
                 if(failed)yield break;
+                Trace("机械臂上料");
                 yield return AtMachine(arm3,jobSeat,1f,"3号");
                 if(failed)yield break;
+                Trace("接力退盘");
                 yield return Travel(arm3,bridgeRail3);
                 SetStatus("3号机械臂归还托盘，向2号侧移载");
                 yield return PutOn(arm3,bridge3,Vector3.left);
@@ -275,6 +290,7 @@ public partial class FactoryPalletTransfer
                 SetStatus("2号机械臂接回托盘");
                 yield return Pick(arm2,Vector3.left);
                 if(failed)yield break;
+                Trace("机械臂退盘");
             }
             else
             {
@@ -332,6 +348,7 @@ public partial class FactoryPalletTransfer
                 int operation=tray.Operation;
                 platform=false;
                 ReleaseArms();
+                Trace("机床加工与装卸准备");
                 yield return jobStation.ProcessPallet(tray);
                 interrupted=tray.Operation==operation;
                 if(interrupted && entry!=null)entry.Station=null;

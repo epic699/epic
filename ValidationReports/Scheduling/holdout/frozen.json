@@ -1,0 +1,68 @@
+{
+  "rules": [
+    {
+      "name": "SPT",
+      "source": "人工",
+      "shortest": 1
+    },
+    {
+      "name": "EDD",
+      "source": "人工",
+      "earliest": 1
+    },
+    {
+      "name": "MOR",
+      "source": "人工",
+      "remaining": 1
+    },
+    {
+      "name": "Urgent",
+      "source": "人工",
+      "urgent": 1
+    },
+    {
+      "name": "SW-v1",
+      "source": "人工组合",
+      "program": "S*W:F",
+      "shortest": 0,
+      "earliest": 0,
+      "remaining": 0,
+      "urgent": 0
+    },
+    {
+      "name": "SW-v1",
+      "source": "人工组合",
+      "program": "S*W:F",
+      "shortest": 0,
+      "earliest": 0,
+      "remaining": 0,
+      "urgent": 0
+    }
+  ],
+  "training": {
+    "full": {
+      "train": {
+        "S*W:F": 203499.65,
+        "S*W:B": 203499.65,
+        "N+S:F": 206306.1,
+        "N*S+T:L": 210493.25
+      },
+      "calls": 18,
+      "valid": 1.0,
+      "median": 14.24211809999997,
+      "p95": 18.460339800000042
+    },
+    "control": {
+      "train": {
+        "S*W:F": 203499.65,
+        "S*W:L": 203499.65,
+        "N+S+U:F": 206326.7,
+        "N+S:F": 206306.1
+      },
+      "calls": 18,
+      "valid": 1.0,
+      "median": 7.933613299999934,
+      "p95": 10.396894799999927
+    }
+  }
+}

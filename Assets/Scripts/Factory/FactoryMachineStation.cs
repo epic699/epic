@@ -37,6 +37,7 @@ public class FactoryMachineStation : MonoBehaviour
     [SerializeField] int[] supportedOperations={0,1,2};
     [SerializeField,Min(.01f)] float toolChangeSeconds=1.2f;
     [SerializeField,Min(.01f)] float palletClampSeconds=.55f;
+    public double SetupSeconds=>2*palletClampSeconds+toolChangeSeconds;
     public bool ArmClear=true;
     public FactoryProductionLine line;
     MaterialPropertyBlock lampBlock;

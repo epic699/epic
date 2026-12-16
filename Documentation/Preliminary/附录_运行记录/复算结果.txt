@@ -1,0 +1,14 @@
+﻿edd                  4102.995 s  12 jobs  24 operations  24 trips  EDD-v1
+edd-2                4103.190 s  12 jobs  24 operations  24 trips  EDD-v1
+edd-3                4102.995 s  12 jobs  24 operations  24 trips  EDD-v1
+adaptive             4088.760 s  12 jobs  24 operations  24 trips  SPT-v1
+adaptive-2           4087.590 s  12 jobs  24 operations  24 trips  SPT-v1
+adaptive-3           4088.955 s  12 jobs  24 operations  24 trips  SPT-v1
+edd-stress           4875.195 s  14 jobs  28 operations  29 trips  EDD-v1
+spt-stress           4857.840 s  14 jobs  28 operations  29 trips  SPT-v1
+adaptive-stress      4856.865 s  14 jobs  28 operations  29 trips  K-S*W:F
+SPT-v1 -> EDD-v1 -> K-S*W:F
+normal median vs EDD  +14.235 s  +0.347%
+stress vs EDD  +18.330 s  +0.376%
+stress vs SPT  +0.975 s  +0.020%
+PASS. Positive values mean time saved. Stress results are single runs.

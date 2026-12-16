@@ -267,6 +267,21 @@ public class RobotGrabController : MonoBehaviour
         while(IsDamaged || Time.timeScale==0)yield return null;
     }
 
+    // Pick visible links even if their physics colliders are disabled for pallet transfer.
+    public float PickingDistance(Ray ray)
+    {
+        float best=float.PositiveInfinity;
+        foreach(var part in robotRenderers)
+        {
+            if(!part || !part.enabled || !part.gameObject.activeInHierarchy || !part.bounds.IntersectRay(ray))continue;
+            var t=part.transform;
+            var local=new Ray(t.InverseTransformPoint(ray.origin),t.InverseTransformVector(ray.direction));
+            if(part.localBounds.IntersectRay(local,out float distance))
+                best=Mathf.Min(best,Vector3.Distance(ray.origin,t.TransformPoint(local.GetPoint(distance))));
+        }
+        return best;
+    }
+
     public void ToggleDamage()
     {
         IsDamaged = !IsDamaged;

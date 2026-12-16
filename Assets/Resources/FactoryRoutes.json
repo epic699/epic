@@ -1,0 +1,82 @@
+{
+  "products": [
+    {
+      "name": "A 阶梯轴",
+      "steps": [
+        {
+          "seconds": 35,
+          "machines": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "seconds": 50,
+          "machines": [
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B 套筒",
+      "steps": [
+        {
+          "seconds": 50,
+          "machines": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "seconds": 65,
+          "machines": [
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "name": "C 连接轴",
+      "steps": [
+        {
+          "seconds": 65,
+          "machines": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "seconds": 80,
+          "machines": [
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  ],
+  "extraSeconds": [
+    0,
+    5,
+    10,
+    0,
+    5,
+    10,
+    0
+  ]
+}

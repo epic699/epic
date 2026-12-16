@@ -1,0 +1,214 @@
+{
+  "version": 2,
+  "instance": "ValidationReports/Scheduling/holdout/1000.json",
+  "sha256": "469ec625edef58c76f8a4e613b196952820ab24a499098f8ab7ce67a640b3499",
+  "model": "qwen2.5:7b",
+  "seed": 70,
+  "ablate": true,
+  "created": "2026-12-16T02:21:55.640730+00:00",
+  "calls": 6,
+  "history": [
+    {
+      "generation": 1,
+      "stage": "协同",
+      "parents": [
+        "S*W:F",
+        "S"
+      ],
+      "evidence": "以下是观测，原因只是假设。机床7 开始98890 物流0秒 对比 机床7 开始10544 物流0秒。S*W:F 总时长 108980 秒，S 总时长 125231 秒。工件 01-14 分别在 100360、12014 秒完工。",
+      "instruction": "结合双方有效特征，交叉出两个不同子代。",
+      "calls": 2,
+      "candidates": [
+        {
+          "program": "S-F+T:F",
+          "score": 128242,
+          "valid": true,
+          "error": "worse than baseline",
+          "evaluation": 0.37549350000006143
+        },
+        {
+          "program": "N-S:L",
+          "score": 136387,
+          "valid": true,
+          "error": "worse than baseline",
+          "evaluation": 0.3830096000000367
+        }
+      ],
+      "reflectionPrompt": "以下是观测，原因只是假设。机床7 开始98890 物流0秒 对比 机床7 开始10544 物流0秒。S*W:F 总时长 108980 秒，S 总时长 125231 秒。工件 01-14 分别在 100360、12014 秒完工。结合双方有效特征，交叉出两个不同子代。用中文一句话给出可能原因和改进方向，限45字。",
+      "reflectionSeconds": 1.8248150999999098,
+      "reflection": "主要原因在于工件分配未充分考虑工时与机床匹配，建议优化S*W:F策略，优先分配给机床剩余时间较长的工件。",
+      "feedback": "以下是观测，原因只是假设。机床7 开始98890 物流0秒 对比 机床7 开始10544 物流0秒。S*W:F 总时长 108980 秒，S 总时长 125231 秒。工件 01-14 分别在 100360、12014 秒完工。结合双方有效特征，交叉出两个不同子代。主要原因在于工件分配未充分考虑工时与机床匹配，建议优化S*W:F策略，优先分配给机床剩余时间较长的工件。",
+      "generationPrompt": "以下是观测，原因只是假设。机床7 开始98890 物流0秒 对比 机床7 开始10544 物流0秒。S*W:F 总时长 108980 秒，S 总时长 125231 秒。工件 01-14 分别在 100360、12014 秒完工。结合双方有效特征，交叉出两个不同子代。主要原因在于工件分配未充分考虑工时与机床匹配，建议优化S*W:F策略，优先分配给机床剩余时间较长的工件。根据建议从每组选择一条新规则。{'child0': ['N-S+T:F', 'A*S+F:L', 'S-F+U:L', 'S/F+T:B', 'W-S+U:B', 'S-F+T:F', 'S/W+F:F', 'S-N+U:L', 'S/U:L', 'S-A+T:F', 'S-N+U:F', 'S-A+F:L', 'S-A+T:L', 'D-S+T:B', 'F*S+T:B', 'W-S+U:L'], 'child1': ['N-S:L', 'U/S+T:B', 'T-S+U:B', 'S-U+F:B', 'S+U+T:B', 'N+S+T:B', 'S/F:B', 'F*S:F', 'A/S+F:F', 'U-S+F:L', 'W-S+T:L', 'S/F+U:F', 'D/S+T:F', 'W/S+T:F', 'S-W+T:B', 'T/S+U:F']}",
+      "generationSeconds": 1.1517657999999074,
+      "elapsed": 3.735182499999951,
+      "best": 108980
+    },
+    {
+      "generation": 1,
+      "stage": "独立探索",
+      "parents": [],
+      "evidence": "不提供父子成绩。",
+      "instruction": "独立探索新组合。",
+      "calls": 2,
+      "candidates": [
+        {
+          "program": "N+T:L",
+          "score": 121719,
+          "valid": true,
+          "error": "worse than baseline",
+          "evaluation": 0.4000489000000016
+        }
+      ],
+      "reflectionPrompt": "不提供父子成绩。独立探索新组合。用中文一句话给出可能原因和改进方向，限45字。",
+      "reflectionSeconds": 1.1005877999999711,
+      "reflection": "优先处理高分工件，使用最快机床，减少等待和稀缺机床使用。",
+      "feedback": "不提供父子成绩。独立探索新组合。优先处理高分工件，使用最快机床，减少等待和稀缺机床使用。",
+      "generationPrompt": "不提供父子成绩。独立探索新组合。优先处理高分工件，使用最快机床，减少等待和稀缺机床使用。根据建议从每组选择一条新规则。{'child0': ['A+N:L', 'W-U+F:B', 'F-S+U:F', 'T/W+U:L', 'N+T:L', 'F/N:L', 'W-A+F:B', 'N+W+U:L', 'S+W:L', 'D+W+U:B', 'S+U:L', 'A-W+F:B', 'D*N+T:F', 'F*N+U:L', 'N-D+F:B', 'U/F+T:B']}",
+      "generationSeconds": 0.6013964999999644,
+      "elapsed": 2.102320899999995,
+      "best": 108980
+    },
+    {
+      "generation": 1,
+      "stage": "集体",
+      "parents": [
+        "S*W:F"
+      ],
+      "evidence": "历代最佳 [108980]，当前最优 S*W:F=108980。协同 主要原因在于工件分配未充分考虑工时与机床匹配，建议优化S*W:F策略，优先分配给机床剩余时间较长的工件。 实测 S-F+T:F=128242,N-S:L=136387。独立探索 优先处理高分工件，使用最快机床，减少等待和稀缺机床使用。 实测 N+T:L=121719",
+      "instruction": "总结有效和无效方向，变异当前最优。",
+      "calls": 2,
+      "candidates": [
+        {
+          "program": "T*W:F",
+          "score": 122671,
+          "valid": true,
+          "error": "worse than baseline",
+          "evaluation": 0.4530803999999762
+        }
+      ],
+      "reflectionPrompt": "历代最佳 [108980]，当前最优 S*W:F=108980。协同 主要原因在于工件分配未充分考虑工时与机床匹配，建议优化S*W:F策略，优先分配给机床剩余时间较长的工件。 实测 S-F+T:F=128242,N-S:L=136387。独立探索 优先处理高分工件，使用最快机床，减少等待和稀缺机床使用。 实测 N+T:L=121719总结有效和无效方向，变异当前最优。用中文一句话给出可能原因和改进方向，限45字。",
+      "reflectionSeconds": 1.4434691000000157,
+      "reflection": "优化工件与机床匹配，优先高分工件用最快机床，减少等待和稀缺机床使用。",
+      "feedback": "历代最佳 [108980]，当前最优 S*W:F=108980。协同 主要原因在于工件分配未充分考虑工时与机床匹配，建议优化S*W:F策略，优先分配给机床剩余时间较长的工件。 实测 S-F+T:F=128242,N-S:L=136387。独立探索 优先处理高分工件，使用最快机床，减少等待和稀缺机床使用。 实测 N+T:L=121719总结有效和无效方向，变异当前最优。优化工件与机床匹配，优先高分工件用最快机床，减少等待和稀缺机床使用。",
+      "generationPrompt": "历代最佳 [108980]，当前最优 S*W:F=108980。协同 主要原因在于工件分配未充分考虑工时与机床匹配，建议优化S*W:F策略，优先分配给机床剩余时间较长的工件。 实测 S-F+T:F=128242,N-S:L=136387。独立探索 优先处理高分工件，使用最快机床，减少等待和稀缺机床使用。 实测 N+T:L=121719总结有效和无效方向，变异当前最优。优化工件与机床匹配，优先高分工件用最快机床，减少等待和稀缺机床使用。根据建议从每组选择一条新规则。{'child0': ['T*W:F', 'S*W:B', 'S*U:F', 'S-W:F', 'F*W:F', 'S*W:L', 'D*W:F', 'S*T:F', 'S/W:F', 'S+W:F', 'A*W:F', 'N*W:F', 'U*W:F']}",
+      "generationSeconds": 0.7068982999999207,
+      "elapsed": 2.603526899999906,
+      "best": 108980
+    }
+  ],
+  "curve": [
+    108980,
+    108980
+  ],
+  "alerts": [
+    1
+  ],
+  "rounds": [
+    {
+      "seconds": 8.446981700000038,
+      "calls": 6,
+      "valid": 4
+    }
+  ],
+  "target": 60,
+  "completed": true,
+  "baseline": 120183,
+  "warmStart": [
+    {
+      "rule": {
+        "name": "SW-v1",
+        "program": "S*W:F",
+        "source": "人工组合"
+      },
+      "score": 108980,
+      "accepted": true
+    }
+  ],
+  "hardware": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "initialBest": 108980,
+  "elite": {
+    "name": "SW-v1",
+    "source": "人工组合",
+    "program": "S*W:F",
+    "shortest": 0,
+    "earliest": 0,
+    "remaining": 0,
+    "urgent": 0
+  },
+  "elapsed": 10.396894799999927,
+  "size": 5,
+  "validRate": 1.0,
+  "library": [
+    {
+      "rule": {
+        "name": "SW-v1",
+        "source": "人工组合",
+        "program": "S*W:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 108980,
+      "created": "2026-12-16T02:21:57.589648+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "MOR-v1",
+        "source": "人工",
+        "program": null,
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 1,
+        "urgent": 0
+      },
+      "score": 120183,
+      "created": "2026-12-16T02:21:56.820589+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "SPT-v1",
+        "source": "人工",
+        "program": null,
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 125231,
+      "created": "2026-12-16T02:21:56.014750+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "急单优先-v1",
+        "source": "人工",
+        "program": null,
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 1
+      },
+      "score": 130214,
+      "created": "2026-12-16T02:21:57.189253+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "EDD-v1",
+        "source": "人工",
+        "program": null,
+        "shortest": 0,
+        "earliest": 1,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 131012,
+      "created": "2026-12-16T02:21:56.403847+00:00",
+      "version": 2
+    }
+  ],
+  "within60": 1.0
+}

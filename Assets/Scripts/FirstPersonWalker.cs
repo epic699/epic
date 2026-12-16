@@ -262,11 +262,8 @@ public class FirstPersonWalker : MonoBehaviour
 
         Vector3 motion = horizontalVelocity + Vector3.up * verticalVelocity;
         var displacement=motion*dt;
-        float allowed=1f;
         foreach(var zone in equipmentZones)if(zone && zone.isActiveAndEnabled)
-            allowed=Mathf.Min(allowed,zone.WalkingFraction(transform.position,displacement));
-        displacement.x*=allowed;
-        displacement.z*=allowed;
+            displacement=zone.Slide(transform.position,displacement);
         if(carry && carry.IsHolding)displacement=carry.LimitWalking(displacement);
         lastFlags = carry && carry.isActiveAndEnabled
             ? carry.MovePlayer(controller, displacement, onGround ? wish : Vector3.zero)

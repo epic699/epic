@@ -1,0 +1,231 @@
+{
+  "version": 2,
+  "instance": "ValidationReports/Scheduling/holdout/1000.json",
+  "sha256": "469ec625edef58c76f8a4e613b196952820ab24a499098f8ab7ce67a640b3499",
+  "model": "qwen2.5:7b",
+  "seed": 70,
+  "ablate": false,
+  "created": "2026-12-16T02:21:37.173254+00:00",
+  "calls": 6,
+  "history": [
+    {
+      "generation": 1,
+      "stage": "协同",
+      "parents": [
+        "S*W:F",
+        "S"
+      ],
+      "evidence": "以下是观测，原因只是假设。机床7 开始98890 物流0秒 对比 机床7 开始10544 物流0秒。S*W:F 总时长 108980 秒，S 总时长 125231 秒。工件 01-14 分别在 100360、12014 秒完工。",
+      "instruction": "结合双方有效特征，交叉出两个不同子代。",
+      "calls": 2,
+      "candidates": [
+        {
+          "program": "S-F+T:F",
+          "score": 128242,
+          "valid": true,
+          "error": "worse than baseline",
+          "evaluation": 0.19181569999989279
+        },
+        {
+          "program": "U/S+T:B",
+          "score": 136907,
+          "valid": true,
+          "error": "worse than baseline",
+          "evaluation": 0.2465558000000101
+        }
+      ],
+      "reflectionPrompt": "以下是观测，原因只是假设。机床7 开始98890 物流0秒 对比 机床7 开始10544 物流0秒。S*W:F 总时长 108980 秒，S 总时长 125231 秒。工件 01-14 分别在 100360、12014 秒完工。结合双方有效特征，交叉出两个不同子代。用中文一句话给出可能原因和改进方向，限45字。",
+      "reflectionSeconds": 11.200040699999931,
+      "reflection": "优先安排短工时工件，减少机床等待时间，均衡负载。",
+      "feedback": "以下是观测，原因只是假设。机床7 开始98890 物流0秒 对比 机床7 开始10544 物流0秒。S*W:F 总时长 108980 秒，S 总时长 125231 秒。工件 01-14 分别在 100360、12014 秒完工。结合双方有效特征，交叉出两个不同子代。优先安排短工时工件，减少机床等待时间，均衡负载。",
+      "generationPrompt": "以下是观测，原因只是假设。机床7 开始98890 物流0秒 对比 机床7 开始10544 物流0秒。S*W:F 总时长 108980 秒，S 总时长 125231 秒。工件 01-14 分别在 100360、12014 秒完工。结合双方有效特征，交叉出两个不同子代。优先安排短工时工件，减少机床等待时间，均衡负载。根据建议从每组选择一条新规则。{'child0': ['N-S+T:F', 'A*S+F:L', 'S-F+U:L', 'S/F+T:B', 'W-S+U:B', 'S-F+T:F', 'S/W+F:F', 'S-N+U:L', 'S/U:L', 'S-A+T:F', 'S-N+U:F', 'S-A+F:L', 'S-A+T:L', 'D-S+T:B', 'F*S+T:B', 'W-S+U:L'], 'child1': ['N-S:L', 'U/S+T:B', 'T-S+U:B', 'S-U+F:B', 'S+U+T:B', 'N+S+T:B', 'S/F:B', 'F*S:F', 'A/S+F:F', 'U-S+F:L', 'W-S+T:L', 'S/F+U:F', 'D/S+T:F', 'W/S+T:F', 'S-W+T:B', 'T/S+U:F']}",
+      "generationSeconds": 1.0293443999999,
+      "elapsed": 12.667864399999985,
+      "best": 108980
+    },
+    {
+      "generation": 1,
+      "stage": "自身",
+      "parents": [
+        "S*W:F",
+        "S-F+T:F"
+      ],
+      "evidence": "父到子：以下是观测，原因只是假设。机床5 开始99552 物流0秒 对比 机床5 开始22966 物流0秒。S*W:F 总时长 108980 秒，S-F+T:F 总时长 128242 秒。工件 04-04 分别在 100856、24270 秒完工。",
+      "instruction": "停滞或退步，反向调整，避免重复失败。",
+      "calls": 2,
+      "candidates": [
+        {
+          "program": "S-F+T:B",
+          "score": 129519,
+          "valid": true,
+          "error": "worse than baseline",
+          "evaluation": 0.22153979999995954
+        }
+      ],
+      "reflectionPrompt": "父到子：以下是观测，原因只是假设。机床5 开始99552 物流0秒 对比 机床5 开始22966 物流0秒。S*W:F 总时长 108980 秒，S-F+T:F 总时长 128242 秒。工件 04-04 分别在 100856、24270 秒完工。停滞或退步，反向调整，避免重复失败。用中文一句话给出可能原因和改进方向，限45字。",
+      "reflectionSeconds": 1.3958655999999792,
+      "reflection": "机床优先级策略不当，应缩短紧急工件处理时间，调整为S*W:F。",
+      "feedback": "父到子：以下是观测，原因只是假设。机床5 开始99552 物流0秒 对比 机床5 开始22966 物流0秒。S*W:F 总时长 108980 秒，S-F+T:F 总时长 128242 秒。工件 04-04 分别在 100856、24270 秒完工。停滞或退步，反向调整，避免重复失败。机床优先级策略不当，应缩短紧急工件处理时间，调整为S*W:F。",
+      "generationPrompt": "父到子：以下是观测，原因只是假设。机床5 开始99552 物流0秒 对比 机床5 开始22966 物流0秒。S*W:F 总时长 108980 秒，S-F+T:F 总时长 128242 秒。工件 04-04 分别在 100856、24270 秒完工。停滞或退步，反向调整，避免重复失败。机床优先级策略不当，应缩短紧急工件处理时间，调整为S*W:F。根据建议从每组选择一条新规则。{'child0': ['S-F+U:F', 'W-F+T:F', 'S/F+T:F', 'S-F+T:B', 'S-W+T:F', 'A-F+T:F', 'N-F+T:F', 'S-F+T:L', 'S-A+T:F', 'D-F+T:F', 'U-F+T:F', 'S-N+T:F', 'S-D+T:F', 'S-U+T:F']}",
+      "generationSeconds": 0.7515733000000182,
+      "elapsed": 2.3690418000001046,
+      "best": 108980
+    },
+    {
+      "generation": 1,
+      "stage": "集体",
+      "parents": [
+        "S*W:F"
+      ],
+      "evidence": "历代最佳 [108980]，当前最优 S*W:F=108980。协同 优先安排短工时工件，减少机床等待时间，均衡负载。 实测 S-F+T:F=128242,U/S+T:B=136907。自身 机床优先级策略不当，应缩短紧急工件处理时间，调整为S*W:F。 实测 S-F+T:B=129519",
+      "instruction": "总结有效和无效方向，变异当前最优。",
+      "calls": 2,
+      "candidates": [
+        {
+          "program": "S*W:B",
+          "score": 108980,
+          "valid": true,
+          "accepted": true,
+          "evaluation": 0.39616659999990134
+        }
+      ],
+      "reflectionPrompt": "历代最佳 [108980]，当前最优 S*W:F=108980。协同 优先安排短工时工件，减少机床等待时间，均衡负载。 实测 S-F+T:F=128242,U/S+T:B=136907。自身 机床优先级策略不当，应缩短紧急工件处理时间，调整为S*W:F。 实测 S-F+T:B=129519总结有效和无效方向，变异当前最优。用中文一句话给出可能原因和改进方向，限45字。",
+      "reflectionSeconds": 1.4076490999999578,
+      "reflection": "优化机床策略为S*W:F，优先短工时急件，均衡负载。",
+      "feedback": "历代最佳 [108980]，当前最优 S*W:F=108980。协同 优先安排短工时工件，减少机床等待时间，均衡负载。 实测 S-F+T:F=128242,U/S+T:B=136907。自身 机床优先级策略不当，应缩短紧急工件处理时间，调整为S*W:F。 实测 S-F+T:B=129519总结有效和无效方向，变异当前最优。优化机床策略为S*W:F，优先短工时急件，均衡负载。",
+      "generationPrompt": "历代最佳 [108980]，当前最优 S*W:F=108980。协同 优先安排短工时工件，减少机床等待时间，均衡负载。 实测 S-F+T:F=128242,U/S+T:B=136907。自身 机床优先级策略不当，应缩短紧急工件处理时间，调整为S*W:F。 实测 S-F+T:B=129519总结有效和无效方向，变异当前最优。优化机床策略为S*W:F，优先短工时急件，均衡负载。根据建议从每组选择一条新规则。{'child0': ['T*W:F', 'S*W:B', 'S*U:F', 'S-W:F', 'F*W:F', 'S*W:L', 'D*W:F', 'S*T:F', 'S/W:F', 'S+W:F', 'A*W:F', 'N*W:F', 'U*W:F']}",
+      "generationSeconds": 0.6686422999999877,
+      "elapsed": 2.4725287999999637,
+      "best": 108980
+    }
+  ],
+  "curve": [
+    108980,
+    108980
+  ],
+  "alerts": [
+    1
+  ],
+  "rounds": [
+    {
+      "seconds": 17.513293699999963,
+      "calls": 6,
+      "valid": 4
+    }
+  ],
+  "target": 60,
+  "completed": true,
+  "baseline": 120183,
+  "warmStart": [
+    {
+      "rule": {
+        "name": "SW-v1",
+        "program": "S*W:F",
+        "source": "人工组合"
+      },
+      "score": 108980,
+      "accepted": true
+    }
+  ],
+  "hardware": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "initialBest": 108980,
+  "elite": {
+    "name": "SW-v1",
+    "source": "人工组合",
+    "program": "S*W:F",
+    "shortest": 0,
+    "earliest": 0,
+    "remaining": 0,
+    "urgent": 0
+  },
+  "elapsed": 18.460339800000042,
+  "size": 6,
+  "validRate": 1.0,
+  "library": [
+    {
+      "rule": {
+        "name": "SW-v1",
+        "source": "人工组合",
+        "program": "S*W:F",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 108980,
+      "created": "2026-12-16T02:21:38.119359+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "SE1-30",
+        "source": "Qwen2.5:7B",
+        "program": "S*W:B",
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 108980,
+      "created": "2026-12-16T02:21:55.632626+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "MOR-v1",
+        "source": "人工",
+        "program": null,
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 1,
+        "urgent": 0
+      },
+      "score": 120183,
+      "created": "2026-12-16T02:21:37.649362+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "SPT-v1",
+        "source": "人工",
+        "program": null,
+        "shortest": 1,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 125231,
+      "created": "2026-12-16T02:21:37.368315+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "急单优先-v1",
+        "source": "人工",
+        "program": null,
+        "shortest": 0,
+        "earliest": 0,
+        "remaining": 0,
+        "urgent": 1
+      },
+      "score": 130214,
+      "created": "2026-12-16T02:21:37.789286+00:00",
+      "version": 2
+    },
+    {
+      "rule": {
+        "name": "EDD-v1",
+        "source": "人工",
+        "program": null,
+        "shortest": 0,
+        "earliest": 1,
+        "remaining": 0,
+        "urgent": 0
+      },
+      "score": 131012,
+      "created": "2026-12-16T02:21:37.509478+00:00",
+      "version": 2
+    }
+  ],
+  "within60": 1.0
+}
