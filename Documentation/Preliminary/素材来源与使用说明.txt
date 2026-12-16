@@ -1,0 +1,41 @@
+﻿柔性生产线  |  模型、贴图与参考资料
+2026-12-16    来源依据为团队提供的清单、场景源文件及工程内的贴图记录。
+
+一  读取文件
+FactoryLayout.fbx 为场景总装。设备模型目录保留 21 个单独的源 FBX，可按需选用。总装与单件有重复内容，请勿全部叠放。
+交互组件、运行状态、脚本生成的界面和材质着色效果请在源工程的 Assets/Scenes/FactoryLayout.unity 查看。FBX 主要用于检查几何和层次。
+模型出处与授权范围是两件事。此清单不构成二次分发授权。未提供作者、许可或原始工程的项目不作为独立原创证明。
+
+二  参赛队员自制模型
+托盘、推车和工件均由参赛队员本人建模。托盘用于承载工件，推车用于工位间转运，工件模型用于展示加工前后的状态。独立夹具部件的来源单独记录。
+
+三  外部模型来源
+01  机械臂  |  ABB  IRB 1200 产品资料
+https://new.abb.com/products/robotics/zh/robots/articulated-robots/irb-1200
+02  数控机床  |  Haas CM-1  官方三维资源
+https://www.haascnc.com/content/dam/haascnc/pdp_feed/3d/cm-1_solid_models_10_2022.zip
+03  电脑参考模型  |  Sketchfab，personal-computer.zip
+资源标识 aa398650fe6e4baa8771c71266d842f4。下载地址含临时访问凭证，省略。具体作者和许可待核对。
+04  操作台  |  Kimi 辅助生成的「车间龙门架与操作台.fbx」中的操作台部分。文件名沿用原名。
+05  龙门架与轨道  |  爱给网，KBK 导轨（带电动葫芦）
+https://www.aigei.com/item/kbk_dao_gui_x.html
+06  围网  |  爱给网，立体仓库配套围网
+https://www.aigei.com/item/li_ti_cang_ku.html
+07  仓库堆垛机  |  GrabCAD，原资源包标识 0d2cb5822c110d076acc81fe5e3d6266
+https://grabcad.com/cads/files/0d2cb5822c110d076acc81fe5e3d6266/original.zip
+08  辊轴输送机  |  爱给网，滚筒输送机（Roller Conveyors），原始装配文件 21-2-AG4.SLDASM。
+
+四  其他模型
+货架、控制电柜、操作箱和夹爪在本地分别有 ASRS_ASSEMBLY.SLDASM、Assem cabinets.SLDASM、DDPMJ-03-00控制箱组件.SLDASM、Assem2.SLDASM 等候选源文件，具体对应关系与原作者有待核对。
+独立夹具部件及其余未单列模型的原始出处和授权待核实，不列入原创素材申报。
+
+五  贴图
+Concrete Floor 02  |  Rob Tuytel，Poly Haven，CC0 1.0，1K 漫反射贴图
+https://polyhaven.com/a/concrete_floor_02
+Factory Wall  |  Rob Tuytel，Poly Haven，CC0 1.0，1K 漫反射贴图
+https://polyhaven.com/a/factory_wall
+许可说明 https://polyhaven.com/license
+
+六  研究参考与工具使用
+Huang 等，Leveraging large language models for efficient scheduling in Human–Robot collaborative flexible manufacturing systems，npj Advanced Manufacturing，2025，2，47。https://doi.org/10.1038/s44334-025-00061-w
+本项目采用自定义工艺、场景与测试样本，运行数据来自本项目。使用 AI 辅助编程、问题排查、打包、文档整理及演示录制。演示使用归档规则和运行脚本，未在播放时在线训练模型。

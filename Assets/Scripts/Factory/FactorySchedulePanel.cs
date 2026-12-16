@@ -29,7 +29,7 @@ public sealed class FactorySchedulePanel
     }
     System.Diagnostics.Process worker;
     bool online,discovery=true;
-    bool ModelStart=>discovery && File.Exists(Path.Combine(Folder,"discover.json"));
+    bool ModelStart=>discovery && File.Exists(ReportPath("discover.json"));
     int generation;
     void StartEvolution()
     {
@@ -53,7 +53,7 @@ public sealed class FactorySchedulePanel
     {
         try
         {
-            var path=Path.Combine(Folder,"knowledge.json");
+            var path=ReportPath("knowledge.json");
             if(!File.Exists(path))return Array.Empty<Rule>();
             var data=JsonUtility.FromJson<Knowledge>(File.ReadAllText(path));
             return data?.library?.Select(e=>e?.rule).ToArray()??Array.Empty<Rule>();
@@ -67,6 +67,16 @@ public sealed class FactorySchedulePanel
     [Serializable] class ReplaySummary { public int cases=0; public ReplayScore reference=null,fixedSW=null; }
     [Serializable] class ReplayFile { public ReplaySummary summary=null; }
     ReplaySummary replay;
+    static ReplaySummary ReadReplay()
+    {
+        var path=ReportPath("review-paired.json");
+        if(!File.Exists(path) && Application.isEditor)path=Path.Combine("Documentation","SeEvo-replay.json");
+        var summary=JsonUtility.FromJson<ReplayFile>(File.ReadAllText(path))?.summary;
+        if(summary?.reference==null || summary.fixedSW==null || summary.cases<1)
+            throw new InvalidDataException("回放报告不完整");
+        return summary;
+    }
+    public static int ArchivedReplayCount()=>ReadReplay().cases;
     void ReplayTable()
     {
         Label(26,184,810,$"历史回放    /    {replay.cases} 组合成订单    /    隐藏故障与工时偏差后选规则",false,20);
@@ -98,12 +108,7 @@ public sealed class FactorySchedulePanel
             {
                 try
                 {
-                    var path=Path.Combine(Folder,"review-paired.json");
-                    if(!File.Exists(path) && Application.isEditor)path=Path.Combine("Documentation","SeEvo-replay.json");
-                    var summary=JsonUtility.FromJson<ReplayFile>(File.ReadAllText(path))?.summary;
-                    if(summary?.reference==null || summary.fixedSW==null || summary.cases<1)
-                        throw new InvalidDataException("回放报告不完整");
-                    replay=summary;
+                    replay=ReadReplay();
                 }
                 catch(Exception e){message="历史回放暂不可用 · "+e.Message;}
             }
@@ -143,8 +148,8 @@ public sealed class FactorySchedulePanel
     {
         try
         {
-            comparison=JsonUtility.FromJson<Research>(File.ReadAllText(Path.Combine(Folder,"evolution-compare.json")));
-            archiveCount=JsonUtility.FromJson<Knowledge>(File.ReadAllText(Path.Combine(Folder,"knowledge.json"))).size;
+            comparison=JsonUtility.FromJson<Research>(File.ReadAllText(ReportPath("evolution-compare.json")));
+            archiveCount=JsonUtility.FromJson<Knowledge>(File.ReadAllText(ReportPath("knowledge.json"))).size;
             if(comparison?.cases==null || comparison.cases.Length==0 ||
                 comparison.cases.Any(c=>c?.scores==null || c.scores.fourBaseline<=0))
                 throw new InvalidDataException("对照数据不完整");
@@ -196,7 +201,7 @@ public sealed class FactorySchedulePanel
         GUI.enabled=!online && worker==null;
         if(Button(400,182,178,ModelStart?"切换基线训练":"切换模型初始化"))
         {
-            if(File.Exists(Path.Combine(Folder,ModelStart?"study.json":"discover.json")))
+            if(File.Exists(ReportPath(ModelStart?"study.json":"discover.json")))
             {discovery=!ModelStart;refreshAt=0;generation=0;}
             else message="未找到对应训练报告";
         }
@@ -207,7 +212,8 @@ public sealed class FactorySchedulePanel
             else message="尚无现场结果，请先运行一轮";
         }
         GUI.enabled=Application.isEditor && worker==null && input.jobs.Length>0;
-        if(Button(740,182,320,worker==null?"用当前快照进化一轮":"进化中 · 保持原派工"))StartEvolution();
+        if(Button(740,182,320,!Application.isEditor?"生成新规则需使用 Unity 编辑器":
+            worker==null?"用当前快照进化一轮":"进化中 · 保持原派工"))StartEvolution();
         GUI.enabled=true;
         if(study?.history==null||study.curve==null||study.curve.Length<2||study.history.Length<3)
         {Label(26,264,960,"尚无可用报告。编辑器可调用本机 Python 与 Ollama 生成候选。",true);return;}
@@ -239,6 +245,15 @@ public sealed class FactorySchedulePanel
     float refreshAt;
     Font font;
     static string Folder=>Path.Combine(Application.isEditor?Directory.GetCurrentDirectory():Application.persistentDataPath,"ValidationReports","Scheduling");
+    static string ReportPath(string name)
+    {
+        if(!Application.isEditor && name!="online.json")
+        {
+            var bundled=Path.Combine(Application.streamingAssetsPath,"ValidationReports","Scheduling",name);
+            if(File.Exists(bundled))return bundled;
+        }
+        return Path.Combine(Folder,name);
+    }
 
     bool previewRoute;
     public static Instance Snapshot(FactoryProductionLine line,bool preview=false)
@@ -291,7 +306,7 @@ public sealed class FactorySchedulePanel
                 worker.Dispose();worker=null;generation=0;
                 message=online?"现场评测已结束，当前派工保持不变":"进化失败，请检查 Python、.NET SDK 和 Ollama，保留当前派工";
             }
-            var file=Path.Combine(Folder,online?"online.json":ModelStart?"discover.json":"study.json");
+            var file=ReportPath(online?"online.json":ModelStart?"discover.json":"study.json");
             if(!File.Exists(file))message="缺少 "+Path.GetFileName(file)+"，可继续使用人工规则";
             else
             {

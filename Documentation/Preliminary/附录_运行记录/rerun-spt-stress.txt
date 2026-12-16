@@ -1,0 +1,26 @@
+AUTO aisle (-4.28, 0.86, 1.25) -> (-4.28, 0.86, 6.25)
+AUTO aisle (1.20, 0.86, 2.15) -> (1.20, 0.86, 7.15)
+AUTO layout bounds x6 and camera toggles PASS
+AUTO preview 3840.39820861816
+AUTO claimed=0 stock=8 at=0.220999982208014
+AUTO stored 01 FactoryLayout/仓库区[3]/原料与托盘[2]/Fixture (3)[4]
+AUTO interruption CNC 01
+AUTO claimed=1 stock=6 at=613.690977480263
+AUTO claimed=2 stock=5 at=928.03096595034
+AUTO claimed=3 stock=4 at=1241.59095444903
+AUTO claimed=4 stock=3 at=1554.56594296917
+AUTO claimed=5 stock=2 at=1881.58093097433
+AUTO claimed=6 stock=1 at=2210.74091890082
+AUTO claimed=7 stock=0 at=2539.12090685591
+AUTO claimed=8 stock=5 at=2866.13589486107
+AUTO claimed=9 stock=4 at=3192.56588288769
+AUTO claimed=10 stock=3 at=3520.75087084994
+AUTO claimed=11 stock=2 at=3862.78085830435
+AUTO claimed=12 stock=1 at=4203.83584579453
+AUTO claimed=13 stock=0 at=4544.50083329901
+AUTO claimed=14 stock=0 at=4840.12082245573
+AUTO transfers=29/29 expected=28
+AUTO HOIST parallel=2 lifts=59 peakGap=0.00001 peakPlate=1.666
+AUTO INTERLOCK parallelFrames=699 yields=1 stopped=23 weak=1
+AUTO FIRST MO-001-03
+AUTO PASS SPT-v1 14,0,0,14,0,0,0

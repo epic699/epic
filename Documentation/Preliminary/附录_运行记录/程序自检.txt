@@ -1,0 +1,2 @@
+﻿交件目录 EPIC.exe，参数 -batchmode -nographics -epic-check-player ，退出码 0。仅核验载入、工序与规则资料。
+EPIC_PLAYER_OK scene=FactoryLayout stations=7 jobs=12 operations=24 archive=27 candidates=20 replays=100 rule=SPT-v1

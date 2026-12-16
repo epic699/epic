@@ -1,0 +1,79 @@
+[
+  {
+    "simulationSeconds": 0.22099998220801353,
+    "eventType": "SeEvoReview",
+    "source": "SPT-v1",
+    "objectId": "Line",
+    "message": "初次复评 · SPT-v1 · 人工 · 预计 3840.4 s"
+  },
+  {
+    "simulationSeconds": 0.22099998220801353,
+    "eventType": "DemoRule",
+    "source": "RouteDemo",
+    "objectId": "Line",
+    "message": "SPT-v1"
+  },
+  {
+    "simulationSeconds": 195.22099282965064,
+    "eventType": "OrderAdded",
+    "source": "OriginalComputer",
+    "objectId": "MO-002",
+    "message": "加急 1 件"
+  },
+  {
+    "simulationSeconds": 195.22099282965064,
+    "eventType": "OrderAdded",
+    "source": "OriginalComputer",
+    "objectId": "MO-003",
+    "message": "加急 1 件"
+  },
+  {
+    "simulationSeconds": 195.22099282965064,
+    "eventType": "DemoDelay",
+    "source": "Operator",
+    "objectId": "operator-01",
+    "message": "送料延迟 20 仿真秒"
+  },
+  {
+    "simulationSeconds": 195.41599282249808,
+    "eventType": "ReplanSnapshot",
+    "source": "SPT-v1",
+    "objectId": "Line",
+    "message": "锁定 MO-001-03 / 待排 MO-001-01,MO-001-02,MO-001-04,MO-001-05,MO-001-06,MO-001-07,MO-001-08,MO-001-09,MO-001-10,MO-001-11,MO-001-12,MO-002-01,MO-003-01"
+  },
+  {
+    "simulationSeconds": 195.41599282249808,
+    "eventType": "SeEvoReview",
+    "source": "EDD-v1",
+    "objectId": "Line",
+    "message": "第 2 次复评 · SPT-v1 → EDD-v1 · 20 条候选 · 预计 4006.8 s · 已交接工件保持锁定"
+  },
+  {
+    "simulationSeconds": 195.41599282249808,
+    "eventType": "ScheduleUpdate",
+    "source": "EDD-v1",
+    "objectId": "Line",
+    "message": "更新 13 件，检测到提交 53.25 ms"
+  },
+  {
+    "simulationSeconds": 225.44599172100425,
+    "eventType": "ReplanSnapshot",
+    "source": "EDD-v1",
+    "objectId": "Line",
+    "message": "锁定 MO-001-03 / 待排 MO-001-01,MO-001-02,MO-001-04,MO-001-05,MO-001-06,MO-001-07,MO-001-08,MO-001-09,MO-001-10,MO-001-11,MO-001-12,MO-002-01,MO-003-01"
+  },
+  {
+    "simulationSeconds": 225.44599172100425,
+    "eventType": "SeEvoReview",
+    "source": "K-S*W:F",
+    "objectId": "Line",
+    "message": "第 3 次复评 · EDD-v1 → K-S*W:F · 20 条候选 · 预计 4253.0 s · 已交接工件保持锁定"
+  },
+  {
+    "simulationSeconds": 225.44599172100425,
+    "eventType": "ScheduleUpdate",
+    "source": "K-S*W:F",
+    "objectId": "Line",
+    "message": "更新 13 件，检测到提交 47.34 ms"
+  }
+]
