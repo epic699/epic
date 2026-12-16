@@ -253,6 +253,23 @@ public class FactoryCarryable : MonoBehaviour
     }
 
     public GameObject ProductVisual {get;private set;}
+    internal void ShowMachinedProduct(int family,int stage)
+    {
+        if(kind!=ItemKind.RawMaterial)return;
+        Highlight(false);
+        if(!ProductVisual)
+        {
+            foreach(var renderer in renderers)if(renderer)renderer.enabled=false;
+            ProductVisual=new GameObject("加工工件");
+            ProductVisual.transform.SetParent(transform,false);
+        }
+        var model=ProductVisual.GetComponent<FactoryProductGeometry>();
+        if(!model)model=ProductVisual.AddComponent<FactoryProductGeometry>();
+        model.Build(localBounds,family,stage);
+        renderers=ProductVisual.GetComponentsInChildren<Renderer>();
+        original=new MaterialPropertyBlock[renderers.Length];
+    }
+
     internal void ShowProduct(GameObject prefab)
     {
         if(ProductVisual || kind!=ItemKind.RawMaterial)return;
