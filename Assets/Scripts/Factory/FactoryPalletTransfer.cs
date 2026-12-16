@@ -196,6 +196,11 @@ public partial class FactoryPalletTransfer : MonoBehaviour
         area.guidance.Show(held.groundOnly?area.preview:area.trayPreview,state,held);
     }
 
+    public bool RequiresRelay(FactoryMachineStation station)
+    {
+        return arm3!=null && AssignedArm(StationSeat(station))==arm3;
+    }
+
     public int AreaOf(FactoryMachineStation station)
     {
         var arm=AssignedArm(StationSeat(station));

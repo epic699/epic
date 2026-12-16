@@ -117,12 +117,12 @@ public sealed class FactoryOrderPanel
             }
             if(Button(1354,y,142,m.Maintenance?"结束维护":m.Unavailable?"恢复机床":confirm==m?"确认停用":"模拟故障",confirm==m,!line.Failed && !line.Finished))
             {
-                if(!m.Unavailable && confirm!=m){confirm=m;feedback="确认停用将中断未完成的加工，退盘后需手动改派";}
+                if(!m.Unavailable && confirm!=m){confirm=m;feedback=line.RouteMode?"停用会中断当前加工，退盘后自动重排":"确认停用将中断未完成的加工，退盘后需手动改派";}
                 else
                 {
                     if(m.Maintenance)m.SetMaintenance(false);else m.SetUnavailable(!m.Unavailable);
                     confirm=null;
-                    feedback=m.name+(m.Unavailable?" 已停用，请改派未完成工件":" 已恢复");
+                    feedback=m.name+(m.Unavailable?(line.RouteMode?" 已停用，等待自动重排":" 已停用，请改派未完成工件"):" 已恢复");
                 }
             }
             if(m.Unavailable && line.Experiment.Remaining(m)==null)FactoryGUI.Notice(1486,y+8);

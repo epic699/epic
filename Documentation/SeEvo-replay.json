@@ -1,0 +1,821 @@
+{
+  "summary": {
+    "knowledgeSHA256": "23c88fb89910e7a382d5fc1223e29765633a7bc55ecce3587562aba6ce60e1b6",
+    "cases": 100,
+    "fallbacks": 0,
+    "reference": {
+      "wins": 100,
+      "ties": 0,
+      "losses": 0,
+      "savedPercent": 6.315
+    },
+    "fixedSW": {
+      "wins": 19,
+      "ties": 64,
+      "losses": 17,
+      "savedPercent": -0.025
+    }
+  },
+  "rows": [
+    {
+      "seed": 3000,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:F",
+      "reference": 124470,
+      "reviewed": 113022,
+      "fixedSW": 113022
+    },
+    {
+      "seed": 3001,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 319659,
+      "reviewed": 304493,
+      "fixedSW": 304493
+    },
+    {
+      "seed": 3002,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 313097,
+      "reviewed": 299262,
+      "fixedSW": 299262
+    },
+    {
+      "seed": 3003,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 265148,
+      "reviewed": 240313,
+      "fixedSW": 240313
+    },
+    {
+      "seed": 3004,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 233732,
+      "reviewed": 226362,
+      "fixedSW": 226362
+    },
+    {
+      "seed": 3005,
+      "baseline": "MOR-v1",
+      "selected": "K-N+S:F",
+      "reference": 70410,
+      "reviewed": 60615,
+      "fixedSW": 61595
+    },
+    {
+      "seed": 3006,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 104192,
+      "reviewed": 100921,
+      "fixedSW": 99552
+    },
+    {
+      "seed": 3007,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 173791,
+      "reviewed": 156502,
+      "fixedSW": 156502
+    },
+    {
+      "seed": 3008,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 335095,
+      "reviewed": 310559,
+      "fixedSW": 310559
+    },
+    {
+      "seed": 3009,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 252744,
+      "reviewed": 239422,
+      "fixedSW": 239195
+    },
+    {
+      "seed": 3010,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 177188,
+      "reviewed": 164777,
+      "fixedSW": 164777
+    },
+    {
+      "seed": 3011,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 178480,
+      "reviewed": 163712,
+      "fixedSW": 163712
+    },
+    {
+      "seed": 3012,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 208303,
+      "reviewed": 192224,
+      "fixedSW": 192224
+    },
+    {
+      "seed": 3013,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 213147,
+      "reviewed": 188822,
+      "fixedSW": 188822
+    },
+    {
+      "seed": 3014,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 295377,
+      "reviewed": 291801,
+      "fixedSW": 291801
+    },
+    {
+      "seed": 3015,
+      "baseline": "SPT-v1",
+      "selected": "K-N+S:F",
+      "reference": 148123,
+      "reviewed": 138580,
+      "fixedSW": 138833
+    },
+    {
+      "seed": 3016,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 160102,
+      "reviewed": 150547,
+      "fixedSW": 150547
+    },
+    {
+      "seed": 3017,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 205129,
+      "reviewed": 185892,
+      "fixedSW": 183313
+    },
+    {
+      "seed": 3018,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 146398,
+      "reviewed": 133473,
+      "fixedSW": 133473
+    },
+    {
+      "seed": 3019,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 308604,
+      "reviewed": 283329,
+      "fixedSW": 283329
+    },
+    {
+      "seed": 3020,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 241760,
+      "reviewed": 221881,
+      "fixedSW": 221881
+    },
+    {
+      "seed": 3021,
+      "baseline": "SPT-v1",
+      "selected": "K-F+S:F",
+      "reference": 89133,
+      "reviewed": 86745,
+      "fixedSW": 86287
+    },
+    {
+      "seed": 3022,
+      "baseline": "MOR-v1",
+      "selected": "K-S*W:B",
+      "reference": 148527,
+      "reviewed": 133286,
+      "fixedSW": 133286
+    },
+    {
+      "seed": 3023,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:F",
+      "reference": 253329,
+      "reviewed": 225568,
+      "fixedSW": 225568
+    },
+    {
+      "seed": 3024,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 152208,
+      "reviewed": 137078,
+      "fixedSW": 136477
+    },
+    {
+      "seed": 3025,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 384184,
+      "reviewed": 375209,
+      "fixedSW": 375209
+    },
+    {
+      "seed": 3026,
+      "baseline": "MOR-v1",
+      "selected": "K-S*W:B",
+      "reference": 139048,
+      "reviewed": 123951,
+      "fixedSW": 123951
+    },
+    {
+      "seed": 3027,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 283829,
+      "reviewed": 267854,
+      "fixedSW": 267854
+    },
+    {
+      "seed": 3028,
+      "baseline": "MOR-v1",
+      "selected": "K-S+W:B",
+      "reference": 153121,
+      "reviewed": 135741,
+      "fixedSW": 135697
+    },
+    {
+      "seed": 3029,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 118148,
+      "reviewed": 107949,
+      "fixedSW": 107949
+    },
+    {
+      "seed": 3030,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 250901,
+      "reviewed": 237760,
+      "fixedSW": 238834
+    },
+    {
+      "seed": 3031,
+      "baseline": "SPT-v1",
+      "selected": "K-N*S:F",
+      "reference": 177166,
+      "reviewed": 167095,
+      "fixedSW": 167922
+    },
+    {
+      "seed": 3032,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 175572,
+      "reviewed": 168489,
+      "fixedSW": 167542
+    },
+    {
+      "seed": 3033,
+      "baseline": "SPT-v1",
+      "selected": "K-N*S:F",
+      "reference": 174982,
+      "reviewed": 162183,
+      "fixedSW": 159266
+    },
+    {
+      "seed": 3034,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 208722,
+      "reviewed": 200474,
+      "fixedSW": 200474
+    },
+    {
+      "seed": 3035,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 185643,
+      "reviewed": 169400,
+      "fixedSW": 169400
+    },
+    {
+      "seed": 3036,
+      "baseline": "MOR-v1",
+      "selected": "K-S*W:B",
+      "reference": 159834,
+      "reviewed": 140056,
+      "fixedSW": 140056
+    },
+    {
+      "seed": 3037,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 182626,
+      "reviewed": 175407,
+      "fixedSW": 175407
+    },
+    {
+      "seed": 3038,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 141231,
+      "reviewed": 133274,
+      "fixedSW": 133640
+    },
+    {
+      "seed": 3039,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 328437,
+      "reviewed": 310735,
+      "fixedSW": 310735
+    },
+    {
+      "seed": 3040,
+      "baseline": "MOR-v1",
+      "selected": "K-S+W:B",
+      "reference": 157973,
+      "reviewed": 144200,
+      "fixedSW": 141993
+    },
+    {
+      "seed": 3041,
+      "baseline": "SPT-v1",
+      "selected": "K-N+S:F",
+      "reference": 162050,
+      "reviewed": 156122,
+      "fixedSW": 155047
+    },
+    {
+      "seed": 3042,
+      "baseline": "MOR-v1",
+      "selected": "K-S*W:B",
+      "reference": 168042,
+      "reviewed": 150622,
+      "fixedSW": 150622
+    },
+    {
+      "seed": 3043,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 232786,
+      "reviewed": 209152,
+      "fixedSW": 209152
+    },
+    {
+      "seed": 3044,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 174508,
+      "reviewed": 162422,
+      "fixedSW": 160501
+    },
+    {
+      "seed": 3045,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 153659,
+      "reviewed": 143056,
+      "fixedSW": 143056
+    },
+    {
+      "seed": 3046,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 382452,
+      "reviewed": 370856,
+      "fixedSW": 370856
+    },
+    {
+      "seed": 3047,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 303638,
+      "reviewed": 279748,
+      "fixedSW": 279748
+    },
+    {
+      "seed": 3048,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 199511,
+      "reviewed": 190983,
+      "fixedSW": 190983
+    },
+    {
+      "seed": 3049,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 230943,
+      "reviewed": 209577,
+      "fixedSW": 209577
+    },
+    {
+      "seed": 3050,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 212160,
+      "reviewed": 198723,
+      "fixedSW": 199357
+    },
+    {
+      "seed": 3051,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 113265,
+      "reviewed": 102548,
+      "fixedSW": 102548
+    },
+    {
+      "seed": 3052,
+      "baseline": "SPT-v1",
+      "selected": "K-F+S:F",
+      "reference": 281062,
+      "reviewed": 273912,
+      "fixedSW": 272079
+    },
+    {
+      "seed": 3053,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 162071,
+      "reviewed": 147237,
+      "fixedSW": 147237
+    },
+    {
+      "seed": 3054,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 406238,
+      "reviewed": 370551,
+      "fixedSW": 371264
+    },
+    {
+      "seed": 3055,
+      "baseline": "MOR-v1",
+      "selected": "K-S*W:B",
+      "reference": 143256,
+      "reviewed": 125793,
+      "fixedSW": 125793
+    },
+    {
+      "seed": 3056,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 130055,
+      "reviewed": 118934,
+      "fixedSW": 118934
+    },
+    {
+      "seed": 3057,
+      "baseline": "SPT-v1",
+      "selected": "K-N*S:F",
+      "reference": 205140,
+      "reviewed": 194653,
+      "fixedSW": 195567
+    },
+    {
+      "seed": 3058,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 231761,
+      "reviewed": 218635,
+      "fixedSW": 218635
+    },
+    {
+      "seed": 3059,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 412437,
+      "reviewed": 397891,
+      "fixedSW": 397891
+    },
+    {
+      "seed": 3060,
+      "baseline": "SPT-v1",
+      "selected": "K-N*S:F",
+      "reference": 190988,
+      "reviewed": 180453,
+      "fixedSW": 181003
+    },
+    {
+      "seed": 3061,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 133617,
+      "reviewed": 126592,
+      "fixedSW": 126592
+    },
+    {
+      "seed": 3062,
+      "baseline": "SPT-v1",
+      "selected": "K-N*S:F",
+      "reference": 174608,
+      "reviewed": 161520,
+      "fixedSW": 159803
+    },
+    {
+      "seed": 3063,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 154593,
+      "reviewed": 138160,
+      "fixedSW": 138160
+    },
+    {
+      "seed": 3064,
+      "baseline": "SPT-v1",
+      "selected": "K-N*S:F",
+      "reference": 144697,
+      "reviewed": 135211,
+      "fixedSW": 136192
+    },
+    {
+      "seed": 3065,
+      "baseline": "MOR-v1",
+      "selected": "K-S*W:B",
+      "reference": 106511,
+      "reviewed": 98180,
+      "fixedSW": 98180
+    },
+    {
+      "seed": 3066,
+      "baseline": "SPT-v1",
+      "selected": "K-N+S:F",
+      "reference": 251611,
+      "reviewed": 240137,
+      "fixedSW": 239573
+    },
+    {
+      "seed": 3067,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 260867,
+      "reviewed": 226759,
+      "fixedSW": 226759
+    },
+    {
+      "seed": 3068,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 314831,
+      "reviewed": 293144,
+      "fixedSW": 294472
+    },
+    {
+      "seed": 3069,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 157994,
+      "reviewed": 147685,
+      "fixedSW": 147685
+    },
+    {
+      "seed": 3070,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 201325,
+      "reviewed": 187531,
+      "fixedSW": 187531
+    },
+    {
+      "seed": 3071,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 513015,
+      "reviewed": 501108,
+      "fixedSW": 501108
+    },
+    {
+      "seed": 3072,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 146480,
+      "reviewed": 138179,
+      "fixedSW": 138179
+    },
+    {
+      "seed": 3073,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 184255,
+      "reviewed": 166859,
+      "fixedSW": 166859
+    },
+    {
+      "seed": 3074,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 185062,
+      "reviewed": 175958,
+      "fixedSW": 174153
+    },
+    {
+      "seed": 3075,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 192874,
+      "reviewed": 183146,
+      "fixedSW": 185518
+    },
+    {
+      "seed": 3076,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 172560,
+      "reviewed": 163523,
+      "fixedSW": 163523
+    },
+    {
+      "seed": 3077,
+      "baseline": "SPT-v1",
+      "selected": "K-N+S:F",
+      "reference": 305061,
+      "reviewed": 293528,
+      "fixedSW": 294314
+    },
+    {
+      "seed": 3078,
+      "baseline": "SPT-v1",
+      "selected": "K-N+S:F",
+      "reference": 472384,
+      "reviewed": 458737,
+      "fixedSW": 459153
+    },
+    {
+      "seed": 3079,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 202537,
+      "reviewed": 195322,
+      "fixedSW": 195322
+    },
+    {
+      "seed": 3080,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 89442,
+      "reviewed": 81679,
+      "fixedSW": 81679
+    },
+    {
+      "seed": 3081,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 453551,
+      "reviewed": 447565,
+      "fixedSW": 446708
+    },
+    {
+      "seed": 3082,
+      "baseline": "MOR-v1",
+      "selected": "K-S+W:B",
+      "reference": 81918,
+      "reviewed": 72409,
+      "fixedSW": 72261
+    },
+    {
+      "seed": 3083,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 254693,
+      "reviewed": 238101,
+      "fixedSW": 238101
+    },
+    {
+      "seed": 3084,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 118681,
+      "reviewed": 109263,
+      "fixedSW": 109263
+    },
+    {
+      "seed": 3085,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 180791,
+      "reviewed": 168103,
+      "fixedSW": 168103
+    },
+    {
+      "seed": 3086,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 147243,
+      "reviewed": 136507,
+      "fixedSW": 136507
+    },
+    {
+      "seed": 3087,
+      "baseline": "MOR-v1",
+      "selected": "K-N*S:F",
+      "reference": 66060,
+      "reviewed": 58973,
+      "fixedSW": 60431
+    },
+    {
+      "seed": 3088,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 199377,
+      "reviewed": 190102,
+      "fixedSW": 190102
+    },
+    {
+      "seed": 3089,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 328003,
+      "reviewed": 309889,
+      "fixedSW": 310277
+    },
+    {
+      "seed": 3090,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 142554,
+      "reviewed": 127304,
+      "fixedSW": 127304
+    },
+    {
+      "seed": 3091,
+      "baseline": "SPT-v1",
+      "selected": "K-N+S:F",
+      "reference": 121176,
+      "reviewed": 108900,
+      "fixedSW": 109799
+    },
+    {
+      "seed": 3092,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 226215,
+      "reviewed": 218224,
+      "fixedSW": 218313
+    },
+    {
+      "seed": 3093,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 246099,
+      "reviewed": 227786,
+      "fixedSW": 227786
+    },
+    {
+      "seed": 3094,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 210624,
+      "reviewed": 198140,
+      "fixedSW": 198140
+    },
+    {
+      "seed": 3095,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 143086,
+      "reviewed": 131582,
+      "fixedSW": 131582
+    },
+    {
+      "seed": 3096,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 389691,
+      "reviewed": 372641,
+      "fixedSW": 372641
+    },
+    {
+      "seed": 3097,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 193258,
+      "reviewed": 172501,
+      "fixedSW": 172501
+    },
+    {
+      "seed": 3098,
+      "baseline": "SPT-v1",
+      "selected": "K-S*W:B",
+      "reference": 190258,
+      "reviewed": 182359,
+      "fixedSW": 182359
+    },
+    {
+      "seed": 3099,
+      "baseline": "SPT-v1",
+      "selected": "K-S+W:B",
+      "reference": 531684,
+      "reviewed": 517853,
+      "fixedSW": 519057
+    }
+  ]
+}

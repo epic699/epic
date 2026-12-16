@@ -13,6 +13,28 @@ public sealed class FactoryRouteDemo : MonoBehaviour
         public double planned,actual,deviation;
     }
     readonly System.Collections.Generic.List<Phase> phases=new System.Collections.Generic.List<Phase>();
+    // Consecutive boundaries on one tray's timeline. Different trays can overlap.
+    [Serializable] public sealed class Interval
+    {
+        public string job,stage;
+        public int step,machine,attempt;
+        public double start,end;
+    }
+    readonly System.Collections.Generic.List<Interval> intervals=new();
+    readonly System.Collections.Generic.Dictionary<string,Interval> active=new();
+    int attempts;
+    public int Attempts=>attempts;
+    public int CompletedTransfers=>intervals.Count(i=>i.stage=="推车接盘");
+    public double CartWait=>intervals.Where(i=>i.stage=="等待推车").Sum(i=>i.end-i.start);
+    public void Transition(FactoryDispatch.Job job,string stage)
+    {
+        if(job==null || !active.TryGetValue(job.Code,out var leg))return;
+        leg.end=line.Simulation.Now-started;
+        intervals.Add(leg);
+        if(stage==null)active.Remove(job.Code);
+        else active[job.Code]=new Interval{job=job.Code,step=leg.step,machine=leg.machine,
+            attempt=leg.attempt,stage=stage,start=leg.end};
+    }
     FactorySchedule.Result initial;
     double started;
     void Measure(string job,string stage,double planned,double actual)
@@ -25,6 +47,11 @@ public sealed class FactoryRouteDemo : MonoBehaviour
         public int operations,delivered,peakParallel,yields,weakPullStops;
         public double transportSeconds,deviceWorkflowSeconds,simulationSeconds;
         public string status,rule;
+        public string ruleSource,program,finalRule;
+        public int reviews,attempts,completedTransfers;
+        public double cartWait;
+        public bool adaptive,scenarioChanged;
+        public Interval[] intervals;
         public double predicted,deliverySeconds,utilization,delta;
         public Phase[] phases;
     }
@@ -34,8 +61,13 @@ public sealed class FactoryRouteDemo : MonoBehaviour
     public double TravelSeconds {get;private set;}
     public double WaitingSeconds {get;private set;}
     public int Operations {get;private set;}
-    [Serializable] class Entry { public FactorySchedule.Rule rule=null; }
-    [Serializable] class Library { public Entry[] library=null; }
+    FactorySchedule.Rule[] automaticRules;
+    public bool Adaptive=>automaticRules!=null;
+    int reviews;
+    public int ReviewCount=>reviews;
+    public string Decision {get;private set;}
+    bool changed;
+    public void MarkChange()=>changed=true;
     FactoryProductionLine line;
     FactoryPalletTransfer work;
     FactoryWarehouseTransfer warehouse;
@@ -67,6 +99,7 @@ public sealed class FactoryRouteDemo : MonoBehaviour
         =>m.Supports(step) && Area(m)>0 && FactoryRoutes.For(j).steps[step].machines.Contains(m.id+1)
           && (!feedingInParallel || step!=0 || Area(m)==1);
     public int Area(FactoryMachineStation m)=>work.AreaOf(m);
+    public bool RequiresRelay(FactoryMachineStation m)=>work.RequiresRelay(m);
     static float MotionTime(float length,float angle,float radius)
     {
         float sweep=radius*(angle+.375f*angle*angle);
@@ -85,6 +118,7 @@ public sealed class FactoryRouteDemo : MonoBehaviour
     public void Delay()
     {
         if(!Busy)return;
+        changed=true;
         delayUntil=line.Simulation.Now+20;
         line.Record("DemoDelay","Operator","operator-01","送料延迟 20 仿真秒");
     }
@@ -98,11 +132,11 @@ public sealed class FactoryRouteDemo : MonoBehaviour
     public bool CanTakeOver=>line.Running && line.IsPalletOrder && !Enabled && line.CreatedCount==0 &&
         line.Dispatch.Tickets.SelectMany(t=>t.Jobs).All(j=>j.Editable && !j.Material && !j.Tray);
 
-    public void StartDemo(FactorySchedule.Rule requested=null)
+    public void StartDemo(FactorySchedule.Rule requested=null,FactorySchedule.Rule[] contenders=null)
     {
         if(Busy || Enabled || line.Finished || line.Failed)return;
         bool takeover=line.Running;
-        if(takeover && (requested==null || !CanTakeOver))
+        if(takeover && ((requested==null && contenders==null) || !CanTakeOver))
         {Status="已有在制品或挂起任务，请完成当前订单后再启动全线";return;}
         if(line.Paused || line.faults.AnyActive || (takeover && line.faultsEnabled))
         {Status="请先恢复运行并解除报警，报警演练订单请重新开始";return;}
@@ -134,14 +168,14 @@ public sealed class FactoryRouteDemo : MonoBehaviour
             }
         }
         catch(Exception e){Status=e.Message;return;}
-        var selected=requested??line.Dispatch.ActiveRule;
+        var selected=contenders!=null?null:requested??line.Dispatch.ActiveRule;
+        var rules=selected==null?contenders??FactorySchedulePanel.ArchivedRules():null;
         FactorySchedule.Result best;
         try
         {
             var input=FactorySchedulePanel.Snapshot(line,true);
-            best=FactorySchedule.Run(input,selected??FactorySchedule.Baselines()[0]);
-            if(selected==null)best=BestFromLibrary(input,best);
-            if(best.waiting.Length>0 || best.bars.Count==0)
+            best=rules!=null?new FactorySchedule.Review(input,rules).Winner:FactorySchedule.Run(input,selected);
+            if(best==null || best.waiting.Length>0 || best.bars.Count==0)
             {Status="排产不完整，请检查可用机床和待派任务";return;}
         }
         catch(Exception e){Status="无法启动全线 · "+e.Message;return;}
@@ -153,6 +187,10 @@ public sealed class FactoryRouteDemo : MonoBehaviour
         }
         else line.Record("AutomaticTakeover","Schedule","Line",best.rule.name);
         initial=best;
+        automaticRules=rules;
+        reviews=Adaptive?1:0;
+        Decision=$"{(Adaptive?"初次复评":"固定执行")} · {best.rule.name} · {best.rule.source} · 预计 {best.makespan:F1} s";
+        if(Adaptive)line.Record("SeEvoReview",best.rule.name,"Line",Decision);
         started=line.Simulation.Now;
         line.Dispatch.Apply(best);
         line.Record("DemoRule","RouteDemo","Line",best.rule.name);
@@ -161,19 +199,20 @@ public sealed class FactoryRouteDemo : MonoBehaviour
         StartCoroutine(Run());
     }
 
-    FactorySchedule.Result BestFromLibrary(FactorySchedule.Instance input,FactorySchedule.Result best)
+    public void PinRule()
     {
-        try
-        {
-            var path=Path.Combine(Application.isEditor?Directory.GetCurrentDirectory():Application.persistentDataPath,"ValidationReports","Scheduling","knowledge.json");
-            var library=JsonUtility.FromJson<Library>(File.ReadAllText(path));
-            foreach(var e in library.library.Take(20))
-            {
-                var candidate=FactorySchedule.Run(input,e.rule);
-                if(candidate.waiting.Length==0 && candidate.makespan<=best.makespan)best=candidate;
-            }
-        }
-        catch(Exception ex){line.Record("DemoBaselineFallback","RouteDemo","Line",ex.Message);}
+        automaticRules=null;
+        changed=true;
+        Decision="已人工指定规则，后续事件沿用指定规则重排";
+    }
+    public FactorySchedule.Result Replan(FactorySchedule.Instance input)
+    {
+        var outcome=new FactorySchedule.Review(input,automaticRules);
+        reviews++;
+        var best=outcome.Winner;
+        var text=best==null?"无完整方案":$"{line.Dispatch.ActiveRule.name} → {best.rule.name} · {outcome.Candidates.Count} 条候选 · 预计 {best.makespan:F1} s";
+        Decision=$"第 {reviews} 次复评 · {text} · 已交接工件保持锁定";
+        line.Record("SeEvoReview",best?.rule.name??"等待","Line",Decision);
         return best;
     }
     void Say(string text){Status=text;line.Record("DemoPhase","RouteDemo","Line",text);}
@@ -389,12 +428,15 @@ public sealed class FactoryRouteDemo : MonoBehaviour
             peakParallel=line.MaxParallelMachines,yields=Stops,weakPullStops=WeakPullStops,
             transportSeconds=TravelSeconds,deviceWorkflowSeconds=WaitingSeconds,simulationSeconds=line.Simulation.Now,
             status=Status,rule=initial.rule.name,phases=phases.ToArray(),
+            reviews=reviews,scenarioChanged=changed,adaptive=Adaptive,finalRule=line.Dispatch.ActiveRule?.name,attempts=Attempts,
+            completedTransfers=CompletedTransfers,cartWait=CartWait,
+            program=initial.rule.program,ruleSource=initial.rule.source,intervals=intervals.ToArray(),
             predicted=initial.makespan,deliverySeconds=delivery,delta=delivery-initial.makespan,
             utilization=delivery>0?line.Experiment.History.Sum(c=>c.elapsed)/(delivery*line.AllStations.Count()):0};
         if(line.Finished)
         {
-            Status=$"{report.rule} · 交付 {report.delivered} 件 · {delivery:F1} s";
-            totals=$"预计 {report.predicted:F0} s   偏差 {report.delta:+0;-0;0} s   加工 {report.utilization:P1}";
+            Status=$"{report.finalRule} · 交付 {report.delivered} 件 · {delivery:F1} s";
+            totals=changed?$"工况已变 · 复评 {reviews} 次 · 加工 {report.utilization:P1}":$"预计 {report.predicted:F0} s   偏差 {report.delta:+0;-0;0} s   加工 {report.utilization:P1}";
         }
         line.Record("DemoCompleted","RouteDemo","Line",JsonUtility.ToJson(report));
         try
@@ -423,8 +465,13 @@ public sealed class FactoryRouteDemo : MonoBehaviour
         FindObjectsByType<FactoryTrayRim>(FindObjectsSortMode.None).Select(x=>x.GetComponent<FactoryCarryable>())
             .Where(x=>x && x.CanPickUp && !x.HasCargo).OrderByDescending(x=>x.transform.position.y).FirstOrDefault();
 
-    void Plan()=>line.Dispatch.Apply(FactorySchedule.Run(FactorySchedulePanel.Snapshot(line),
-        line.Dispatch.ActiveRule??FactorySchedule.Baselines()[0]));
+    void Plan()
+    {
+        line.Dispatch.CheckChanges();
+        var input=FactorySchedulePanel.Snapshot(line);
+        if(input.jobs.Any(j=>j.route.Any(o=>o.options.Length==0)))return;
+        line.Dispatch.Apply(FactorySchedule.Run(input,line.Dispatch.ActiveRule??FactorySchedule.Baselines()[0]));
+    }
 
     IEnumerator Stage()
     {
@@ -504,7 +551,11 @@ public sealed class FactoryRouteDemo : MonoBehaviour
                 yield return Wait(()=>station!=job.Station || station.HasFault || work.DockError(cart)==null,"等待平台释放");
                 continue;
             }
-            handoffs[job.Code]=(line.Simulation.Now,Seconds(job,job.Material.Operation,station)+station.SetupSeconds+FactorySchedule.ArmLeg*2);
+            int step=job.Material.Operation;
+            double transfer=FactorySchedule.ArmLeg*2+(RequiresRelay(station)?FactorySchedule.RelayLeg*2:0);
+            handoffs[job.Code]=(line.Simulation.Now,Seconds(job,step,station)+station.SetupSeconds+transfer);
+            active[job.Code]=new Interval{job=job.Code,step=step+1,machine=station.id+1,
+                attempt=++attempts,stage="平台接收",start=line.Simulation.Now-started};
             if(!work.TryDock(cart,"RouteDemo")){error=work.Status??"送料失败";yield break;}
             yield return Wait(()=>cart.CanPickUp && !cart.HasCargo,"交接 · "+job.Code);
             yield break;
@@ -521,9 +572,13 @@ public sealed class FactoryRouteDemo : MonoBehaviour
             Measure(job.Code,"交接至可取（含加工及等待）",timing.planned,line.Simulation.Now-timing.time);
             if(!Healthy)yield break;
             cart.SetHeld(true);
+            Transition(job,"推车前往接盘");
             yield return Drive(work.GuidePoint(work.ReturnArea(tray),true));
+            Transition(job,"推车接盘");
             if(!work.TryDock(cart,"RouteDemo")){error=work.Status??"接盘失败";yield break;}
             yield return Wait(()=>cart.CanPickUp && cart.Cargo==tray,"接回托盘 · "+job.Code);
+            if(!Healthy)yield break;
+            Transition(job,null);
             if(job.Material.Operation>step)
             {
                 Operations++;

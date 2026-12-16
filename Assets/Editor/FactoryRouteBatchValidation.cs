@@ -8,7 +8,7 @@ public static class FactoryRouteBatchValidation
     static FactoryProductionLine line;
     static int frame;
     static double started;
-    static bool edd,overflow,stress,frozen,model;
+    static bool adaptive,edd,overflow,stress,frozen,model;
     static FactoryMachineStation interrupted;
     static double restore;
     static bool repaired;
@@ -28,6 +28,7 @@ public static class FactoryRouteBatchValidation
         stress=Environment.GetCommandLineArgs().Contains("-stress");
         model=Environment.GetCommandLineArgs().Contains("-modelRule");
         frozen=Environment.GetCommandLineArgs().Contains("-frozen");
+        adaptive=Environment.GetCommandLineArgs().Contains("-adaptive");
         edd=Environment.GetCommandLineArgs().Contains("-edd");
         overflow=Environment.GetCommandLineArgs().Contains("-overflow");
         EditorApplication.update+=Tick;
@@ -72,8 +73,10 @@ public static class FactoryRouteBatchValidation
                     if(string.IsNullOrEmpty(rule.program))throw new Exception("缺少候选表达式");
                     Debug.Log("AUTO PROGRAM "+rule.program+" "+rule.source);
                 }
-                var preview=FactorySchedule.Run(FactorySchedulePanel.Snapshot(line,true),rule);
-                if(preview.bars.Count!=24 || preview.waiting.Length>0)throw new Exception("全线预览工序不完整");
+                var input=FactorySchedulePanel.Snapshot(line,true);
+                var preview=adaptive?new FactorySchedule.Review(input,FactorySchedulePanel.ArchivedRules()).Winner:FactorySchedule.Run(input,rule);
+                if(adaptive)rule=preview.rule;
+                if(preview.bars.Count!=input.jobs.Sum(j=>j.route.Length) || preview.waiting.Length>0)throw new Exception("全线预览工序不完整");
                 Debug.Log("AUTO preview "+preview.makespan);
                 line.Dispatch.Apply(FactorySchedule.Run(FactorySchedulePanel.Snapshot(line),rule));
                 if(Environment.GetCommandLineArgs().Contains("-takeover"))
@@ -81,14 +84,16 @@ public static class FactoryRouteBatchValidation
                     if(!line.StartOrder("ManualTest") || !demo.CanTakeOver)throw new Exception("人工订单启动失败");
                     var order=line.Simulation.Order;
                     line.Dispatch.Apply(FactorySchedule.Run(FactorySchedulePanel.Snapshot(line),FactorySchedule.Baselines()[0]));
-                    demo.StartDemo(rule);
+                    if(adaptive)demo.StartDemo(null,FactorySchedulePanel.ArchivedRules());
+                    else demo.StartDemo(rule);
                     if(order!=line.Simulation.Order || demo.CanTakeOver)throw new Exception("重复启动订单");
                     Debug.Log("AUTO takeover "+rule.name);
                 }
+                else if(adaptive)demo.StartDemo(null,FactorySchedulePanel.ArchivedRules());
                 else demo.StartDemo();
                 if(Environment.GetCommandLineArgs().Contains("-armClicks"))CheckDoubleClick();
                 expectedFirst=line.Dispatch.Next?.Code;
-                if(!demo.Busy || line.Dispatch.ActiveRule!=rule)
+                if(!demo.Busy || line.Dispatch.ActiveRule?.Explain()!=rule.Explain() || (adaptive && !demo.Adaptive))
                     throw new Exception(demo.Status+" / "+line.LastCommandMessage);
             }
             if(stress && !interrupted)
@@ -147,9 +152,14 @@ public static class FactoryRouteBatchValidation
             if(demo.Busy)return;
             var used=line.AllStations.Count(m=>m.CompletedCount>0);
             int target=stress?14:overflow?13:12;
+            int operations=line.Dispatch.Tickets.SelectMany(t=>t.Jobs).Sum(FactoryRouteDemo.Steps);
+            Debug.Log($"AUTO transfers={demo.CompletedTransfers}/{demo.Attempts} expected={operations}");
+            if(adaptive && stress && demo.ReviewCount<2)throw new Exception("扰动未触发复评");
+            if(demo.Attempts!=operations+(stress?1:0) || demo.CompletedTransfers!=demo.Attempts)
+                throw new Exception("转运记录不完整");
             if(stress && (!repaired || line.Commands.FailedCount!=1 ||
                 !line.Experiment.History.Any(c=>c.tray==interruptedTray && !c.completed) || line.Experiment.History.Count(c=>!c.completed)!=1 ||
-                line.Experiment.History.Count(c=>c.completed)!=target*2))throw new Exception("退盘重做数量不符");
+                line.Experiment.History.Count(c=>c.completed)!=operations))throw new Exception("退盘重做数量不符");
             var visuals=line.Dispatch.Tickets.SelectMany(t=>t.Jobs).Where(j=>j.Material && j.Material.ProductVisual)
                 .Select(j=>j.Material.ProductVisual.GetComponentInChildren<MeshFilter>(true).sharedMesh.name).Distinct().ToArray();
             if(!stress && !overflow && visuals.Length!=3)throw new Exception("成品模型未按产品区分 "+string.Join(",",visuals));
@@ -159,10 +169,10 @@ public static class FactoryRouteBatchValidation
             Debug.Log($"AUTO INTERLOCK parallelFrames={parallelFrames} yields={demo.Stops} stopped={blockedFrames} weak={demo.WeakPullStops}");
             if(restoreAt==0 || demo.WeakPullStops<1 || blockedFrames<6 || parallelFrames<2)throw new Exception("联锁或并行未触发");
             if(line.MaxParallelMachines<2 || !stored || lifts<target*4+2 || obstacles.Count>0 || !paused || movingFrames<100 || line.DeliveredCount!=target || line.CompletionError()!=null ||
-                !line.Finished || demo.Operations!=target*2 || line.PlacedOutput!=target || used<2)
+                !line.Finished || demo.Operations!=operations || line.PlacedOutput!=target || used<2)
                 throw new Exception("结单或派工不符 "+used+" "+line.CompletionError());
             var first=line.Products.Records[0].code;
-            if(first!=((frozen || model)?expectedFirst:edd?"MO-001-01":"MO-001-03"))throw new Exception("首件与策略不符 "+first);
+            if(first!=((adaptive || frozen || model)?expectedFirst:edd?"MO-001-01":"MO-001-03"))throw new Exception("首件与策略不符 "+first);
             Debug.Log("AUTO FIRST "+first);
             Debug.Log("AUTO PASS "+line.Dispatch.ActiveRule.name+" "+string.Join(",",line.AllStations.Select(m=>m.CompletedCount)));
             EditorApplication.Exit(0);

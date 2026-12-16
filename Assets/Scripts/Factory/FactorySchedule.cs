@@ -7,7 +7,15 @@ public static class FactorySchedule
 {
     // Seconds, rounded from the 12-part SPT calibration trace. Split times are design values.
     public const double Load=49,Store=16,Retrieve=34,Finish=47,ArmLeg=42,Pickup=8;
-    [Serializable] public class Option { public int machine,area; public double seconds,handling,setup; }
+    // Additional one-way transfer on the bridge, estimated from the SPT trace.
+    public const double RelayLeg=46;
+    [Serializable] public class Option
+    {
+        public int machine,area;
+        public double seconds,handling,setup;
+        public bool relay;
+        public double TransferCost()=>handling+(relay?2*RelayLeg:0);
+    }
     [Serializable] public class Operation { public Option[] options; public double delta,handling; public bool prepare; }
     [Serializable] public class Job { public string id; public double arrival,due; public bool urgent; public Operation[] route; }
     [Serializable] public class Machine { public int id; public double busy; public bool offline; }
@@ -54,8 +62,8 @@ public static class FactorySchedule
         }
         public double Cost(Option o,double load)
         {
-            if(string.IsNullOrEmpty(program)||program[program.Length-1]=='F')return o.seconds+o.handling;
-            return program[program.Length-1]=='L'?load:load+o.seconds+o.handling;
+            if(string.IsNullOrEmpty(program)||program[program.Length-1]=='F')return o.seconds+o.TransferCost();
+            return program[program.Length-1]=='L'?load:load+o.seconds+o.TransferCost();
         }
         public int shortest,earliest,remaining,urgent;
         public void Validate()
@@ -92,6 +100,41 @@ public static class FactorySchedule
         new Rule{name="EDD-v1",source="人工",earliest=1},
         new Rule{name="MOR-v1",source="人工",remaining=1},
         new Rule{name="急单优先-v1",source="人工",urgent=1}};
+
+    // Every contender uses exactly the same order, machine state and simulation clock.
+    [Serializable] public sealed class Review
+    {
+        public List<Result> BaselinePlans;
+        public List<Result> Candidates=new();
+        public Result Baseline;
+        public Result Winner;
+        public int Rejected;
+        public Review(Instance input,IEnumerable<Rule> library)
+        {
+            BaselinePlans=Baselines().Select(rule=>Run(input,rule)).ToList();
+            Baseline=BaselinePlans.Where(r=>r.waiting.Length==0).OrderBy(r=>r.makespan).FirstOrDefault();
+            var seen=new HashSet<string>(StringComparer.Ordinal);
+            foreach(var rule in library)
+            {
+                if(Candidates.Count>=20)break;
+                if(rule==null){Rejected++;continue;}
+                if(string.IsNullOrEmpty(rule.program))continue;
+                try
+                {
+                    rule.Validate();
+                    if(!seen.Add(rule.program))continue;
+                    var plan=Run(input,rule);
+                    if(plan.waiting.Length==0)Candidates.Add(plan);
+                    else Rejected++;
+                }
+                catch(ArgumentException){Rejected++;}
+            }
+            Candidates=Candidates.OrderBy(plan=>plan.makespan).ToList();
+            var challenger=Candidates.FirstOrDefault();
+            Winner=challenger!=null && (Baseline==null || challenger.makespan<Baseline.makespan-.001)
+                ? challenger : Baseline;
+        }
+    }
     [Serializable] public class Bar
     {
         public string job;
@@ -208,8 +251,10 @@ public static class FactorySchedule
                 var op=j.route[index[id]];
                 var pick=op.options.Where(o=>!machines[o.machine].busy&&!machines[o.machine].down)
                     .OrderBy(o=>rule.Cost(o,machines[o.machine].load)).ThenBy(o=>o.seconds).ThenBy(o=>o.machine).FirstOrDefault();
-                return new {j,op,pick,score=pick==null?0:rule.Priority(j,index[id],pick.seconds+pick.handling,clock.Now,urgent[id])};
-            }).Where(x=>x.pick!=null).OrderByDescending(x=>x.score).ThenBy(x=>x.j.arrival)
+                return new {j,op,pick,score=pick==null?0:rule.Priority(j,index[id],pick.seconds+pick.TransferCost(),clock.Now,urgent[id])};
+            }).Where(x=>x.pick!=null)
+              .OrderByDescending(x=>input.liveRoute && !x.op.prepare)
+              .ThenByDescending(x=>x.score).ThenBy(x=>x.j.arrival)
               .ThenBy(x=>x.j.id,StringComparer.Ordinal).ToArray();
             if(pool.Length==0)
             {
@@ -224,7 +269,7 @@ public static class FactorySchedule
                 throw new ArgumentException("Invalid handling time");
             var id=win.j.id;
             var m=win.pick.machine;
-            var same=pool.Where(x=>x.pick.machine==m).ToArray();
+            var same=pool.Where(x=>x.pick.machine==m && (!input.liveRoute || x.op.prepare==win.op.prepare)).ToArray();
             var weights=same.Select(x=>Math.Exp(x.score-win.score)).ToArray();
             double sum=weights.Sum();
             var bar=new Bar{job=id,machine=m,step=index[id]+1,start=clock.Now,handling=win.op.handling+win.pick.handling,plan=win.pick.seconds,
@@ -263,9 +308,10 @@ public static class FactorySchedule
                     t=Reserve(t,12,"operator","cart","outlet",pallet);
                 }
                 t=Reserve(t,bar.handling,"operator","cart",dock,pallet);
-                t=Reserve(t,ArmLeg,robot,dock,pallet);
+                double leg=ArmLeg+(win.pick.relay?RelayLeg:0);
+                t=Reserve(t,leg,robot,dock,pallet);
                 t=Reserve(t,win.pick.setup+bar.actual,pallet);
-                t=Reserve(t,ArmLeg,robot,dock,pallet);
+                t=Reserve(t,leg,robot,dock,pallet);
                 t=Reserve(t,Pickup,"operator","cart",dock,pallet);
                 if(index[id]+1==win.j.route.Length)
                 {

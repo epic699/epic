@@ -209,7 +209,7 @@ public class DirectFactoryControls : MonoBehaviour
         string message=hasReply?line.LastCommandMessage:line.Failed?line.Task:line.mover.robot.IsDamaged?"机械臂故障 · 请复位后继续":line.Task;
         if(demo && !line.Running && !line.Finished && !line.Failed && !demo.Enabled && demo.Status!="联动演示待启动")message=demo.Status;
         if(demo && demo.Busy && !line.Failed)
-            message=$"全线自动 · {line.Dispatch.ActiveRule?.name}   已完成 {demo.Operations} 道工序   已上架 {line.PlacedOutput}/{line.Target}";
+            message=$"{(demo.Adaptive?"自动复评 "+demo.ReviewCount+" 次":"固定规则")} · {line.Dispatch.ActiveRule?.name}   已完成 {demo.Operations} 道工序   已上架 {line.PlacedOutput}/{line.Target}";
         var damaged=line.DamagedArm;
         if(damaged && !line.Failed)
         {

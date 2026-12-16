@@ -1,7 +1,7 @@
 """Event-driven logistics reservation and dynamic hold regression."""
-import json,tempfile
+import json,tempfile,subprocess
 from pathlib import Path
-from study import run,save
+from study import run,save,dot,P
 with tempfile.TemporaryDirectory() as tmp:
     path=Path(tmp)/'case.json'
     data=dict(machines=[dict(id=1),dict(id=2)],jobs=[
@@ -39,5 +39,32 @@ with tempfile.TemporaryDirectory() as tmp:
     try:run(path,0)
     except ValueError as e:assert 'unfinished' in str(e)
     else:raise AssertionError('offline line finished')
+    # 10 s of extra cutting beats a round trip via the bridge.
+    direct=dict(machine=2,area=2,seconds=20)
+    relay=dict(machine=1,area=2,seconds=10,relay=True)
+    data.update(events=[],jobs=[dict(id='tray',route=[dict(options=[relay,direct])])])
+    save(path,data)
+    chosen=run(path,0)
+    assert chosen['bars'][0]['machine']==2
+    data['machines'][1]['offline']=True
+    save(path,data)
+    assert run(path,0)['makespan']==chosen['makespan']+92-10
+    archive=Path(tmp)/'library.json'
+    duplicate=dict(rule=dict(name='valid',source='test',program='S*W:F'))
+    save(archive,dict(library=[None,dict(rule=dict(name='bad',source='test',program='?')),
+                               duplicate,duplicate]))
+    def review():
+        return json.loads(subprocess.check_output([dot,str(P/'bin/Debug/net8.0/Schedule.dll'),
+                                                   '--review',str(path),str(archive)]))
+    tied=review()
+    assert len(tied['candidates'])==1 and tied['rejected']==2
+    assert tied['winner']==tied['baseline'] and tied['winner']['rule']['name']=='SPT-v1'
+    data['machines'][0]['offline']=True
+    save(path,data)
+    assert review()['winner'] is None
+    save(archive,dict(library=[]))
+    data['machines'][0]['offline']=False
+    save(path,data)
+    assert review()['winner']==tied['baseline']
 print('Shared operator reservations, delayed release and validation passed')
 
