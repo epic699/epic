@@ -1,6 +1,8 @@
 # EPIC · 人机协作柔性制造仿真
 
-**[最新开发交接与未完成任务](Documentation/开发交接_2026-12-15.md)　·　[开发交接 Word](Documentation/开发交接_2026-12-15.docx)**
+**[新手指南与逐条规则算例](Documentation/柔性生产线_新手指南.html)**　下载后用浏览器打开。第一次体验从全景顶栏「启动全线自动」开始。
+
+**[历史开发交接与未完成任务](Documentation/开发交接_2026-12-15.md)　·　[开发交接 Word](Documentation/开发交接_2026-12-15.docx)**
 
 **[第一次接手，先读这份交接报告](Documentation/HANDOFF.md)　·　[两页 Word 版](Documentation/EPIC-Handoff.docx)**
 
@@ -15,14 +17,14 @@ cd epic
 git lfs pull
 ```
 
-1. 用 Unity Hub 和 **Unity 6000.6.0f1** 打开工程根目录。等待导入完成后打开 `Assets/Scenes/FactoryLayout.unity`，点击 Play。
-2. 点击 Game 窗口，按 **Enter** 启动订单，按 **F** 进入全景。打开「订单管理 / 派工」，将第一件派给 CNC 01。
-3. 按 **F** 回到第一人称，按引导完成装夹、入库、出库、加工和取回。第一件送往 **1 号工作区**。遇到问题可点全景顶部「待办」。
+当前场景入口为 `Assets/Scenes/FactoryLayout.unity`，编辑器版本为 Unity 6000.6.0f1。初始全景可选「启动全线自动」或「启动手动订单」。右侧设备条显示机床状态，底栏按成品上架统计交付。
+
+「调度管理」可查现场预测、规则库、历史回放与三维复跑。自动线运行时比较已有规则，不调用模型。请区分合成订单的累计用时和三维场景的交付用时。
 
 **开发入口**　[产线逻辑](Assets/Scripts/Factory) · [编辑器工具和验收](Assets/Editor) · [资源说明](Documentation/ThirdPartyAssets.md) · [开发记录](Documentation/开发记录.md)
 
 <details>
-<summary>历史版本与专项说明（含早期六机床直取流程，当前操作以交接报告为准）</summary>
+<summary>历史版本与专项说明（含早期六机床直取流程，当前操作以新手指南为准）</summary>
 
 ![早期产线总览](Documentation/FactoryLayout/layout-overview.png)
 

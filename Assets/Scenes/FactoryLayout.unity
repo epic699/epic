@@ -28160,7 +28160,6 @@ MonoBehaviour:
   WorkflowElapsed: 0
   simulationSeed: 42
   usePalletOrder: 1
-  palletOrderCapacity: 3
   palletOperations: []
   MaxParallelMachines: 0
   parts: []
@@ -72798,7 +72797,7 @@ MonoBehaviour:
   firstPersonCamera: {fileID: 1975950133}
   overviewCamera: {fileID: 1637136788}
   overviewControl: {fileID: 1637136793}
-  startInFirstPerson: 1
+  startInFirstPerson: 0
   lockCursorOnStart: 1
 --- !u!143 &1424242093
 CharacterController:

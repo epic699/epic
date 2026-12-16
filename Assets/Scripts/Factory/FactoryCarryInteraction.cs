@@ -17,11 +17,12 @@ public partial class FactoryCarryInteraction : MonoBehaviour
     FactoryItemSocket placementTarget;
     string lookBlock;
     FactorySimulationKernel.TimedAction clampAction;
+    internal bool Clamping=>clampAction!=null && clampAction.Name.StartsWith("Clamp / ");
     FactoryItemSocket[] debugSlots;
     bool showSlots;
     bool freePlay;
     bool NeedsMode=>line && line.UsesPalletOrder && !line.IsPalletOrder && !freePlay;
-    const string ModePrompt="Enter 手动订单   ·   F 全线自动   ·   F2 自由演示";
+    const string ModePrompt="F → 顶栏启动全线自动    ·    Enter 启动手动订单    ·    F2 自由演示";
     string debugFeedback;
     float debugUntil;
     [SerializeField,Min(.05f)] float clampSeconds=.6f;
@@ -113,7 +114,7 @@ public partial class FactoryCarryInteraction : MonoBehaviour
         var keyboard=Keyboard.current;
         if(line && keyboard!=null && keyboard.pKey.wasPressedThisFrame)line.SetPaused(!line.Paused,"Keyboard:P");
         if(clampAction!=null || (line && (line.Paused || line.Failed)))return true;
-        if(line && line.GetComponent<FactoryRouteDemo>()?.Busy==true)return true;
+        if(line && line.RouteMode)return true;
         if(keyboard!=null)
         {
             if(NeedsMode && keyboard.f2Key.wasPressedThisFrame)freePlay=true;
@@ -144,6 +145,7 @@ public partial class FactoryCarryInteraction : MonoBehaviour
             else if(keyboard.digit3Key.isPressed || keyboard.numpad3Key.isPressed)SelectSlot(2);
             else if(keyboard.digit4Key.isPressed || keyboard.numpad4Key.isPressed)SelectSlot(3);
         }
+        if(NeedsMode)return true;
         if(!held && !HandsEmpty && !TryEquip(ray))return true;
 
         FactoryCarryable next=null;
@@ -897,9 +899,10 @@ public partial class FactoryCarryInteraction : MonoBehaviour
         if(line && line.RouteMode)
         {
             var demo=FactoryRouteDemo.For(line);
-            FactoryGUI.Panel(new Rect(20,20,578,114));
+            FactoryGUI.Panel(new Rect(20,20,578,144));
             Label(new Rect(36,28,548,28),$"全线自动 · {line.Dispatch.ActiveRule?.name}    已交付 {line.PlacedOutput} / {line.Target}",18);
-            Label(new Rect(36,60,548,28),line.Paused?"已暂停 · P 继续":demo.Status+"    ·    F 全景管理",17,false,mint);
+            Label(new Rect(36,60,548,28),line.Paused?"已暂停 · P 继续":FactoryDispatch.ExplainCodes(demo.Status)+"    ·    F 全景管理",17,false,mint);
+            Label(new Rect(36,122,548,28),"F 全景 · 调度管理查规则   订单派工查进度、插单与故障",16,false,FactoryGUI.Muted);
             Label(new Rect(36,92,548,28),demo.Telemetry,16,false,demo.load.Blocked?new Color(1,.52f,.22f):mint);
             return;
         }
@@ -973,7 +976,7 @@ public partial class FactoryCarryInteraction : MonoBehaviour
         if(!CanReachSocket())return "将手中的物品移近落位点";
         if(!placementTarget.CanReceive(held))return "无法放到这个位置";
         if(held.Kind!=FactoryCarryable.ItemKind.RawMaterial || !owner)return null;
-        return NeedsMode?ModePrompt:owner.CheckOrderClamp(held);
+        return owner.CheckOrderClamp(held);
     }
 
     string SocketHint()
@@ -987,7 +990,7 @@ public partial class FactoryCarryInteraction : MonoBehaviour
     void DrawTask()
     {
         if(!line || !line.UsesPalletOrder)return;
-        bool showRoute=guideMode!=2;
+        bool showRoute=guideMode!=2 && !NeedsMode;
         var rect=new Rect(20,20,578,showRoute?142:100);
         FactoryGUI.Panel(rect);
         string title=line.IsPalletOrder?$"投料 {line.CreatedCount}    领取 {line.DeliveredCount}    交付 {line.Products.Records.Count} / {line.Target}"
@@ -995,7 +998,8 @@ public partial class FactoryCarryInteraction : MonoBehaviour
         Label(new Rect(36,29,410,26),title,18);
         if(showRoute)DrawRoute();
         bool urgent=line.Failed || line.Paused || line.Finished || line.faults.AnyActive || (palletTransfer && palletTransfer.CanRecover);
-        Label(new Rect(36,showRoute?99:57,550,27),urgent || !showRoute || string.IsNullOrEmpty(stepHint)?TaskHint():stepHint,18,false,urgent?alert:mint);
+        string instruction=urgent || !showRoute || string.IsNullOrEmpty(stepHint)?TaskHint():stepHint;
+        Label(new Rect(36,showRoute?99:57,550,27),showRoute && !urgent?"下一步 · "+instruction:instruction,16,false,urgent?alert:mint);
         Label(new Rect(36,showRoute?129:87,550,23),"H   "+(guideMode==0?"完整流程":guideMode==1?"直送引导":"引导关闭")+"    ·    F   全景管理    ·    F3   画质 "+FactoryRenderProfile.Label,15,false,FactoryGUI.Muted);
     }
     string TaskHint()
@@ -1015,8 +1019,8 @@ public partial class FactoryCarryInteraction : MonoBehaviour
             if(line.IsPalletOrder)
             {
                 var job=line.Dispatch.Find(payload.Cargo);
-                if(job!=null)return !station || station.HasFault?job.Code+" · F 订单管理，指定可用机床":
-                    job.Code+" → "+station.name+" · "+palletTransfer.AreaOf(station)+" 号工作区";
+                if(job!=null)return !station || station.HasFault?job.DisplayName+" · F 订单派工，指定可用机床":
+                    job.DisplayName+" → "+station.name+" · "+palletTransfer.AreaOf(station)+" 号工作区";
             }
             if(!payload.IsLoadSealed)return "送至入库口，或交给工作区加工";
             return station?"送往 "+station.name+" 所在工作区":"送往工作区交接位，按 E 交接";

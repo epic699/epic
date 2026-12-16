@@ -37,7 +37,6 @@ public class FactoryProductionLine : MonoBehaviour
     public FactoryRunLog Log {get;private set;}
     [SerializeField] int simulationSeed=FactoryFaultManager.RandomSeed;
     [SerializeField] bool usePalletOrder;
-    [SerializeField,Min(1)] int palletOrderCapacity=3;
     [SerializeField] FactoryMachineStation[] palletOperations=Array.Empty<FactoryMachineStation>();
     public FactoryDeviceLink DeviceLink {get;private set;}
     public FactoryHandlingMetrics Handling {get;private set;}
@@ -71,29 +70,54 @@ public class FactoryProductionLine : MonoBehaviour
     public FactoryDispatch Dispatch {get;private set;}
     public FactoryCycleExperiment Experiment {get;private set;}
     public int SupplyDue=>Math.Max(0,Target-palletStockTotal);
-    public int Refill()
+    string SupplyRequestError=>ControlError ??
+        (!rawSupply || !usePalletOrder || Finished || SupplyDue==0?"当前无需补料":null);
+
+    bool SupplySlotOpen(Pose pose)
     {
-        var command=Commands.Submit("Refill","OriginalComputer","Stock",
-            !rawSupply || !usePalletOrder || Finished || SupplyDue==0?"当前无需补料":null);
-        if(!command.Accepted)return 0;
-        int before=palletStockTotal;
-        int added=0;
+        var center=pose.position+pose.rotation*Vector3.forward*.075f;
+        return !Physics.CheckBox(center,new Vector3(.056f,.056f,.071f),pose.rotation,~0,QueryTriggerInteraction.Ignore);
+    }
+
+    internal bool CanRefillStock()
+    {
+        if(SupplyRequestError!=null)return false;
         Physics.SyncTransforms();
+        return stockPositions.Any(SupplySlotOpen);
+    }
+
+    public int Refill(string source="OriginalComputer")
+    {
+        var rejection=SupplyRequestError;
+        if(rejection==null && !CanRefillStock())rejection="原料架暂无可用空位";
+        var command=Commands.Submit("Refill",source,"Stock",rejection);
+        if(!command.Accepted)return 0;
+        int added=0;
+        string error=null;
         foreach(var pose in stockPositions)
         {
             if(SupplyDue<=0)break;
-            var center=pose.position+pose.rotation*Vector3.forward*.075f;
-            if(Physics.CheckBox(center,new Vector3(.056f,.056f,.071f),pose.rotation,~0,QueryTriggerInteraction.Ignore))continue;
+            if(!SupplySlotOpen(pose))continue;
             var supply=Instantiate(rawSupply,pose.position,pose.rotation);
-            supply.name="补料 "+(++palletStockTotal).ToString("D3");
-            supply.GetComponent<FactoryCarryable>().Register(this,"supply/"+palletStockTotal);
+            int index=palletStockTotal+1;
+            string id="supply/"+index;
+            supply.name="补料 "+index.ToString("D3");
+            var item=supply.GetComponent<FactoryCarryable>();
+            if(item)item.Register(this,id);
+            if(!item || Simulation.Entry(id)==null)
+            {
+                if(item && registeredItems.TryGetValue(id,out var registered) && item==registered)
+                    registeredItems.Remove(id);
+                Destroy(supply);
+                error="新原料登记失败，请检查原料预制体";
+                break;
+            }
+            palletStockTotal=index;
             added++;
             Physics.SyncTransforms();
         }
-        Record("SupplyAdded","OriginalComputer","Stock","补充原料 "+added+" 件");
-        bool verified=added>0 && palletStockTotal==before+added;
-        for(int n=1;n<=added;n++)verified&=Simulation.Entry("supply/"+(before+n))!=null;
-        Commands.Complete(command,verified?null:"无可用补料位置或补料登记不完整");
+        if(added>0)Record("SupplyAdded",source,"Stock","补充原料 "+added+" 件");
+        Commands.Complete(command,error);
         return added;
     }
     FactoryMachineStation[] palletStations;
@@ -311,7 +335,8 @@ public class FactoryProductionLine : MonoBehaviour
         if(Inspection && Inspection.Count>0)return Reply("StartOrder",source,false,"请先处理巡检偏差");
         var ledgerError=LedgerConsistencyError();
         if(ledgerError!=null)return Reply("StartOrder",source,false,ledgerError);
-        if(Target<=0 || palletStockTotal==0 || (palletStockTotal<Target && !rawSupply))return Reply("StartOrder",source,false,"订单数量超过现有原料库存");
+        if(Target<=0)return Reply("StartOrder",source,false,"请先在「订单派工」录入订单");
+        if(palletStockTotal==0 || (palletStockTotal<Target && !rawSupply))return Reply("StartOrder",source,false,"订单数量超过现有原料库存");
         if(palletOperations.Any(station=>!station || !station.machine || station.gameObject.scene!=gameObject.scene))
             return Reply("StartOrder",source,false,"工序配置包含无效机床");
         if(FindObjectsByType<FactoryCarryable>(FindObjectsInactive.Include,FindObjectsSortMode.None).Any(item=>item.gameObject.scene==gameObject.scene
@@ -326,7 +351,7 @@ public class FactoryProductionLine : MonoBehaviour
             station.progress=0;
         }
         var orderReceipt=Commands.Submit("StartOrder",source,"Line");
-        Simulation.StartPalletOrder(Target,palletOrderCapacity);
+        Simulation.StartPalletOrder(Target);
         Running=true;
         Commands.Complete(orderReceipt,Running && Simulation.Order?.Target==Target?null:"启动后订单数量不符");
         Task="订单已启动，请在电脑指定机床，再到装夹台装夹送料";
@@ -506,7 +531,7 @@ public class FactoryProductionLine : MonoBehaviour
     {
         Reply("ExportRun",source,true,"正在导出运行日志与状态快照");
         if(!Log.Export())return Reply("ExportRun",source,false,"日志导出失败："+Log.LastError);
-        LastCommandMessage="已导出运行日志与状态快照";Debug.Log("[Factory export] "+Log.DirectoryPath);return true;
+        LastCommandMessage="已导出至 "+Log.DirectoryPath;Debug.Log("[Factory export] "+Log.DirectoryPath);return true;
     }
     public bool Restart(string source="API")
     {
@@ -640,8 +665,8 @@ public class FactoryProductionLine : MonoBehaviour
             var order=Simulation.Order;
             var ledgerError=LedgerConsistencyError();
             if(ledgerError!=null)return ledgerError;
-            if(CreatedCount!=order.Started || DeliveredCount!=order.Delivered || order.Bound>palletOrderCapacity
-                || order.Delivered>order.Started || order.Started>order.Target)return "整盘订单计数或在制上限不一致";
+            if(CreatedCount!=order.Started || DeliveredCount!=order.Delivered || order.Bound+order.Delivered>order.Target
+                || order.Delivered>order.Started || order.Started>order.Target)return "整盘订单计数不一致";
             for(int i=0;i<palletStations.Length;i++)
             {
                 var station=palletStations[i];

@@ -50,7 +50,7 @@ public sealed class FactoryWarehousePanel
         if(warehouse.WaitingForPickup)FactoryGUI.Notice(1117,40);
         FactoryGUI.Fill(new Rect(30,73,1028,1),divider);
         FactoryGUI.Fill(new Rect(1130,73,360,1),divider);
-        Label(32,97,1000,"按层、库位号排列     /     选择有货库位出库，或选择空位安排下一盘入库",17,true);
+        Label(32,97,1000,"有空库位时可继续存入已装夹的托盘     ·     需要加工时选择库位，指定出库",17,true);
 
         for(int k=0;k<grid.Length;k++)
         {
@@ -71,13 +71,13 @@ public sealed class FactoryWarehousePanel
             string state=busy?(warehouse.Dispatching?"出库中":"入库中"):preferred?"下次入库":
                 tray?(tray.IsFinishedPart?"已加工":"待加工"):"空闲";
             Label(x+16,y+51,202,state,17,!busy && !preferred && !tray);
-            Label(x+16,y+86,202,job?.Code??(tray?tray.name:"—"),16,true);
+            Label(x+16,y+86,202,job?.DisplayName??(tray?tray.name:"—"),16,true);
         }
         var slot=warehouse.Slot(selected);
         var item=warehouse.Stored(selected);
         var entry=item?line.Dispatch?.Find(item.Cargo):null;
         Label(1130,102,350,slot?slot.name:"请选择库位",23);
-        Label(1130,160,360,"工件     "+(entry?.Code??(item?"自由演示":"—")));
+        Label(1130,160,360,"工件     "+(entry?.DisplayName??(item?"自由演示":"—")));
         Label(1130,206,360,"托盘     "+(item?item.name:"—"),16);
         Label(1130,252,360,"机床     "+(entry!=null && entry.Station?entry.Station.name:"—"));
         Label(1130,298,360,"状态     "+(warehouse.Reserved(selected)?"转运中":item?
@@ -92,10 +92,10 @@ public sealed class FactoryWarehousePanel
         FactoryGUI.Fill(new Rect(30,628,1028,1),divider);
         var next=warehouse.Slot(warehouse.PreferredSlot);
         Label(1130,654,360,"下次入库    "+(next?next.name:"自动选择空位"));
-        string instruction=!item?"选择有货库位，点击「指定出库」。出库口一次接收一盘。":
+        string instruction=line.RouteMode?"全线自动负责出入库，手动出库已停用。请观察上方堆垛机与出库口状态。":!item?"选择有货库位，点击「指定出库」。出库口一次接收一盘。":
             item.IsFinishedPart?"成品已回库 · 指定出库后到出库口接盘，送至装夹台，瞄准成品按 E 卸夹领取。":
             entry!=null && (!entry.Station || entry.Station.HasFault)?
-                "指定出库 → 出库口接盘 → 订单派工 → 选中 "+entry.Code+"，指定可用机床。":
+                "指定出库 → 出库口接盘 → 订单派工 → 选中 "+entry.DisplayName+"，指定可用机床。":
                 "指定出库后，到出库口取盘或用空车接盘，再到工作区交接台按 E 送料。";
         Label(32,654,1030,warehouse.Busy?warehouse.Status:warehouse.AtOutlet?
             (warehouse.WaitingForPickup?warehouse.DockHint:"正在向推车移载"):instruction,17,true);
@@ -122,7 +122,7 @@ public sealed class FactoryWarehousePanel
                 if(GUI.Button(new Rect(x,y,248,137),"",FactoryGUI.Button(font,17)))chosen=i;
                 FactoryGUI.Fill(new Rect(x,y,248,4),chosen==i?FactoryGUI.Accent:divider);
                 Label(x+18,y+14,210,$"FG-{i+1:00}",19);
-                Label(x+18,y+52,211,job?.Code??"空位",21,job==null);
+                Label(x+18,y+52,211,job?.DisplayName??"空位",21,job==null);
                 Label(x+18,y+96,216,job?.Station?job.Station.name:"可上架",16,true);
             }
             selectedRow=rows.LastOrDefault(r=>r.slot==chosen+1&&!r.dispatched);
@@ -140,7 +140,7 @@ public sealed class FactoryWarehousePanel
                 if(i<0)break;
                 var row=rows[i];float y=192+k*52;
                 FactoryGUI.Fill(new Rect(32,y-6,1020,1),divider);
-                Label(32,y,214,row.code);Label(283,y,130,$"FG-{row.slot:00}");
+                Label(32,y,214,FactoryDispatch.ExplainCodes(row.code));Label(283,y,130,$"FG-{row.slot:00}");
                 Label(452,y,160,row.machine);Label(664,y,170,$"{row.time:F1} s");
                 Label(909,y,140,row.dispatched?"已发运":"在架");
             }
@@ -151,7 +151,7 @@ public sealed class FactoryWarehousePanel
         }
         Label(1130,21,360,history?"最近交付":$"货位详情   /   FG-{chosen+1:00}",23);
         FactoryGUI.Fill(new Rect(1130,73,360,1),divider);
-        Label(1130,113,360,"工件     "+(selectedRow?.code??"—"));
+        Label(1130,113,360,"工件     "+FactoryDispatch.ExplainCodes(selectedRow?.code??"—"));
         Label(1130,172,360,"机床     "+(selectedRow?.machine??"—"));
         Label(1130,231,360,"交付     "+(selectedRow==null?"—":$"{selectedRow.time:F1} s"));
         Label(1130,310,360,$"已领取待上架    {line.DeliveredCount-rows.Count} 件");

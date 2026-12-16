@@ -252,6 +252,8 @@ public class FactoryWarehouseTransfer : MonoBehaviour
             yield break;
         }
         fixture.ConfirmStorage();
+        var orderJob=line.Dispatch?.Find(fixture.Cargo);
+        if(orderJob!=null){orderJob.EnteredStock=true;orderJob.LeftStock=false;}
         line.Record("WarehouseStored","Stacker",fixture.ItemId,bookedSlot.name);
         SetStatus(bookedSlot.name+" 已入库 · 在电脑或全景中打开仓储管理");
         if(!autoDispatch || outlet || loadingCart)
@@ -381,7 +383,12 @@ public class FactoryWarehouseTransfer : MonoBehaviour
         var output=outputEnd.GetComponent<FactoryItemSocket>();
         var readback=!registered || !output || !fixture.isActiveAndEnabled || fixture.MountedIn ||
             line.Simulation.ExpectedAt(output.SlotId)!=fixture.ItemId?"出库口落位登记失败":output.AlignmentError(fixture);
-        if(readback==null)line.Record("WarehouseAtOutlet","Stacker",fixture.ItemId,bookedSlot.name);
+        if(readback==null)
+        {
+            var orderJob=line.Dispatch?.Find(fixture.Cargo);
+            if(orderJob!=null)orderJob.LeftStock=true;
+            line.Record("WarehouseAtOutlet","Stacker",fixture.ItemId,bookedSlot.name);
+        }
         bookedSlot=null;
         outbound=false;
         fixture=null;

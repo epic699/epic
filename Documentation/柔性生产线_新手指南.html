@@ -1,0 +1,161 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>柔性生产线 · 第一次上手</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f5;color:#173843;font:16px/1.7 "Microsoft YaHei",sans-serif}main{max-width:1130px;margin:auto;padding:0 28px 70px}header{background:#112e38;color:#f8ffff;padding:44px max(28px,calc(50% - 537px));border-bottom:5px solid #42b6a3}small,header b{color:#85dfca;letter-spacing:2px}h1{font-size:clamp(30px,4vw,46px);margin:10px 0;line-height:1.3}header p{margin:10px 0 20px}nav{display:flex;flex-wrap:wrap;gap:8px}nav a{background:#234550;color:white;border:1px solid #53737d;padding:8px 14px;border-radius:5px;text-decoration:none}nav a:first-child,nav a:hover{background:#96e4d3;color:#12343b}summary{cursor:pointer;font-size:21px;font-weight:bold;padding:20px 22px}details{background:white;border:1px solid #d5e2e3;border-radius:10px;margin:18px 0;scroll-margin:16px}details>p,details>div.pad{margin:0 24px 20px}details[open]>summary{color:#076d63}section{display:grid;grid-template-columns:52px 1fr 1.32fr 1.38fr 1.5fr;align-items:start;gap:16px;padding:20px 22px;border-top:1px solid #deebeb;break-inside:avoid}section strong{font-size:22px;color:#107a70;font-variant-numeric:tabular-nums}section b{display:block;font-size:13px;color:#50757c;margin-bottom:4px}section div:nth-child(3){font-weight:bold}section div:last-child{color:#6b502c}h2{font-size:22px;margin:32px 0 8px}h3{margin-bottom:5px}p{margin:6px 0 14px}table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:11px;border-bottom:1px solid #d9e5e6;vertical-align:top}th{background:#e1eeef}code{overflow-wrap:anywhere;color:#116861}a{color:#006c63}aside{margin:24px 0;padding:14px 20px;border-left:4px solid #138877;background:#e0efeb}.wrap{overflow:auto}
+@media(max-width:840px){main{padding:0 12px 30px}section{grid-template-columns:34px 1fr;gap:10px;padding:14px}section strong{grid-row:1/5}section b{display:inline-block;min-width:82px;margin-right:9px}summary{font-size:18px}}@media print{header{background:white;color:#12343b;padding:8px}nav{display:none}section{font-size:12px;padding:8px;gap:8px}details{border:none}summary{break-after:avoid}main{padding:0}}
+</style>
+<header><small>EPIC　/　柔性生产线　·　操作与验收</small><h1>从一件原料，跟到成品上架</h1>
+<p>第一次玩，先点「启动全线自动」。看机械臂把托盘送进机床，再看成品架和交付数。想自己搬运，就另开一轮选「启动手动订单」。</p><nav><a href="#part0">自动体验</a><a href="#part1">规则与结果</a><a href="#part2">插单与停机</a><a href="#part3">手动走一件</a><a href="#part4">数字怎么算</a><a href="#part5">查证据</a></nav></header><main>
+<aside><strong>看懂屏幕</strong>　左上看当前工件，右边看计算机数控机床（CNC），底栏看整单交付。领取只表示成品已卸下，交付还要放上架。全景按 F 回现场，管理页按 Esc 收起。</aside>
+<details open id="part0"><summary>第一次体验 · 看一件产品怎么交付</summary>
+<p>这条柔性生产线可以把工件分配给不同机床。先观察自动生产，成品放上交付架才算交付。默认订单有 12 件，未改订单时以「交付」达到 12 / 12 为终点。</p>
+<section><strong>01</strong><div><b>在干嘛</b>进入车间</div><div><b>动手</b>双击 EPIC.exe。</div><div><b>会看到</b>全景里能看见车间，顶栏有「启动全线自动」和「启动手动订单」。</div><div><b>没看到怎么办</b>保留 EPIC.exe 旁的 EPIC_Data 和其他随附文件。若已在第一人称，按 F 切回全景。</div></section>
+<section><strong>02</strong><div><b>在干嘛</b>交给系统搬运和派工</div><div><b>动手</b>点「启动全线自动」。</div><div><b>会看到</b>底栏显示「全线自动」，装夹后投料数增加，堆垛机把托盘存进货架。</div><div><b>没看到怎么办</b>检查底栏。已手动投料或开启报警演练时，先导出本轮，再点「重新开始」。没有订单时从「订单派工」追加。</div></section>
+<section><strong>03</strong><div><b>在干嘛</b>认识正在加工的对象</div><div><b>动手</b>点「订单派工」。</div><div><b>会看到</b>左边是整张订单，中间是每件工件，右边是机床状态。</div><div><b>没看到怎么办</b>有报警时先看「产线监测」。第一人称下按 F 回全景。</div></section>
+<section><strong>04</strong><div><b>在干嘛</b>追踪同一件工件</div><div><b>动手</b>点中间一个已有托盘的工件行。</div><div><b>会看到</b>进度条区分装夹、入库、出库、待送料或转运、加工、取回卸夹和上架。加工百分比跟随当前机床。</div><div><b>没看到怎么办</b>显示待装夹说明还没轮到它。看全景左上角正在流转的件号。</div></section>
+<section><strong>05</strong><div><b>在干嘛</b>回现场看机器人工作</div><div><b>动手</b>按 Esc。</div><div><b>会看到</b>管理页收起。未暂停时，仿真时钟继续走，机床状态继续变化。</div><div><b>没看到怎么办</b>先点一下游戏窗口获取焦点。也能点「关闭 · Esc」。底栏仍可见。</div></section>
+<section><strong>06</strong><div><b>在干嘛</b>缩短观看等待</div><div><b>动手</b>点底栏「3×」。</div><div><b>会看到</b>选中的倍速按钮高亮，仿真时钟加速。上架后交付数增加。</div><div><b>没看到怎么办</b>若显示「已暂停」，点「继续」。设备故障时先恢复机床。倍速只改变播放速度。</div></section>
+<section><strong>07</strong><div><b>在干嘛</b>保留本轮记录</div><div><b>动手</b>点「导出运行记录」。</div><div><b>会看到</b>底栏显示保存位置。目录内有 metadata.json、events.jsonl 和 snapshot.json。</div><div><b>没看到怎么办</b>若提示记录未保存，检查目录写权限和磁盘空间。请先保留当前窗口。</div></section></details>
+<details id="part1"><summary>看懂调度 · 分清预测、决策与回放</summary>
+<p>调度决定哪件先做、哪台机床做。现场复评把同一批待排工件交给不同规则计算，比较预计完工秒数。已交接的工件保留当前任务。</p>
+<section><strong>08</strong><div><b>在干嘛</b>找到当前推荐</div><div><b>动手</b>点「调度管理」。</div><div><b>会看到</b>「现场复评」列出基线和候选。右侧显示推荐名、预计秒数和最佳人工基线。</div><div><b>没看到怎么办</b>如果之前打开了其他页，点「现场复评」。待派工为零时看留档或「订单派工」。</div></section>
+<section><strong>09</strong><div><b>在干嘛</b>搞懂为什么这样排</div><div><b>动手</b>点表内的「SPT-v1」。</div><div><b>会看到</b>右侧给出短工时优先的中文含义和示例。点选行只查看说明。</div><div><b>没看到怎么办</b>回到列表首页。若只看到旧决策，确认是否还有待派工件。</div></section>
+<section><strong>10</strong><div><b>在干嘛</b>检查正在执行的选择</div><div><b>动手</b>在自动复评且仍有待排工件时点「查看最近一次执行依据」。</div><div><b>会看到</b>上方标示上次决策留档，右侧显示自动复评次数。推荐可能与每次刷新的预测不同。</div><div><b>没看到怎么办</b>固定规则没有自动决策。无新预测时直接显示可用的最近一次复评。</div></section>
+<section><strong>11</strong><div><b>在干嘛</b>查规则来源</div><div><b>动手</b>点「规则库」。</div><div><b>会看到</b>表内逐条显示名称、中文含义、来源、证据数和历史最大降幅。</div><div><b>没看到怎么办</b>检查随包的 knowledge.json，补齐后点「刷新预览」。</div></section>
+<section><strong>12</strong><div><b>在干嘛</b>核查一条规则</div><div><b>动手</b>点「K-N+S:F」。</div><div><b>会看到</b>右侧给出具体得分算例与证据中的基准秒数、规则秒数。</div><div><b>没看到怎么办</b>用「上一页」回到首页。缺少 evidence 时不能用这条规则证明收益。</div></section>
+<section><strong>13</strong><div><b>在干嘛</b>弄懂符号</div><div><b>动手</b>点「术语速查」。</div><div><b>会看到</b>能查短工时分、剩余工序数、机床选择方式和记录编号示例。</div><div><b>没看到怎么办</b>若在排产图中，先点「返回现场复评 · 规则库 · 历史回放」。</div></section>
+<section><strong>14</strong><div><b>在干嘛</b>对比同一组合成订单</div><div><b>动手</b>点「历史回放」。</div><div><b>会看到</b>按种子逐行列出基线、复评、固定组合三种用时。种子是可重复生成订单的编号。</div><div><b>没看到怎么办</b>检查 review-paired.json。用「下一页」查后续订单。</div></section>
+<section><strong>15</strong><div><b>在干嘛</b>区分预测和三维结果</div><div><b>动手</b>点「三维复跑」。</div><div><b>会看到</b>每行有启动规则、结束规则、件数、工序数、复评次数、启动预测和交付用时。</div><div><b>没看到怎么办</b>如果提示归档缺失，检查随包的 rerun-*.json。不同工况不要直接算提升率。</div></section></details>
+<details id="part2"><summary>订单管理 · 试一次插单和停机</summary>
+<p>用自动运行中的订单观察重排。复评后规则可能不变，可以用次数和执行依据判断有没有重新计算。</p>
+<section><strong>16</strong><div><b>在干嘛</b>进入可操作列表</div><div><b>动手</b>点「订单派工」。</div><div><b>会看到</b>左下角可录入数量和紧急程度，右边可模拟机床故障。</div><div><b>没看到怎么办</b>本轮已结束时，先导出记录，再重新开始并启动全线自动。</div></section>
+<section><strong>17</strong><div><b>在干嘛</b>控制新增任务量</div><div><b>动手</b>用左下「−」把数量调到 1 件。</div><div><b>会看到</b>数量框显示「1 件」。</div><div><b>没看到怎么办</b>若已到 1 件，无需再减。用「＋」可以增加。</div></section>
+<section><strong>18</strong><div><b>在干嘛</b>增加待加工任务</div><div><b>动手</b>点「追加订单」。</div><div><b>会看到</b>左侧多一张订单，交付目标按新增件数增加。</div><div><b>没看到怎么办</b>本轮结束或停线时按钮不可用。</div></section>
+<section><strong>19</strong><div><b>在干嘛</b>检查是否允许撤单</div><div><b>动手</b>选中一张完全没有装夹过的订单。</div><div><b>会看到</b>出现「删除订单」。已开始装夹的订单显示「已锁定」。</div><div><b>没看到怎么办</b>自动装夹可能已经开始。刚装夹后又卸下的订单也保留记录。</div></section>
+<section><strong>20</strong><div><b>在干嘛</b>核对待删对象</div><div><b>动手</b>点「删除订单」。</div><div><b>会看到</b>按钮改为「确认删除」，下方提示订单和件数。</div><div><b>没看到怎么办</b>若已锁定，保留该单。点其他订单可取消这次选择。</div></section>
+<section><strong>21</strong><div><b>在干嘛</b>撤回未开工订单</div><div><b>动手</b>仅在确认件数后点「确认删除」。</div><div><b>会看到</b>该单消失，目标数减少，其他订单编号不变。</div><div><b>没看到怎么办</b>若装夹已开始，订单会保留。若没有剩余订单，按页面提示追加或重开。</div></section>
+<section><strong>22</strong><div><b>在干嘛</b>选定要模拟的故障</div><div><b>动手</b>在一台加工中机床旁点「模拟故障」。</div><div><b>会看到</b>该按钮变成「确认停用」，下方提示会中断加工。</div><div><b>没看到怎么办</b>如果已经是「恢复机床」，说明这台机床已停用。</div></section>
+<section><strong>23</strong><div><b>在干嘛</b>观察停机影响</div><div><b>动手</b>点「确认停用」。</div><div><b>会看到</b>机床进入故障状态，自动模式下未完成任务等待退盘或重排。</div><div><b>没看到怎么办</b>若无兼容机床，生产可能等待。不要把暂时没有换规则当成没有响应。</div></section>
+<section><strong>24</strong><div><b>在干嘛</b>让设备重新可用</div><div><b>动手</b>点相同机床旁的「恢复机床」。</div><div><b>会看到</b>故障标记消失，机床重新参与可用性判断。</div><div><b>没看到怎么办</b>仍有其他报警时，去「产线监测」查看原因。手动模式下需要重新指定机床。</div></section></details>
+<details id="part3"><summary>自己完成一件 · 从装夹台走到成品架</summary>
+<p>另开一轮体验手动模式。它让你负责装夹、仓储和送料。当前场景手动默认一道工序，自动按产品路线走两道。下面走「完整流程」，按 H 可循环切换引导。</p>
+<section><strong>25</strong><div><b>在干嘛</b>进入手动现场</div><div><b>动手</b>在新一轮全景点「启动手动订单」。</div><div><b>会看到</b>进入第一人称，左上显示任务和下一步。</div><div><b>没看到怎么办</b>正在全线运行时先导出，再点「重新开始」。重开会重载场景。</div></section>
+<section><strong>26</strong><div><b>在干嘛</b>找到要搬的托盘</div><div><b>动手</b>瞄准引导标记指向的空托盘，按 E。</div><div><b>会看到</b>托盘跟随视角，物品栏占用一格。</div><div><b>没看到怎么办</b>按 1 至 4 选择空槽，用 WASD 靠近。按 0 为空手。</div></section>
+<section><strong>27</strong><div><b>在干嘛</b>为装夹准备支撑</div><div><b>动手</b>对准人工装夹台按 E。</div><div><b>会看到</b>空盘落在台上，目标转向原料。</div><div><b>没看到怎么办</b>检查装夹台是否已有托盘。视距不合适时用滚轮调整。</div></section>
+<section><strong>28</strong><div><b>在干嘛</b>取一件原料</div><div><b>动手</b>瞄准原料架上的原料按 E。</div><div><b>会看到</b>手中出现原料，提示转到托盘。</div><div><b>没看到怎么办</b>原料耗尽且架上有空位时，去「订单派工」点「向原料架补料」。它不属于常驻待办。</div></section>
+<section><strong>29</strong><div><b>在干嘛</b>把原料固定到托盘上</div><div><b>动手</b>对准台上的空盘按 E。</div><div><b>会看到</b>装夹进度结束后原料跟盘移动，该订单锁定。</div><div><b>没看到怎么办</b>确认托盘放在人工装夹台上。装卸尚未结束时等进度走完。</div></section>
+<section><strong>30</strong><div><b>在干嘛</b>拿整盘</div><div><b>动手</b>瞄准盘沿按 E。</div><div><b>会看到</b>托盘和原料一起移动。</div><div><b>没看到怎么办</b>入库前点原料可能会卸下它，重新装夹后瞄准盘沿。</div></section>
+<section><strong>31</strong><div><b>在干嘛</b>把托盘交给仓库</div><div><b>动手</b>对准入库口绿色投影按 E。</div><div><b>会看到</b>托盘沿辊道移动，堆垛机上架，入库后原料锁定。</div><div><b>没看到怎么办</b>堆垛机忙就等它完成。没有空库位时先出库。</div></section>
+<section><strong>32</strong><div><b>在干嘛</b>从现场进入管理界面</div><div><b>动手</b>按 F。</div><div><b>会看到</b>出现顶栏与交付计数。</div><div><b>没看到怎么办</b>如果电脑面板还开着，先按 Esc。</div></section>
+<section><strong>33</strong><div><b>在干嘛</b>找刚存的盘</div><div><b>动手</b>点「仓储管理」。</div><div><b>会看到</b>已占用的库位显示托盘或工件信息。</div><div><b>没看到怎么办</b>看堆垛机是否仍在入库。仍有空位时也能继续备料。</div></section>
+<section><strong>34</strong><div><b>在干嘛</b>核对出库对象</div><div><b>动手</b>选中有目标件号的库位。</div><div><b>会看到</b>右侧显示所选库位、工件、托盘和机床。</div><div><b>没看到怎么办</b>空位不能出库。检查所选行和件号。</div></section>
+<section><strong>35</strong><div><b>在干嘛</b>把盘送到出口</div><div><b>动手</b>点「指定出库」。</div><div><b>会看到</b>堆垛机出库，出口变成等待取盘或装车状态。</div><div><b>没看到怎么办</b>按钮灰时查看右侧原因。出口有盘则先取走，全线自动期间由系统出库。</div></section>
+<section><strong>36</strong><div><b>在干嘛</b>准备指定加工设备</div><div><b>动手</b>点「订单派工」。</div><div><b>会看到</b>出现工件列表和右侧机床列表。</div><div><b>没看到怎么办</b>没有待派工件时先核对是否已经交接。</div></section>
+<section><strong>37</strong><div><b>在干嘛</b>指定工件</div><div><b>动手</b>点刚出库的件号。</div><div><b>会看到</b>选中行高亮，右侧标题包含选中的工件。</div><div><b>没看到怎么办</b>找不到时切换订单或工件页。</div></section>
+<section><strong>38</strong><div><b>在干嘛</b>指定加工位置</div><div><b>动手</b>点右侧可用的机床行。</div><div><b>会看到</b>中间行显示机床名，下方反馈显示对应工作区。</div><div><b>没看到怎么办</b>已交接的工件不可改派。停用或不兼容时换可用机床。</div></section>
+<section><strong>39</strong><div><b>在干嘛</b>返回现场</div><div><b>动手</b>按 F。</div><div><b>会看到</b>恢复第一人称，显示出库口接盘指引。</div><div><b>没看到怎么办</b>若停留在设备电脑，按 Esc 关闭面板。</div></section>
+<section><strong>40</strong><div><b>在干嘛</b>接盘</div><div><b>动手</b>在出库口瞄准盘沿按 E。</div><div><b>会看到</b>手持整盘，指引给出工作区。</div><div><b>没看到怎么办</b>先选空槽。使用推车时须空手，按 0 后再瞄准车架。</div></section>
+<section><strong>41</strong><div><b>在干嘛</b>交给机械臂</div><div><b>动手</b>对准指定工作区的交接台投影按 E。</div><div><b>会看到</b>托盘脱手，机床状态依次进入转运和加工。</div><div><b>没看到怎么办</b>核对所选机床的工作区，若交接台占用，先取走返回盘。</div></section>
+<section><strong>42</strong><div><b>在干嘛</b>拿回加工后的整盘</div><div><b>动手</b>等盘返回后瞄准盘沿按 E。</div><div><b>会看到</b>手中出现成品盘，完整流程提示回库。</div><div><b>没看到怎么办</b>加工进度结束后还需要机器人取出。等待交接台出现可拾取提示。</div></section>
+<section><strong>43</strong><div><b>在干嘛</b>登记成品回库</div><div><b>动手</b>对准入库口投影按 E。</div><div><b>会看到</b>堆垛机将成品盘上架。</div><div><b>没看到怎么办</b>直送引导会跳过回库。按 H 检查当前引导模式。</div></section>
+<section><strong>44</strong><div><b>在干嘛</b>回全景查成品</div><div><b>动手</b>按 F。</div><div><b>会看到</b>出现顶栏与交付计数。</div><div><b>没看到怎么办</b>如果电脑面板还开着，先按 Esc。</div></section>
+<section><strong>45</strong><div><b>在干嘛</b>打开成品所在仓库</div><div><b>动手</b>点「仓储管理」。</div><div><b>会看到</b>已占用的库位显示托盘或工件信息。</div><div><b>没看到怎么办</b>看堆垛机是否仍在入库。仍有空位时也能继续备料。</div></section>
+<section><strong>46</strong><div><b>在干嘛</b>核对成品件号</div><div><b>动手</b>选状态为「已加工 · 待领取」的目标库位。</div><div><b>会看到</b>右侧显示所选库位、工件、托盘和机床。</div><div><b>没看到怎么办</b>空位不能出库。检查所选行和件号。</div></section>
+<section><strong>47</strong><div><b>在干嘛</b>让成品盘出库</div><div><b>动手</b>点「指定出库」。</div><div><b>会看到</b>堆垛机出库，出口变成等待取盘或装车状态。</div><div><b>没看到怎么办</b>按钮灰时查看右侧原因。出口有盘则先取走，全线自动期间由系统出库。</div></section>
+<section><strong>48</strong><div><b>在干嘛</b>回现场取成品</div><div><b>动手</b>按 F。</div><div><b>会看到</b>恢复第一人称，显示出库口接盘指引。</div><div><b>没看到怎么办</b>若停留在设备电脑，按 Esc 关闭面板。</div></section>
+<section><strong>49</strong><div><b>在干嘛</b>把成品带回人工工位</div><div><b>动手</b>在出库口瞄准盘沿按 E。</div><div><b>会看到</b>手持同一件成品盘，目标改为装夹台。</div><div><b>没看到怎么办</b>先选空槽。使用推车时须空手，按 0 后再瞄准车架。</div></section>
+<section><strong>50</strong><div><b>在干嘛</b>准备卸夹</div><div><b>动手</b>对准空装夹台按 E。</div><div><b>会看到</b>成品盘留在装夹台。</div><div><b>没看到怎么办</b>如有空盘占位，用空槽先拿走它。</div></section>
+<section><strong>51</strong><div><b>在干嘛</b>领取成品</div><div><b>动手</b>瞄准工件按 E。</div><div><b>会看到</b>领取数增加，交付数尚未增加。</div><div><b>没看到怎么办</b>瞄准工件本身。若拿起整盘，先把盘放回去。</div></section>
+<section><strong>52</strong><div><b>在干嘛</b>完成这一件</div><div><b>动手</b>瞄准成品交付架的空格按 E。</div><div><b>会看到</b>成品留在架上，交付数增加一件。</div><div><b>没看到怎么办</b>满架时按提示去「仓储管理」的「成品交付」处理发运。</div></section></details>
+<details id="part4"><summary>数字怎么算 · 用一件急单读懂所有规则</summary><div class="pad">
+
+<p>规则只决定可选任务的先后和机床选择。全线先考虑已备料的工序，同类任务按高分优先，再按到达时间、工件编号排序。比较整套方案时，预计完工秒数越少越好。</p>
+
+<h3>人工基线是四种参照做法</h3>
+
+<p>短工时优先（Shortest Processing Time，SPT-v1）在 60 秒与 90 秒之间先做前者。最早交期优先（Earliest Due Date，EDD-v1）在 10 分钟与 60 分钟后到期的工件中先做前者。剩余工序最多优先（Most Operations Remaining，MOR-v1）在剩两道和一道中先做前者。「急单优先-v1」先做急单。v1 是版本标记。数字均为教学假设。</p>
+
+<p>现场复评从库中按顺序取最多 20 条有效候选，跳过重复表达式。最佳候选要比最佳可行基线快超过 0.001 仿真秒才替换它。例如基线 100 秒、候选 99 秒时选候选，都是 100 秒时保留基线。预测会随待排工件变化。自动复评在插单、设备状态变化等事件后重算。</p>
+
+<h3>读懂 K-N+S:F</h3>
+
+<p>K 表示归档规则。下表共用一组教学假设。急单剩两道工序，每道能选 300 秒或 360 秒的机床。当前以 300 秒计，无搬运，已等半小时，距交期一小时。N 为 2，S 为 3600 ÷ (60 + 300) = 10。N+S 得 12 分。冒号后的 F 选择用时较短的机床。</p>
+
+<p>W 为剩余各步最短加工时长之和，以小时计，本例 600 ÷ 3600。D 为用时秒数 ÷ 1800。U 对急单取 4，否则取 0。A 为等待小时。T 为 24 ÷ max(1, 1 + 距交期小时)，本例 12。冒号前 F 为 4 ÷ 机床选项数，本例 2。星号表示乘，斜杠表示除以右值加一。</p>
+
+<p>冒号后 L 选累计负载低的机床，B 选负载加用时低的机床。例，若两台机床用时分别为 300、360 秒，负载为 100、0 秒，F 选前者，L 和 B 选后者。用时计入适用的物流耗时。</p>
+
+<p>下表按 knowledge.json 的 library 顺序列出。来源字段 rule.source 均为 Qwen2.5:7B。右列是 evidence 的样例组数和 bestGain 的历史最大降幅。得分是上面例子的计算值，最多保留三位小数，不能当作提速百分比。</p>
+<div class="wrap"><table>
+<tr><th>规则</th><th>中文含义与选机偏好</th><th>例子得分</th><th>归档证据 / 历史最大降幅</th></tr>
+<tr><td>K-N+S:F</td><td>剩余工序数 + 短工时分，用时短</td><td>12</td><td>5 组 / 11.37%</td></tr>
+<tr><td>K-N*S:F</td><td>剩余工序数 * 短工时分，用时短</td><td>20</td><td>5 组 / 10.74%</td></tr>
+<tr><td>K-N*S:B</td><td>剩余工序数 * 短工时分，负载加用时低</td><td>20</td><td>3 组 / 10.74%</td></tr>
+<tr><td>K-N*S:L</td><td>剩余工序数 * 短工时分，负载低</td><td>20</td><td>3 组 / 10.74%</td></tr>
+<tr><td>K-S-U:F</td><td>短工时分 - 急单分，用时短</td><td>6</td><td>2 组 / 0.53%</td></tr>
+<tr><td>K-N+S:B</td><td>剩余工序数 + 短工时分，负载加用时低</td><td>12</td><td>1 组 / 11.37%</td></tr>
+<tr><td>K-N+S:L</td><td>剩余工序数 + 短工时分，负载低</td><td>12</td><td>1 组 / 11.37%</td></tr>
+<tr><td>K-S+W:B</td><td>短工时分 + 剩余工时，负载加用时低</td><td>10.167</td><td>1 组 / 9.52%</td></tr>
+<tr><td>K-S+W:F</td><td>短工时分 + 剩余工时，用时短</td><td>10.167</td><td>1 组 / 9.52%</td></tr>
+<tr><td>K-S+W:L</td><td>短工时分 + 剩余工时，负载低</td><td>10.167</td><td>1 组 / 9.52%</td></tr>
+<tr><td>K-S*W:B</td><td>短工时分 * 剩余工时，负载加用时低</td><td>1.667</td><td>1 组 / 9.28%</td></tr>
+<tr><td>K-S*W:F</td><td>短工时分 * 剩余工时，用时短</td><td>1.667</td><td>1 组 / 9.28%</td></tr>
+<tr><td>K-S*W:L</td><td>短工时分 * 剩余工时，负载低</td><td>1.667</td><td>1 组 / 9.28%</td></tr>
+<tr><td>K-S+U:F</td><td>短工时分 + 急单分，用时短</td><td>14</td><td>1 组 / 4.87%</td></tr>
+<tr><td>K-S+U:B</td><td>短工时分 + 急单分，负载加用时低</td><td>14</td><td>1 组 / 4.73%</td></tr>
+<tr><td>K-F+S:F</td><td>机床稀缺分 + 短工时分，用时短</td><td>12</td><td>1 组 / 4.11%</td></tr>
+<tr><td>K-S*T:F</td><td>短工时分 * 交期紧迫分，用时短</td><td>120</td><td>1 组 / 2.72%</td></tr>
+<tr><td>K-S-U:L</td><td>短工时分 - 急单分，负载低</td><td>6</td><td>1 组 / 2.58%</td></tr>
+<tr><td>K-S/U:L</td><td>短工时分 ÷ (1 + 急单分)，负载低</td><td>2</td><td>1 组 / 2.58%</td></tr>
+<tr><td>K-A+S:F</td><td>已等待小时 + 短工时分，用时短</td><td>10.5</td><td>1 组 / 2.56%</td></tr>
+<tr><td>K-S/W:L</td><td>短工时分 ÷ (1 + 剩余工时)，负载低</td><td>8.571</td><td>1 组 / 1.85%</td></tr>
+<tr><td>K-S-T:B</td><td>短工时分 - 交期紧迫分，负载加用时低</td><td>-2</td><td>1 组 / 1.51%</td></tr>
+<tr><td>K-S-A:L</td><td>短工时分 - 已等待小时，负载低</td><td>9.5</td><td>1 组 / 1.22%</td></tr>
+<tr><td>K-S+T:B</td><td>短工时分 + 交期紧迫分，负载加用时低</td><td>22</td><td>1 组 / 0.62%</td></tr>
+<tr><td>K-S/U:F</td><td>短工时分 ÷ (1 + 急单分)，用时短</td><td>2</td><td>1 组 / 0.34%</td></tr>
+<tr><td>K-S-W:F</td><td>短工时分 - 剩余工时，用时短</td><td>9.833</td><td>1 组 / 0.31%</td></tr>
+<tr><td>K-S-D:L</td><td>短工时分 - 长工时分，负载低</td><td>9.833</td><td>1 组 / 0.00%</td></tr></table></div>
+
+<h3>同一组结果，为什么会得到两个百分比</h3>
+
+<p>归档的 100 组合成订单来自种子 3000–3099。每组按额定工时选规则，再加入相同的停机和工时变化。累计用时缩短率 = 1 − 复评累计秒数 ÷ 对照累计秒数。</p>
+
+<p>相对预测选出的人工基线，复评为 100 胜、0 平、0 负，累计用时缩短 6.315%。对比固定 S*W:F（短工时分乘剩余工时，按用时短选机），为 19 胜、64 平、17 负，缩短率为 −0.025%，即略慢。以种子 3000 为例，基线 124470 秒，复评和固定组合均为 113022 秒。两种比较都没有包含三维搬运。</p>
+
+<p>三维复跑另看 deliverySeconds，即启动到末件上架的仿真秒数。例如普通工况第一轮自动复评 predicted 为 3840.40 秒，deliverySeconds 为 4088.76 秒。不要把这两个值相减当成优化收益。</p>
+
+<h3>边界</h3>
+<p>已实现前期规则归档、现场比较、历史回放结果查看和三维复跑记录查看。运行时从已有规则中选择。前期曾用大语言模型生成规则，回放和三维复跑不调用模型。</p>
+<p>部分实现的是调度研究演示。未实现监督微调、被支配规则淘汰和在线生成闭环。未复现论文数据集与算法对照。研究演示不等于校赛必交项已全部验收。</p>
+</div></details>
+<details id="part5"><summary>查证据 · 工程位置与验收记录</summary>
+<p>下面的路径指开发电脑。只有运行包时，先看「调度管理」的四份清单。程序随附的归档在 <code>EPIC_Data/StreamingAssets/ValidationReports/Scheduling</code>。日志中的 MO-001-03 对应界面的「订单 1 · 第 3 件」。</p>
+<p>本轮独立测试运行中停用一台机床并增加两张各一件的急单。结果为 14 件交付、28 道工序、3 次复评，末件上架用时 4857.06 仿真秒。仅此一次工况，不能据此推断效率提升。</p><div class="pad wrap"><table>
+<tr><th>核对内容</th><th>工程文件和行号</th><th>字段或判据</th></tr>
+<tr><td>启动、全景、切换和导出</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scripts\Factory\DirectFactoryControls.cs</code><br>第 42、124–205、244–286 行</td><td>倍速、任务栏、模式与底栏</td></tr>
+<tr><td>场景初始值</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scenes\FactoryLayout.unity</code><br>第 28154、28163、72800 行</td><td>Target、palletOperations、startInFirstPerson</td></tr>
+<tr><td>全景与退出</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scripts\FirstPersonWalker.cs</code><br>第 127–133 行</td><td>F、Esc</td></tr>
+<tr><td>订单操作与进度</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scripts\Factory\FactoryOrderPanel.cs</code><br>第 43–110、137–211 行</td><td>删除确认、故障、工序进度</td></tr>
+<tr><td>锁定与编码</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scripts\Factory\FactoryDispatch.cs</code><br>第 8–34、183–214、236 行</td><td>DisplayName、HasStarted、DeleteBlocker</td></tr>
+<tr><td>现场路线</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scripts\Factory\FactoryCarryGuide.cs</code><br>第 93–120、147–219、251–327 行</td><td>完整流程的各阶段与动作目标</td></tr>
+<tr><td>手持与物品栏</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scripts\Factory\FactoryCarryInteraction.cs</code><br>第 118–148、933–958 行</td><td>0、1–4、E、Q</td></tr>
+<tr><td>出库与结果</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scripts\Factory\FactoryWarehousePanel.cs</code><br>第 48–103 行</td><td>状态和指定出库按钮</td></tr>
+<tr><td>交付</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scripts\Factory\FactoryFinishedRack.cs</code><br>第 119–131 行</td><td>Delivered、ConfirmDelivery</td></tr>
+<tr><td>导出</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scripts\Factory\FactoryRunLog.cs</code><br>第 102、206 行</td><td>DirectoryPath 与三个文件名</td></tr>
+<tr><td>手动工序和重开</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scripts\Factory\FactoryProductionLine.cs</code><br>第 435、530–548 行</td><td>OperationCount、ExportRun、Restart</td></tr>
+<tr><td>自动工序</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Resources\FactoryRoutes.json</code><br>第 1–82 行</td><td>products[].steps</td></tr>
+<tr><td>预览和实际决策</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scripts\Factory\FactoryRouteDemo.cs</code><br>第 142–196、214–221、432–447 行</td><td>LastReview、predicted、deliverySeconds</td></tr>
+<tr><td>复评计算</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scripts\Factory\FactorySchedule.cs</code><br>第 39–103、112–135、249–275 行</td><td>Priority、Cost、Baseline、Candidates、Winner</td></tr>
+<tr><td>规则和回放界面</td><td><code>F:\Carbon\CODE\UNITY\epic\Assets\Scripts\Factory\FactoryScheduleGuide.cs</code><br>第 103–303 行</td><td>ReviewList、LibraryList、ReplayList、RunList、Glossary</td></tr>
+<tr><td>归档规则</td><td><code>F:\Carbon\CODE\UNITY\epic\ValidationReports\Scheduling\knowledge.json</code><br>第 3–54 起 行</td><td>library[].rule、evidence、bestGain</td></tr>
+<tr><td>合成订单</td><td><code>F:\Carbon\CODE\UNITY\epic\Documentation\SeEvo-replay.json</code><br>第 2–27 起 行</td><td>summary、rows[].seed、baseline、selected、reference、reviewed、fixedSW</td></tr>
+<tr><td>比例算法</td><td><code>F:\Carbon\CODE\UNITY\epic\Tools\Scheduling\review_benchmark.py</code><br>第 16–29 行</td><td>同种子配对，按累计用时计算</td></tr>
+<tr><td>三维归档</td><td><code>F:\Carbon\CODE\UNITY\epic\Documentation\Preliminary\附录_运行记录\rerun-adaptive.json</code><br>第 1–16、1968、1969 行</td><td>同目录各轮 rule、finalRule、delivered、operations、predicted、deliverySeconds</td></tr>
+<tr><td>本轮扰动复测</td><td><code>F:\Carbon\CODE\UNITY\epic\Documentation\验收记录\自动线扰动复测.json</code><br>第 1–16、2374 行</td><td>finished、delivered、operations、reviews、finalRule、deliverySeconds</td></tr></table></div></details>
+<footer>柔性生产线 · 运行版本 EPIC-FirstRun　<a href="#">回到开头</a></footer></main>
+<script>
+function jump(){const section=document.getElementById(location.hash.slice(1));if(section){section.open=true;section.scrollIntoView()}}
+window.addEventListener('hashchange',jump);jump();
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{document.getElementById(a.hash.slice(1)).open=true});
+let states;window.onbeforeprint=()=>{states=Array.from(document.querySelectorAll('details'),d=>{const o=d.open;d.open=true;return o})};
+window.onafterprint=()=>document.querySelectorAll('details').forEach((d,i)=>d.open=states[i]);
+</script></html>

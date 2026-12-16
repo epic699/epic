@@ -58,13 +58,13 @@ public sealed class FactorySimulationKernel
     {
         enum Stage { Prepared, InProduction, Finished, Delivered }
         readonly Dictionary<string,Stage> items=new Dictionary<string,Stage>(StringComparer.Ordinal);
-        readonly int capacity;
         public int Target {get;private set;}
         internal void Append(int count)
         {
             if(count<=0)throw new ArgumentOutOfRangeException(nameof(count));
             Target=checked(Target+count);
         }
+        internal void RemoveUnprepared(int count) => Target-=count;
         public double StartedAt {get;}
         public int Started {get;private set;}
         public int Delivered {get;private set;}
@@ -72,13 +72,12 @@ public sealed class FactorySimulationKernel
         public int InProgress=>Started-Delivered;
         public bool Complete=>Delivered==Target;
 
-        internal PalletOrder(int target,int capacity,double startedAt){Target=target;this.capacity=capacity;StartedAt=startedAt;}
+        internal PalletOrder(int target,double startedAt){Target=target;StartedAt=startedAt;}
 
         public string CanPrepare(string id)
         {
             if(items.ContainsKey(id))return "该工件已登记在订单中";
             if(items.Count>=Target)return "订单投料名额已满";
-            if(Bound>=capacity)return "在制托盘已达到 "+capacity+" 盘";
             return null;
         }
 
@@ -141,10 +140,10 @@ public sealed class FactorySimulationKernel
 
     public int NextRandom(int max) => random.Next(max);
 
-    public PalletOrder StartPalletOrder(int target,int capacity)
+    public PalletOrder StartPalletOrder(int target)
     {
-        if(target<=0 || capacity<=0 || Order!=null)throw new InvalidOperationException("整盘订单配置无效或已启动");
-        return Order=new PalletOrder(target,capacity,Now);
+        if(target<=0 || Order!=null)throw new InvalidOperationException("整盘订单配置无效或已启动");
+        return Order=new PalletOrder(target,Now);
     }
 
     public TimedAction Schedule(string name,string subject,double duration,bool interruptible)

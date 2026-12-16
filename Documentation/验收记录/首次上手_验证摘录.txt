@@ -1,0 +1,13 @@
+F:/Carbon/CODE/UNITY/EpicVerify-43f09169/first-run-build.log:16872   EPIC_BUILD_OK F:\Carbon\CODE\UNITY\epic\Builds\EPIC-FirstRun\EPIC.exe 158517039 bytes
+F:/Carbon/CODE/UNITY/EpicVerify-43f09169/first-run-player.log:28   EPIC_PLAYER_OK scene=FactoryLayout stations=7 jobs=12 operations=24 archive=27 candidates=20 replays=100 rule=SPT-v1
+F:/Carbon/CODE/UNITY/EpicVerify-43f09169/first-run-manual.log:389   EXPERIENCE_PASS overview friendly labels blank+running delete lock restart review=4+20 history=100
+F:/Carbon/CODE/UNITY/EpicVerify-43f09169/first-run-manual.log:401   BUFFER_REFILL_PASS stock_space=1 order_notice=0
+F:/Carbon/CODE/UNITY/EpicVerify-43f09169/first-run-manual.log:1273   BUFFER_SMOKE_PASS stored=12 selected_outbound=4 remaining=11 production_started=0
+F:/Carbon/CODE/UNITY/EpicVerify-43f09169/first-run-route.log:380   ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+F:/Carbon/CODE/UNITY/EpicVerify-43f09169/first-run-route.log:383   at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () [0x00089] in <f03e16b4b58248838607cefa048bd30a>:0
+F:/Carbon/CODE/UNITY/EpicVerify-43f09169/first-run-route.log:387   at UnityEditor.Search.SearchInit.IndexationOnStartup () [0x0000a] in <f03e16b4b58248838607cefa048bd30a>:0
+F:/Carbon/CODE/UNITY/EpicVerify-43f09169/first-run-route.log:417   AUTO layout bounds x6 and camera toggles PASS
+F:/Carbon/CODE/UNITY/EpicVerify-43f09169/first-run-route.log:442   GUIDE DATA PASS
+F:/Carbon/CODE/UNITY/EpicVerify-43f09169/first-run-route.log:480   CHECK ESC panel False busy True key True
+F:/Carbon/CODE/UNITY/EpicVerify-43f09169/first-run-route.log:492   ESCAPE PASS route still running
+F:/Carbon/CODE/UNITY/EpicVerify-43f09169/first-run-route.log:10808   AUTO PASS K-S*W:F 14,0,0,14,0,0,0

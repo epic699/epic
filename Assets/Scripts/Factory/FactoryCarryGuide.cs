@@ -93,7 +93,7 @@ public partial class FactoryCarryInteraction
     bool FullRoute=>guideMode==0 && warehouse;
     void DrawRoute()
     {
-        Label(new Rect(443,28,134,26),guideJob??"",16,true,mint);
+        Label(new Rect(337,28,226,26),guideJob??"",16,true,mint);
         for(int i=0;i<stages.Length;i++)
         {
             bool skipped=!FullRoute && (i==1 || i==2) && i!=(int)currentStep;
@@ -108,7 +108,7 @@ public partial class FactoryCarryInteraction
 
     void FocusTray(FactoryCarryable tray)
     {
-        guideJob=tray && tray.HasCargo?line.Dispatch?.Find(tray.Cargo)?.Code:null;
+        guideJob=tray && tray.HasCargo?line.Dispatch?.Find(tray.Cargo)?.DisplayName:null;
         currentStep=!tray || !tray.HasCargo?Step.Clamp:tray.IsFinishedPart?Step.Return:
             FullRoute && !tray.IsLoadSealed?Step.Store:Step.Machine;
     }
@@ -283,7 +283,7 @@ public partial class FactoryCarryInteraction
                 if(!stored)continue;
                 FocusTray(stored);
                 currentStep=stored.IsFinishedPart?Step.Return:Step.Dispatch;
-                Desk((stored.IsFinishedPart?"成品已回库 · ":"")+"F → 仓储管理 → "+warehouse.Slot(i).name+" → 指定出库");
+                Desk("F → 仓储管理 → "+warehouse.Slot(i).name+" → 指定出库"+(warehouse.CanStart && !stored.IsFinishedPart && line.Dispatch?.Next!=null?" · 也可继续备料":""));
                 return;
             }
         }
@@ -323,6 +323,7 @@ public partial class FactoryCarryInteraction
         }
         var pick=wantRaw?raw:empty;
         if(pick)SetGoal((selectedSlot<0?"选择空槽，":"")+"瞄准"+(wantRaw?"原料":"空托盘")+"按 E 拾取",pick.transform,wantRaw?"原料":"空托盘");
+        else if(wantRaw && line.IsPalletOrder && line.SupplyDue>0)Desk("附近无可取原料 · F → 订单派工 → 向原料架补料");
         else Desk("请检查库存或待归还的托盘");
     }
     void Nearer(ref FactoryCarryable best,FactoryCarryable candidate)

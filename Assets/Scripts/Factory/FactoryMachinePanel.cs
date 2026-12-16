@@ -95,8 +95,8 @@ public class FactoryMachinePanel : MonoBehaviour
                 GUI.Label(new Rect(panel.x+13,y+62,Width-26,24),line.UsesPalletOrder?"本批加工完成 "+s.CompletedCount+" 道":"本批入库："+s.CompletedCount+" / 2 件",small);
                 string remaining=s.State==FactoryStationState.Processing?"剩余约 "+Mathf.CeilToInt((1-s.progress)*s.processSeconds/WorkflowTiming.EffectiveSpeed)+" 秒":s.State==FactoryStationState.Ready?"加工完成，等待机械臂取件":"加工进度："+Mathf.RoundToInt(s.progress*100)+"%";
                 GUI.Label(new Rect(panel.x+13,y+87,Width-26,24),remaining,small);
-                GUI.Label(new Rect(panel.x+13,y+112,Width-26,24),s.Unavailable?"已停用 · 订单管理中恢复":s.HasFault?"报警：门到位异常":"报警：无",small);
-                if(line.IsPalletOrder && GUI.Button(new Rect(panel.x+13,y+137,Width-26,27),"订单管理 / 指定机床",rowButton))
+                GUI.Label(new Rect(panel.x+13,y+112,Width-26,24),s.Unavailable?"已停用 · 订单派工中恢复":s.HasFault?"报警：门到位异常":"报警：无",small);
+                if(line.IsPalletOrder && GUI.Button(new Rect(panel.x+13,y+137,Width-26,27),"订单派工 / 指定机床",rowButton))
                     line.GetComponent<DirectFactoryControls>()?.ShowOrders(true);
                 else if(!line.IsPalletOrder && palletTransfer && GUI.Button(new Rect(panel.x+13,y+137,Width-26,27),"自由演示 / 下一盘用此机床",rowButton))palletTransfer.TrySelectStation(s);
                 y+=176;

@@ -27,6 +27,7 @@ public sealed class FactoryConsoleNotices
     public bool HasMonitor {get;private set;}
     public bool HasOrders {get;private set;}
     public bool HasWarehouse {get;private set;}
+    public bool CanRefillStock {get;private set;}
     public bool Unread(FactoryDispatch.Ticket ticket)=>!seen.Contains(ticket);
     public bool Ticket(int i)=>tickets.Contains(i);
     public bool Job(FactoryDispatch.Job job)=>jobs.Contains(job);
@@ -60,6 +61,7 @@ public sealed class FactoryConsoleNotices
         jobs.Clear();
         slots.Clear();
         HasMonitor=HasWarehouse=HasOrders=false;
+        CanRefillStock=false;
         cursor=0;
         if(line.Failed)Add(Page.Monitor,"产线停机 · 查看原因",0);
         else if(line.DeviceLink && !line.DeviceLink.Ready)Add(Page.Monitor,"设备离线 · 恢复通信",0);
@@ -79,14 +81,15 @@ public sealed class FactoryConsoleNotices
     void CollectActions(FactoryProductionLine line,FactoryWarehouseTransfer warehouse,FactoryPalletTransfer work)
     {
         var book=line.Dispatch;
+        seen.RemoveWhere(t=>!System.Linq.Enumerable.Contains(book.Tickets,t));
         for(int i=0;i<book.Tickets.Count;i++)
         {
             var ticket=book.Tickets[i];
-            if(Unread(ticket))Add(Page.Orders,(ticket.Urgent?"加急新单  ":"新订单  ")+ticket.Number,i);
+            if(Unread(ticket))Add(Page.Orders,(ticket.Urgent?"加急新单  ":"新订单  ")+ticket.DisplayName,i);
             for(int j=0;j<ticket.Jobs.Count;j++)
             {
                 var job=ticket.Jobs[j];
-                if(job.Suspended || job.Claimed || job.Committed)continue;
+                if(line.RouteMode || job.Suspended || job.Claimed || job.Committed)continue;
                 string action=null;
                 if(job.Editable && job.Station && job.Station.HasFault)action="故障改派";
                 else if(job.Editable && job.Material && !job.Station)action="待派工";
@@ -98,14 +101,14 @@ public sealed class FactoryConsoleNotices
                 }
                 if(action==null)continue;
                 jobs.Add(job);
-                Add(Page.Orders,action+"  "+job.Code,i,j);
+                Add(Page.Orders,action+"  "+job.DisplayName,i,j);
             }
         }
         if(warehouse)
         {
-            if(warehouse.WaitingForPickup)Add(Page.Warehouse,"出库口 · 等待接盘");
             if(warehouse.RejectedTray)Add(Page.Warehouse,"入库退盘 · 请取回");
-            for(int i=0;i<warehouse.SlotCount;i++)
+            if(!line.RouteMode && warehouse.WaitingForPickup)Add(Page.Warehouse,"出库口 · 等待接盘");
+            for(int i=0;!line.RouteMode && i<warehouse.SlotCount;i++)
             {
                 var tray=warehouse.Stored(i);
                 if(!tray || warehouse.OutboundError(i)!=null)continue;
@@ -113,7 +116,7 @@ public sealed class FactoryConsoleNotices
                 Add(Page.Warehouse,warehouse.Slot(i).name+(tray.IsFinishedPart?" · 成品可领取":" · 待出库"),i);
             }
         }
-        if(line.SupplyDue>0)Add(Page.Orders,"待补原料 "+line.SupplyDue+" 件");
+        CanRefillStock=!line.RouteMode && line.CanRefillStock();
         foreach(var machine in line.AllStations)
             if(machine.Unavailable && line.Experiment.Remaining(machine)==null)
                 Add(Page.Orders,machine.name+" · 待恢复");

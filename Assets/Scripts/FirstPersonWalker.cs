@@ -125,7 +125,12 @@ public class FirstPersonWalker : MonoBehaviour
         if (kb != null)
         {
             if (kb.fKey.wasPressedThisFrame && !InteractionOpen) SetFirstPerson(!firstPerson);
-            if (kb.escapeKey.wasPressedThisFrame) UnlockCursor();
+            if (kb.escapeKey.wasPressedThisFrame)
+            {
+                if (InteractionOpen && interaction) interaction.Close();
+                else if (!firstPerson) DirectFactoryControls.DismissPage();
+                else UnlockCursor();
+            }
         }
 
         if (!firstPerson || InteractionOpen) return;

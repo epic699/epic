@@ -62,6 +62,7 @@ public sealed class FactoryRouteDemo : MonoBehaviour
     public double WaitingSeconds {get;private set;}
     public int Operations {get;private set;}
     FactorySchedule.Rule[] automaticRules;
+    public FactorySchedule.Review LastReview {get;private set;}
     public bool Adaptive=>automaticRules!=null;
     int reviews;
     public int ReviewCount=>reviews;
@@ -128,17 +129,20 @@ public sealed class FactoryRouteDemo : MonoBehaviour
         if(!work || !warehouse)throw new InvalidOperationException("缺少交接台或仓储控制器");
         FactoryRoutes.Load();
     }
+    internal FactoryDispatch.Job PreparingJob {get;private set;}
     public bool CanTakeOver=>line.Running && line.IsPalletOrder && !Enabled && line.CreatedCount==0 &&
         line.Dispatch.Tickets.SelectMany(t=>t.Jobs).All(j=>j.Editable && !j.Material && !j.Tray);
 
     public void StartDemo(FactorySchedule.Rule requested=null,FactorySchedule.Rule[] contenders=null)
     {
-        if(Busy || Enabled || line.Finished || line.Failed)return;
+        if(Busy || Enabled)return;
+        if(line.Finished || line.Failed)
+        {Status="本轮已结束。请在底栏点「重新开始」，再启动全线自动。";return;}
         bool takeover=line.Running;
-        if(takeover && ((requested==null && contenders==null) || !CanTakeOver))
-        {Status="已有在制品或挂起任务，请完成当前订单后再启动全线";return;}
-        if(line.Paused || line.faults.AnyActive || (takeover && line.faultsEnabled))
-        {Status="请先恢复运行并解除报警，报警演练订单请重新开始";return;}
+        if(takeover && (!CanTakeOver || line.faultsEnabled))
+        {Status="本轮手动订单已装夹、投料或启用报警演练。请在底栏点「重新开始」，再启动全线自动。";return;}
+        if(line.Paused || line.faults.AnyActive)
+        {Status="请继续运行并解除报警，再启动全线自动。";return;}
         if(line.ControlError!=null){Status=line.ControlError;return;}
         work=FindAnyObjectByType<FactoryPalletTransfer>();
         warehouse=FindAnyObjectByType<FactoryWarehouseTransfer>();
@@ -149,7 +153,7 @@ public sealed class FactoryRouteDemo : MonoBehaviour
             !tray || warehouse.Busy || warehouse.StoredCount>0 || warehouse.AtOutlet ||
             line.RegisteredItems.Values.Any(i=>i.IsHeld || i.IsStowed || i.IsTransferLocked))
         {
-            Status="请清空推车、物品栏和装夹台，退出分段模式后再启动";
+            Status="请清空推车、物品栏、装夹台和仓库，并退出分段模式。也可点底栏「重新开始」复位。";
             return;
         }
         try
@@ -170,10 +174,12 @@ public sealed class FactoryRouteDemo : MonoBehaviour
         var selected=contenders!=null?null:requested??line.Dispatch.ActiveRule;
         var rules=selected==null?contenders??FactorySchedulePanel.ArchivedRules():null;
         FactorySchedule.Result best;
+        FactorySchedule.Review initialReview;
         try
         {
             var input=FactorySchedulePanel.Snapshot(line,true);
-            best=rules!=null?new FactorySchedule.Review(input,rules).Winner:FactorySchedule.Run(input,selected);
+            initialReview=rules!=null?new FactorySchedule.Review(input,rules):null;
+            best=initialReview!=null?initialReview.Winner:FactorySchedule.Run(input,selected);
             if(best==null || best.waiting.Length>0 || best.bars.Count==0)
             {Status="排产不完整，请检查可用机床和待派任务";return;}
         }
@@ -185,6 +191,7 @@ public sealed class FactoryRouteDemo : MonoBehaviour
             if(!line.StartOrder("RouteDemo")){Enabled=false;Status=line.LastCommandMessage;return;}
         }
         else line.Record("AutomaticTakeover","Schedule","Line",best.rule.name);
+        LastReview=initialReview;
         initial=best;
         automaticRules=rules;
         reviews=Adaptive?1:0;
@@ -206,7 +213,7 @@ public sealed class FactoryRouteDemo : MonoBehaviour
     }
     public FactorySchedule.Result Replan(FactorySchedule.Instance input)
     {
-        var outcome=new FactorySchedule.Review(input,automaticRules);
+        var outcome=LastReview=new FactorySchedule.Review(input,automaticRules);
         reviews++;
         var best=outcome.Winner;
         var text=best==null?"无完整方案":$"{line.Dispatch.ActiveRule.name} → {best.rule.name} · {outcome.Candidates.Count} 条候选 · 预计 {best.makespan:F1} s";
@@ -421,7 +428,7 @@ public sealed class FactoryRouteDemo : MonoBehaviour
         }
         Busy=false;
         if(error!=null){Status=error;line.Record("DemoStopped","RouteDemo","Line",error);}
-        double delivery=line.Finished?line.Products.Records.Last().time-started:0;
+        double delivery=line.Finished && line.Products.Records.Count>0?line.Products.Records.Last().time-started:0;
         foreach(var c in line.Experiment.History)Measure(c.tray,"CNC "+(c.machine+1),c.plannedSeconds,c.elapsed);
         var report=new Report{finished=line.Finished,operations=Operations,delivered=line.Products.Records.Count,
             peakParallel=line.MaxParallelMachines,yields=Stops,weakPullStops=WeakPullStops,
@@ -457,6 +464,13 @@ public sealed class FactoryRouteDemo : MonoBehaviour
             x.Operation==0 && line.Dispatch.Find(x)==null && x.CanPickUp)
         .OrderByDescending(x=>x.transform.position.x).FirstOrDefault();
 
+    FactoryCarryable GetOrRefillBlank()
+    {
+        var raw=NextBlank();
+        if(raw || !line.CanRefillStock())return raw;
+        return line.Refill("RouteDemo")>0?NextBlank():null;
+    }
+
     FactoryDispatch.Job staged;
     bool feedingInParallel;
     Transform buffer;
@@ -487,18 +501,32 @@ public sealed class FactoryRouteDemo : MonoBehaviour
             spot.SetPositionAndRotation(tray.transform.position-offset,facing);
             buffer=spot;
         }
-        var raw=NextBlank();
-        if(!raw && line.SupplyDue>0){line.Refill();raw=NextBlank();}
+        var raw=GetOrRefillBlank();
         if(!tray || !raw)
         {
-            yield return Wait(()=>EmptyTray() && NextBlank(),"请补料并释放空盘，满足后自动继续");
-            tray=EmptyTray();raw=NextBlank();
+            double nextCheck=line.Simulation.Now+1;
+            yield return Wait(()=>
+            {
+                if(line.Simulation.Now<nextCheck)return false;
+                nextCheck=line.Simulation.Now+1;
+                tray=EmptyTray();
+                if(!tray)return false;
+                raw=GetOrRefillBlank();
+                return raw!=null;
+            },tray?"待取原料 · 原料架空出位置后自动补料":"等待空托盘");
+            if(error!=null)yield break;
         }
-        Say("装夹 "+line.Dispatch.Next.Code);
-        if(bench.Occupant!=tray)yield return LiftTo(tray,bench);
-        if(error!=null)yield break;
-        yield return LiftTo(raw,tray.LoadSocket);
-        if(error!=null)yield break;
+        PreparingJob=line.Dispatch.Next;
+        if(PreparingJob==null)yield break;
+        try
+        {
+            Say("装夹 "+PreparingJob.Code);
+            if(bench.Occupant!=tray)yield return LiftTo(tray,bench);
+            if(error!=null)yield break;
+            yield return LiftTo(raw,tray.LoadSocket);
+            if(error!=null)yield break;
+        }
+        finally{PreparingJob=null;}
         staged=line.Dispatch.Find(raw);
         Mark(raw,staged);
         cart.SetHeld(true);
@@ -602,12 +630,17 @@ public sealed class FactoryRouteDemo : MonoBehaviour
                 {
                     if(line.Dispatch.Next==null)break;
                     yield return Stage();
+                    if(error!=null || !Healthy || staged==null)yield break;
                 }
                 current=staged;
                 yield return Retrieve();
                 yield return Send(current);
             }
-            if(line.Dispatch.Next!=null && EmptyTray())yield return Stage();
+            if(line.Dispatch.Next!=null && EmptyTray())
+            {
+                yield return Stage();
+                if(error!=null)yield break;
+            }
             for(int step=0;step<Steps(current)-1;step++)
             {
                 yield return Collect(current,step);

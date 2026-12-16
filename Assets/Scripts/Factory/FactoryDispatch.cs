@@ -1,16 +1,23 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 // An operation belongs to an order line, independent of the circulating tray or cart.
 public sealed class FactoryDispatch
 {
+    static readonly Regex displayCodes=new Regex(@"MO-([0-9]{3,})(?:-([0-9]{2,}))?");
+    internal static string ExplainCodes(string text) => displayCodes.Replace(text??"",m=>
+        "订单 "+m.Groups[1].Value.TrimStart('0')+(m.Groups[2].Success?" · 第 "+m.Groups[2].Value.TrimStart('0')+" 件":""));
+
     public sealed class Ticket
     {
         public readonly string Number;
         public readonly List<Job> Jobs=new List<Job>();
         public readonly double Arrival;
         public bool Urgent {get;internal set;}
-        public int Delivered=>Jobs.Count(j=>j.Claimed);
+        public int Delivered=>Jobs.Count(j=>j.Delivered);
+        public string DisplayName=>ExplainCodes(Number);
+        internal bool HasStarted;
         public Ticket(int serial,int count,double arrival,bool urgent)
         {
             Number="MO-"+serial.ToString("D3");
@@ -24,6 +31,8 @@ public sealed class FactoryDispatch
     {
         internal int Rank=int.MaxValue;
         public string Code {get;internal set;}
+        public string DisplayName=>ExplainCodes(Code);
+        internal bool EnteredStock,LeftStock;
         public FactoryMachineStation Station {get;internal set;}
         public FactoryCarryable Material {get;internal set;}
         public FactoryCarryable Tray {get;internal set;}
@@ -33,7 +42,7 @@ public sealed class FactoryDispatch
         public bool Claimed {get;internal set;}
         public bool Suspended {get;internal set;}
         public bool Editable=>!Suspended && !Committed && !Finished && !Claimed;
-        public string State=>Suspended?"巡检挂起":Delivered?"已交付":Claimed?"已领取 · 待上架":Finished?"已加工 · 待领取":
+        public string State=>Suspended?"巡检挂起":EnteredStock && !LeftStock?(Finished?"成品回库 · 待出库":"已入库 · 待出库"):Delivered?"已交付":Claimed?"已领取 · 待上架":Finished?"已加工 · 待领取":
             Committed?(!Station || Station.HasFault?"故障 · 等待退盘":Station.State==FactoryStationState.Processing?"加工中":"转运中"):
             Station && Station.HasFault?"故障 · 请改派":!Station?"待指定机床":Material?"已装夹 · 待送料":"待装夹";
     }
@@ -54,6 +63,7 @@ public sealed class FactoryDispatch
         dirty=true;
     }
     bool dirty;
+    int nextTicket=2;
     int offlineMask;
     int OfflineMask()
     {
@@ -159,7 +169,7 @@ public sealed class FactoryDispatch
             quantity<1 || quantity>100 || line.Finished || !line.UsesPalletOrder?"订单数量或当前状态不允许追加":null);
         if(!receipt.Accepted)return null;
         int target=line.Target+quantity;
-        var ticket=new Ticket(tickets.Count+1,quantity,line.Simulation.Now,urgent);
+        var ticket=new Ticket(nextTicket++,quantity,line.Simulation.Now,urgent);
         tickets.Add(ticket);
         dirty=true;
         line.Target+=quantity;
@@ -168,6 +178,37 @@ public sealed class FactoryDispatch
             (!line.IsPalletOrder || line.Simulation.Order.Target==target)?null:"追加后订单数量不一致"))return null;
         line.Record("OrderAdded","OriginalComputer",ticket.Number,(urgent?"加急 ":"普通 ")+quantity+" 件");
         return ticket;
+    }
+
+    public string DeleteBlocker(Ticket ticket)
+    {
+        if(ticket==null || !tickets.Contains(ticket))return "请选择要删除的订单";
+        if(ticket.HasStarted)return "订单已开始装夹或加工，须保留生产记录";
+        if(line.Finished)return "本轮已结束";
+        if(line.ControlError!=null)return line.ControlError;
+        var demo=FactoryRouteDemo.For(line);
+        if(demo && demo.PreparingJob!=null &&
+            (ticket.Jobs.Contains(demo.PreparingJob) || ticket.Jobs.Contains(Next)))
+            return "该订单正在自动装夹";
+        if(ticket.Jobs.Contains(Next) && UnityEngine.Object.FindAnyObjectByType<FactoryCarryInteraction>()?.Clamping==true)
+            return "该订单正在装夹";
+        return null;
+    }
+
+    public bool Delete(Ticket ticket,string source)
+    {
+        var receipt=line.Commands.Submit("DeleteOrder",source,ticket?.Number??"Order",DeleteBlocker(ticket));
+        if(!receipt.Accepted)return false;
+        int count=ticket.Jobs.Count;
+        tickets.Remove(ticket);
+        line.Target-=count;
+        line.Simulation.Order?.RemoveUnprepared(count);
+        dirty=true;
+        line.Record("OrderDeleted",source,ticket.Number,"删除未装夹订单 "+count+" 件");
+        bool verified=tickets.Sum(t=>t.Jobs.Count)==line.Target && (!line.IsPalletOrder || line.Simulation.Order.Target==line.Target);
+        bool completed=line.Commands.Complete(receipt,verified?null:"删除后订单数量不一致");
+        if(line.Running && line.PlacedOutput==line.Target)line.ConfirmDelivery();
+        return completed;
     }
 
     public Job Find(FactoryCarryable material)
@@ -192,6 +233,7 @@ public sealed class FactoryDispatch
     internal void Bind(FactoryCarryable material,FactoryCarryable tray)
     {
         var job=Next;
+        tickets.First(t=>t.Jobs.Contains(job)).HasStarted=true;
         job.Material=material;
         job.Tray=tray;
         byMaterial.Add(material.ItemId,job);

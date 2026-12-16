@@ -59,14 +59,14 @@ public class FactoryPlayerInteraction : MonoBehaviour
         if(line.Paused && keyboard!=null && keyboard.nKey.wasPressedThisFrame)line.StepSimulation("Keyboard:N");
         if(open)
         {
-            if(keyboard!=null && (keyboard.escapeKey.wasPressedThisFrame || keyboard.eKey.wasPressedThisFrame))Close();
+            if(keyboard!=null && keyboard.eKey.wasPressedThisFrame)Close();
             return;
         }
         if(Cursor.lockState!=CursorLockMode.Locked){target=null;terminalTarget=false;return;}
         var camera=walker.firstPersonCamera;if(!camera)return;
         var ray=camera.ViewportPointToRay(new Vector3(.5f,.5f,0));
         bool pressed=keyboard!=null && keyboard.eKey.wasPressedThisFrame;
-        if(carry && carry.HandleInput(ray,pressed)){target=null;terminalTarget=false;return;}
+        if(carry && carry.HandleInput(ray,pressed) && !line.RouteMode){target=null;terminalTarget=false;return;}
         FindTarget(ray);
         if(pressed)TryInteract(ray);
     }
@@ -117,7 +117,12 @@ public class FactoryPlayerInteraction : MonoBehaviour
         if(panel){panel.collapsed=false;panel.selected=target?System.Array.IndexOf(panel.Stations,target):-1;}
         return true;
     }
-    public void Close(){open=false;if(walker)walker.SetInteractionOpen(false);}
+    public void Close()
+    {
+        if(open)DirectFactoryControls.DismissPage();
+        open=false;
+        if(walker)walker.SetInteractionOpen(false);
+    }
     void OnDisable(){Close();}
     void OnDestroy()
     {

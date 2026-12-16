@@ -48,6 +48,9 @@ public static class FactoryWindowsBuild
             var bundled=Path.Combine(output,"EPIC_Data","StreamingAssets","ValidationReports","Scheduling");
             Directory.CreateDirectory(bundled);
             foreach(var entry in files)File.Copy(entry.source,Path.Combine(bundled,entry.name),true);
+            string archive=Path.Combine("Documentation","Preliminary","附录_运行记录");
+            foreach(string path in Directory.GetFiles(archive,"rerun-*.json"))
+                if(!path.EndsWith("-decisions.json"))File.Copy(path,Path.Combine(bundled,Path.GetFileName(path)),true);
             string discovery=Path.Combine(reports,"discover.json");
             if(File.Exists(discovery))File.Copy(discovery,Path.Combine(bundled,"discover.json"),true);
             Debug.Log($"EPIC_BUILD_OK {executable} {built.summary.totalSize} bytes");
