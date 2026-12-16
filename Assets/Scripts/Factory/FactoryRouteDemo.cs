@@ -43,7 +43,7 @@ public sealed class FactoryRouteDemo : MonoBehaviour
         var block=new MaterialPropertyBlock();
         var color=new[]{new Color(.44f,.62f,.65f),new Color(.21f,.68f,.72f),new Color(.68f,.74f,.76f)}[TypeOf(job)];
         block.SetColor("_BaseColor",color);block.SetColor("_Color",color);
-        foreach(var r in material.GetComponentsInChildren<Renderer>())r.SetPropertyBlock(block);
+        if(!material.ProductVisual)foreach(var r in material.GetComponentsInChildren<Renderer>())r.SetPropertyBlock(block);
     }
     public static int Steps(FactoryDispatch.Job j)=>2;
     public static double Seconds(FactoryDispatch.Job j,int step,FactoryMachineStation m)

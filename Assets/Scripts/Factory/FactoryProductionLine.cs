@@ -378,6 +378,7 @@ public class FactoryProductionLine : MonoBehaviour
                 job.Committed=false;
                 if(RouteMode)job.Station=null;
                 else job.Station=palletOperations[material.Operation];
+                material.ShowMachinedProduct(FactoryRouteDemo.TypeOf(job),material.Operation);
                 Record("OrderOperationProcessed","Device",material.ItemId,"工序已完成，等待转序至 "+(job.Station?job.Station.name:"兼容机床"));
                 return;
             }
@@ -385,7 +386,9 @@ public class FactoryProductionLine : MonoBehaviour
             job.Finished=true;
             Record("OrderPartProcessed","Device",material.ItemId,"加工完成，等待人工卸夹领取");
         }
-        if(completeProduct)material.ShowProduct(completeProduct);
+        var productJob=Dispatch?.Find(material);
+        if(productJob!=null)material.ShowMachinedProduct(FactoryRouteDemo.TypeOf(productJob),2);
+        else if(completeProduct)material.ShowProduct(completeProduct);
         if(RouteMode)FactoryRouteDemo.Mark(material,Dispatch.Find(material));
     }
 
