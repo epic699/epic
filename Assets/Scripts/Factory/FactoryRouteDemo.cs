@@ -252,7 +252,7 @@ public sealed class FactoryRouteDemo : MonoBehaviour
     {
         bool driving=mover==cart.transform;
         var center=driving?mover.TransformPoint(cart.LocalBounds.center):mover.position;
-        var half=driving?new Vector3(.79f,.73f,.68f):new Vector3(.40f,.25f,.40f);
+        var half=driving?new Vector3(.88f,.73f,.88f):new Vector3(.40f,.25f,.40f);
         if(!driving && mover==hoist.Magnet)center+=Vector3.right*.32f;
         half+=new Vector3(Mathf.Abs(delta.x),Mathf.Abs(delta.y),Mathf.Abs(delta.z))*.5f;
         foreach(var c in Physics.OverlapBox(center+delta*.5f,half,Quaternion.identity,~0,QueryTriggerInteraction.Ignore))
@@ -326,16 +326,78 @@ public sealed class FactoryRouteDemo : MonoBehaviour
     }
     // Clear the port before moving along the warehouse, and approach either dock
     // from the open side of the fence. The two docks share the same cross aisle.
+    FactoryAgv vehicle;
+    public bool CartDriving {get;private set;}
+    public bool CartTurning {get;private set;}
+    IEnumerator TurnCart(float heading)
+    {
+        CartTurning=true;
+        var start=vehicle.Heading;
+        float angle=Mathf.DeltaAngle(start,heading);
+        float duration=Mathf.Max(.2f,1.5f*Mathf.Abs(angle)/80f,Mathf.Sqrt(6*Mathf.Abs(angle)/80f));
+        double last=line.Simulation.Now,elapsed=0;
+        while(line.Running && !line.Failed && elapsed<duration)
+        {
+            double now=line.Simulation.Now,dt=now-last;last=now;
+            if(line.Paused || line.ControlError!=null){yield return null;continue;}
+            elapsed+=dt;
+            vehicle.Face(start+angle*Mathf.SmoothStep(0,1,(float)(elapsed/duration)));
+            yield return null;
+        }
+        CartTurning=false;
+    }
+    IEnumerator CartLeg(Vector3 target)
+    {
+        var delta=target-cart.transform.position;delta.y=0;
+        if(delta.magnitude<.001f)yield break;
+        var direction=delta.normalized;
+        yield return TurnCart(Mathf.Atan2(direction.x,direction.z)*Mathf.Rad2Deg);
+        CartDriving=true;
+        float speed=0;
+        double last=line.Simulation.Now;
+        while(line.Running && !line.Failed)
+        {
+            double now=line.Simulation.Now;
+            float dt=(float)(now-last);last=now;
+            if(line.Paused || line.ControlError!=null){yield return null;continue;}
+            float remaining=Vector3.Distance(cart.transform.position,target);
+            if(remaining<.001f && speed<.001f)break;
+            bool obstacle=Occupied(cart.transform,direction*(speed*speed/(2*.7f)+.50f));
+            float safe=Mathf.Max(0,-.7f*dt+Mathf.Sqrt(Mathf.Max(0,.49f*dt*dt-2.8f*dt*speed+5.6f*remaining)))*.5f;
+            float desired=obstacle || now<delayUntil?0:Mathf.Min(.85f,safe);
+            float before=speed;
+            speed=Mathf.MoveTowards(speed,desired,.7f*dt);
+            bool stopped=obstacle && speed<.001f;
+            if(stopped!=Yielding)
+            {
+                Yielding=stopped;if(stopped)Stops++;
+                line.Record(stopped?"Yield":"Clear","AMR",cart.ItemId,"占用区制动");
+            }
+            if(before>0 || speed>0)
+            {
+                float distance=Mathf.Min(remaining,(before+speed)*.5f*dt);
+                cart.transform.position+=direction*distance;
+                TravelSeconds+=dt;
+            }
+            else WaitingSeconds+=dt;
+            yield return null;
+        }
+        CartDriving=false;
+    }
+
     IEnumerator Drive(Transform target)
     {
+        vehicle=cart.GetComponent<FactoryAgv>();
         var start=cart.transform.position;
         var end=target.position;
         if(Vector3.Distance(start,end)<.01f)yield break;
         float lane=warehouse.GuidePoint(true,true).position.x+.45f;
-        var corner=new Vector3(lane,start.y,start.z);
-        yield return Move(cart.transform,corner,cart.transform.rotation);
-        corner.z=end.z;
-        yield return Move(cart.transform,corner,target.rotation);
+        yield return CartLeg(new Vector3(lane,start.y,start.z));
+        yield return CartLeg(new Vector3(lane,start.y,end.z));
+        yield return CartLeg(new Vector3(end.x,start.y,end.z));
+        var dockForward=target.rotation*Quaternion.Inverse(cart.transform.rotation)*cart.LoadSocket.transform.forward;
+        float dockingTurn=Vector3.SignedAngle(cart.LoadSocket.transform.forward,dockForward,Vector3.up);
+        yield return TurnCart(vehicle.Heading+dockingTurn);
         yield return Move(cart.transform,end,target.rotation);
     }
 

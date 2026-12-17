@@ -337,6 +337,12 @@ public class FactoryCarryable : MonoBehaviour
         if(!production.RegisterItem(this))return;
         line=production;
         RefreshLedger();
+        if(groundOnly && !GetComponent<FactoryAgv>())
+        {
+            gameObject.AddComponent<FactoryAgv>().Initialize(this);
+            renderers=GetComponentsInChildren<Renderer>();
+            original=new MaterialPropertyBlock[renderers.Length];
+        }
     }
 
     internal void RefreshCollisionGeometry()

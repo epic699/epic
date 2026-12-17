@@ -25,7 +25,34 @@ internal sealed class FactoryLoadingHoist
         foreach(float z in new[]{-10.70f,-7.11f})
             Box(bridge,"端车",new Vector3(0,3.958f,z),new Vector3(.35f,.156f,.16f),paint);
         carriage=Node("双滑台",bridge);
-        Box(carriage,"行走小车",Vector3.up*3.59f,new Vector3(.34f,.18f,.87f),paint);
+        Box(carriage,"行走小车",Vector3.up*3.59f,new Vector3(.29f,.14f,.75f),steel);
+        // Profile-rail saddle, flanged bearing blocks and accessible fasteners.
+        foreach(float side in new[]{-1f,1f})
+        {
+            Box(bridge,"精密导轨",new Vector3(side*.091f,3.764f,-9.1f),new Vector3(.026f,.042f,4.83f),trim);
+            for(int i=0;i<24;i++)
+                Round(bridge,"轨道沉头螺栓",new Vector3(side*.091f,3.789f,-11.38f+i*.20f),.013f,.006f,steel);
+            Box(carriage,"滑座侧盖",new Vector3(side*.158f,3.60f,0),new Vector3(.014f,.11f,.68f),trim);
+            foreach(float z in new[]{-.30f,.30f})
+            {
+                Box(carriage,"滚动导轨滑块",new Vector3(side*.108f,3.714f,z),new Vector3(.067f,.076f,.15f),steel);
+                Box(carriage,"滑块密封盖",new Vector3(side*.108f,3.714f,z+.079f),new Vector3(.072f,.064f,.009f),paint);
+                foreach(float x in new[]{-.019f,.019f})
+                    Round(carriage,"滑块安装螺栓",new Vector3(side*.108f+x,3.757f,z),.012f,.009f,trim);
+            }
+        }
+        Box(carriage,"承载安装板",Vector3.up*3.667f,new Vector3(.32f,.035f,.85f),trim);
+        foreach(float z in new[]{-11.49f,-6.71f})
+        {
+            Box(bridge,"机械限位座",new Vector3(0,3.64f,z),new Vector3(.21f,.11f,.07f),paint);
+            Box(bridge,"缓冲垫",new Vector3(0,3.64f,z> -9?z-.045f:z+.045f),new Vector3(.13f,.07f,.025f),steel);
+        }
+        var motor=Round(carriage,"横移伺服电机",new Vector3(.26f,3.59f,.18f),.17f,.25f,steel);
+        motor.localRotation=Quaternion.Euler(0,0,90);
+        Box(carriage,"减速机安装座",new Vector3(.185f,3.59f,.18f),new Vector3(.09f,.18f,.19f),trim);
+        Box(carriage,"接线盒",new Vector3(.24f,3.57f,-.19f),new Vector3(.14f,.13f,.22f),steel);
+        for(int i=0;i<5;i++)
+            Box(carriage,"电机散热片",new Vector3(.24f+i*.024f,3.59f,.18f),new Vector3(.009f,.18f,.18f),steel);
         foreach(float z in new[]{-Pitch/2,Pitch/2})
             Box(carriage,"导套",new Vector3(0,3.46f,z),new Vector3(.16f,.08f,.16f),steel);
         foreach(float z in new[]{-Pitch/2,Pitch/2})
@@ -35,6 +62,12 @@ internal sealed class FactoryLoadingHoist
         }
         trayRam=Box(carriage,"托盘升降轴",Vector3.zero,Vector3.one,trim);
         partRam=Box(carriage,"工件升降轴",Vector3.zero,Vector3.one,trim);
+        foreach(var ram in new[]{trayRam,partRam})
+        {
+            ram.GetComponent<Renderer>().enabled=false;
+            for(int i=0;i<4;i++)
+                Box(ram,"伸缩导柱 "+(i+1),Vector3.zero,Vector3.one,i%2==0?steel:trim);
+        }
         Spreader=Node("KBK 四点吊具",carriage);
         Magnet=Node("KBK 工件吸头",carriage);
         arm=Box(carriage,"侧取臂",Vector3.zero,new Vector3(Reach+.05f,.045f,.045f),paint);
@@ -150,5 +183,14 @@ internal sealed class FactoryLoadingHoist
         float length=RamTop-end.y;
         ram.localPosition=end+Vector3.up*(length*.5f);
         ram.localScale=new Vector3(.085f,length,.085f);
+        float extension=Mathf.Max(0,length-.88f),top=RamTop;
+        for(int i=0;i<ram.childCount;i++)
+        {
+            if(i>0)top-=Mathf.Clamp(extension-(i-1)*.78f,0,.78f);
+            var tube=ram.GetChild(i);
+            float width=.12f-i*.023f;
+            tube.localPosition=new Vector3(0,(top-.44f-ram.localPosition.y)/length,0);
+            tube.localScale=new Vector3(width/.085f,.88f/length,width/.085f);
+        }
     }
 }

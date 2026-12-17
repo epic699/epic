@@ -132,6 +132,7 @@ public static class FactoryRouteBatchValidation
             }
             CheckFirstSlot();
             CheckHoist();
+            CheckVehicle(demo);
             previous=cart.transform.position;
             if(frame==resumeFrame)
             {
@@ -168,6 +169,9 @@ public static class FactoryRouteBatchValidation
             Debug.Log($"AUTO HOIST parallel={line.MaxParallelMachines} lifts={lifts} peakGap={peakGap:F5} peakPlate={peakPlate:F3}");
             Debug.Log($"AUTO INTERLOCK parallelFrames={parallelFrames} yields={demo.Stops} stopped={blockedFrames} weak={demo.WeakPullStops}");
             if(restoreAt==0 || demo.WeakPullStops<1 || blockedFrames<6 || parallelFrames<2)throw new Exception("联锁或并行未触发");
+            Debug.Log($"AGV measured v={peakSpeed:F3} a={peakAcceleration:F3} slip={peakSlip:F5} pivot={peakTurnShift:F5} driveFrames={drivingSamples} turnFrames={turnSamples}");
+            if(drivingSamples<100 || turnSamples<100 || peakSpeed>.86f || peakAcceleration>.73f || peakSlip>.002f || peakTurnShift>.002f)
+                throw new Exception("小车速度、加速度或侧滑不合理");
             if(line.MaxParallelMachines<2 || !stored || lifts<target*4+2 || obstacles.Count>0 || !paused || movingFrames<100 || line.DeliveredCount!=target || line.CompletionError()!=null ||
                 !line.Finished || demo.Operations!=operations || line.PlacedOutput!=target || used<2)
                 throw new Exception("结单或派工不符 "+used+" "+line.CompletionError());
@@ -273,6 +277,36 @@ public static class FactoryRouteBatchValidation
             blockedFrames++;
             if(frame>clearAt+20)throw new Exception("移动设备已离开，推车未恢复");
         }
+    }
+
+    static Vector3 lastCar;
+    static double lastClock;
+    static float lastSpeed,peakSpeed,peakAcceleration,peakSlip,peakTurnShift;
+    static int drivingSamples,turnSamples;
+    static bool wasDriving;
+    static void CheckVehicle(FactoryRouteDemo demo)
+    {
+        var agv=cart.GetComponent<FactoryAgv>();
+        if(demo.CartTurning)CheckCart();
+        double now=line.Simulation.Now;
+        float dt=(float)(now-lastClock);
+        if(dt>0 && demo.CartDriving && !line.Paused)
+        {
+            var delta=cart.transform.position-lastCar;
+            float speed=delta.magnitude/dt;
+            peakSpeed=Mathf.Max(peakSpeed,speed);
+            if(wasDriving)peakAcceleration=Mathf.Max(peakAcceleration,Mathf.Abs(speed-lastSpeed)/dt);
+            peakSlip=Mathf.Max(peakSlip,Vector3.Cross(delta,agv.Forward).magnitude/dt);
+            drivingSamples++;lastSpeed=speed;
+        }
+        else lastSpeed=0;
+        if(dt>0 && demo.CartTurning)
+        {
+            turnSamples++;
+            peakTurnShift=Mathf.Max(peakTurnShift,Vector3.Distance(lastCar,cart.transform.position));
+        }
+        wasDriving=demo.CartDriving && !line.Paused && dt>0;
+        lastCar=cart.transform.position;lastClock=now;
     }
 
     static FactoryWarehouseTransfer warehouse;
